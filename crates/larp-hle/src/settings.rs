@@ -41,8 +41,8 @@ use larp_game::settings::{BLOCK_SIZE, Kind, SETTINGS, ScreenEffect, Setting, Tar
 pub(crate) use menu::first_binding_row;
 pub(crate) use menu::{BACK_PADS, BackPads, PAD_BACK, RESET, SCRIPT_BACK, input_with_pad_ids, pointer, suspend};
 pub use menu::{
-    BACK, CONFIRM, DOWN, FIRST_PERSON, LEFT, NEXT_PAGE, PREV_PAGE, RIGHT, TOGGLE, UP, input,
-    input_with_keys,
+    BACK, CONFIRM, DOWN, FIRST_PERSON, LANGUAGE, LEFT, NEXT_PAGE, PREV_PAGE, RIGHT, TOGGLE, UP,
+    input, input_with_keys,
 };
 
 /// An option's value: one of its choices, or `None`, the title's own (the
@@ -70,6 +70,59 @@ struct Opt {
 
 fn definitions() -> impl Iterator<Item = &'static Setting> {
     SETTINGS.iter().chain(panels::EXTRA)
+}
+
+/// The F9/F10 overlays' language in settings.ini: `ar`, `en`, or `default`
+/// (the launcher's language, Arabic when it names neither). Not a title
+/// setting, so it has no definition above; the menu's language switch and
+/// the F2 key write it here.
+pub(crate) const OVERLAY_LANGUAGE_KEY: &str = "overlay_language";
+
+/// The saved overlay language wins, then the launcher's
+/// (`LARP_OVERLAY_LANGUAGE`), then Arabic.
+fn load_overlay_language(file: &file::File) {
+    let saved = file
+        .entries()
+        .filter(|e| e.key == OVERLAY_LANGUAGE_KEY)
+        .last()
+        .and_then(|e| larp_overlay::Lang::from_code(e.value));
+    let launched = std::env::var("LARP_OVERLAY_LANGUAGE")
+        .ok()
+        .and_then(|value| larp_overlay::Lang::from_code(&value));
+    larp_overlay::lang::set_lang(saved.or(launched).unwrap_or(larp_overlay::Lang::DEFAULT));
+}
+
+/// Switch the overlays between Arabic and English and save the choice in
+/// settings.ini, so F9, F10 and the notices keep it next start.
+pub(crate) fn toggle_overlay_language() -> larp_overlay::Lang {
+    let mut guard = state();
+    toggle_overlay_language_in(guard.as_mut())
+}
+
+/// The same, for a caller already holding the state (the F10 menu).
+pub(crate) fn toggle_overlay_language_in(s: Option<&mut State>) -> larp_overlay::Lang {
+    let lang = larp_overlay::lang::lang().other();
+    larp_overlay::lang::set_lang(lang);
+    if let Some(s) = s {
+        let previous = read_settings(&s.path).ok().flatten();
+        let mut pending = match &previous {
+            Some(text) => file::File::parse(text),
+            None => file::File::parse(&s.file.text()),
+        };
+        pending.set(
+            OVERLAY_LANGUAGE_KEY,
+            lang.code(),
+            larp_game::settings::Page::Picture,
+        );
+        match save(&s.path, previous.as_deref(), &pending.text()) {
+            Ok(()) => s.file = pending,
+            Err(e) => tracing::warn!(
+                path = %s.path.display(), %e,
+                "settings: overlay language not saved"
+            ),
+        }
+    }
+    lang
 }
 
 fn layer_default(def: &Setting) -> Option<&'static str> {
@@ -569,6 +622,7 @@ pub fn load(path: PathBuf) {
         }
     };
     let file = file::File::parse(&text);
+    load_overlay_language(&file);
     let opts = options(&path, &file);
     for o in &opts {
         ours(o.def, o.written());
@@ -612,6 +666,9 @@ fn options(path: &Path, file: &file::File) -> Vec<Opt> {
         );
     }
     for e in file.entries() {
+        if e.key == OVERLAY_LANGUAGE_KEY {
+            continue; // The overlays' language, read in load_overlay_language.
+        }
         let Some(o) = opts.iter_mut().find(|o| o.def.key == e.key) else {
             tracing::warn!(
                 "settings: {} line {}: unknown key `{}`, ignored",

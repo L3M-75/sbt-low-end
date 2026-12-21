@@ -21,7 +21,10 @@ pub(super) fn pool_rows(mut pools: &[Pool], width: f32) -> impl Iterator<Item = 
         if pools.is_empty() {
             return None;
         }
-        let pair = pools.len() >= 2 && pools[..2].iter().all(|p| text::measure(&p.name, LABEL) <= available);
+        let pair = pools.len() >= 2
+            && pools[..2]
+                .iter()
+                .all(|p| text::measure(&p.name, LABEL) <= available);
         let (row, rest) = pools.split_at(if pair { 2 } else { 1 });
         pools = rest;
         Some(row)
@@ -35,26 +38,54 @@ pub(super) struct Layout<'a> {
 
 pub(super) enum Block<'a> {
     Header(&'a str),
-    Rate { displayed: f32, real: Option<f32> },
+    Rate {
+        displayed: f32,
+        real: Option<f32>,
+    },
     Resolution(Option<([u32; 2], [u32; 2])>, Option<&'a FrameGeneration>),
     Graph(&'a PerfView),
     Lows(Lows),
-    Limiter { heading: Vec<String>, tip: Vec<String>, urgent: bool },
-    Meter { label: &'static str, value: String, fraction: Option<f32>, warn: bool },
-    Line { label: &'static str, value: String, warn: bool },
+    Limiter {
+        heading: Vec<String>,
+        tip: Vec<String>,
+        urgent: bool,
+    },
+    Meter {
+        label: &'static str,
+        value: String,
+        fraction: Option<f32>,
+        warn: bool,
+    },
+    Line {
+        label: &'static str,
+        value: String,
+        warn: bool,
+    },
     Memory(&'a Vram),
     Divider,
+    /// The English | العربية switch, with its F2 key cap.
+    Language,
 }
 
 impl<'a> Layout<'a> {
     pub fn new(view: &'a PerfView) -> Self {
         let full = view.full.as_deref();
         let width = if full.is_some() { 316.0 } else { 280.0 };
-        let mut layout = Self { size: Size::new(width, 0.0), blocks: Vec::with_capacity(20) };
+        let mut layout = Self {
+            size: Size::new(width, 0.0),
+            blocks: Vec::with_capacity(20),
+        };
         layout.push(12.0, ROW, Block::Header(&view.version));
         let fg = view.frame_generation.as_ref();
         if let Some(displayed) = fg.map(|f| f.fps).or(view.fps) {
-            layout.push(8.0, 40.0, Block::Rate { displayed, real: fg.and(view.fps) });
+            layout.push(
+                8.0,
+                40.0,
+                Block::Rate {
+                    displayed,
+                    real: fg.and(view.fps),
+                },
+            );
         }
         if view.render.is_some() || fg.is_some() {
             layout.push(9.0, ROW, Block::Resolution(view.render, fg));
@@ -70,13 +101,33 @@ impl<'a> Layout<'a> {
         if let Some(limit) = &view.limiter {
             let width = width - 2.0 * PAD;
             // The compact panel has no memory meters to explain a warning.
-            let headline = limit.figure.as_ref().filter(|_| full.is_none())
+            let headline = limit
+                .figure
+                .as_ref()
+                .filter(|_| full.is_none())
                 .map(|figure| format!("{}, {figure}", limit.headline));
-            let heading = text::wrap(headline.as_deref().unwrap_or(&limit.headline), TITLE, width, 2);
-            let tip = limit.tip.as_deref().filter(|s| !s.is_empty())
-                .map(|s| wrap_tip(s, width)).unwrap_or_default();
+            let heading = text::wrap(
+                headline.as_deref().unwrap_or(&limit.headline),
+                TITLE,
+                width,
+                2,
+            );
+            let tip = limit
+                .tip
+                .as_deref()
+                .filter(|s| !s.is_empty())
+                .map(|s| wrap_tip(s, width))
+                .unwrap_or_default();
             let height = 9.0 + ROW * (heading.len() + tip.len()) as f32 + 10.0;
-            layout.push(10.0, height, Block::Limiter { heading, tip, urgent: limit.urgent });
+            layout.push(
+                10.0,
+                height,
+                Block::Limiter {
+                    heading,
+                    tip,
+                    urgent: limit.urgent,
+                },
+            );
         }
         if let Some(full) = full {
             layout.resources(full);
@@ -84,13 +135,12 @@ impl<'a> Layout<'a> {
                 layout.warp(warp);
             }
             layout.pipelines(full.pipelines);
-            layout.size.height += 14.0;
-        } else if view.frames_ms.is_empty() {
-            layout.size.height += 12.0;
-        } else {
+        } else if !view.frames_ms.is_empty() {
             let gap = if view.limiter.is_some() { 0.0 } else { 10.0 };
             layout.push(gap, CAPTION + 38.0, Block::Graph(view));
         }
+        layout.push(8.0, 30.0, Block::Language);
+        layout.size.height += 2.0;
         layout
     }
 
@@ -99,7 +149,12 @@ impl<'a> Layout<'a> {
             Block::Graph(_) | Block::Limiter { .. } => 0.0,
             _ => PAD,
         };
-        let rect = Rect::new(inset, self.size.height + gap, self.size.width - 2.0 * inset, height);
+        let rect = Rect::new(
+            inset,
+            self.size.height + gap,
+            self.size.width - 2.0 * inset,
+            height,
+        );
         self.blocks.push((rect, block));
         self.size.height = rect.bottom();
     }
@@ -109,34 +164,75 @@ impl<'a> Layout<'a> {
     }
 
     fn meter(&mut self, label: &'static str, value: String, fraction: Option<f32>, warn: bool) {
-        let gap = if matches!(self.blocks.last(), Some((_, Block::Meter { .. }))) { 3.0 } else { 11.0 };
-        self.push(gap, ROW, Block::Meter { label, value, fraction, warn });
+        let gap = if matches!(self.blocks.last(), Some((_, Block::Meter { .. }))) {
+            3.0
+        } else {
+            11.0
+        };
+        self.push(
+            gap,
+            ROW,
+            Block::Meter {
+                label,
+                value,
+                fraction,
+                warn,
+            },
+        );
     }
 
     fn resources(&mut self, full: &'a Full) {
         if let Some(gpu) = full.gpu_percent {
             self.meter("GPU", percent(gpu), Some(gpu / 100.0), false);
         }
-        if let Some(Cpu { own, pc, busiest_thread }) = full.cpu {
+        if let Some(Cpu {
+            own,
+            pc,
+            busiest_thread,
+        }) = full.cpu
+        {
             self.meter("CPU", percent(own), Some(own / 100.0), own >= 90.0);
             if pc >= 90.0 || pc - own >= 20.0 {
                 self.meter("Whole PC", percent(pc), Some(pc / 100.0), pc >= 90.0);
             }
             if let Some(thread) = busiest_thread {
-                self.meter("Busiest thread", percent(thread), Some(thread / 100.0), thread >= 90.0);
+                self.meter(
+                    "Busiest thread",
+                    percent(thread),
+                    Some(thread / 100.0),
+                    thread >= 90.0,
+                );
             }
         }
         let ram = (full.ram_total > 0).then(|| full.ram as f32 / full.ram_total as f32);
-        self.meter("RAM", format!("{:.1} GB", gb(full.ram)), ram, ram.is_some_and(|f| f >= 1.0));
+        self.meter(
+            "RAM",
+            format!("{:.1} GB", gb(full.ram)),
+            ram,
+            ram.is_some_and(|f| f >= 1.0),
+        );
         if let Some(mb) = full.copied_mb {
             self.line(3.0, "Copied per frame", format!("{mb:.1} MB"), false);
         }
         if let Some(vram) = &full.vram {
             let rows = pool_rows(&vram.pools, self.size.width - 2.0 * PAD).count() as f32;
-            let legend = if rows > 0.0 { 8.0 + rows * (ROW + 1.0) - 1.0 } else { 0.0 };
+            let legend = if rows > 0.0 {
+                8.0 + rows * (ROW + 1.0) - 1.0
+            } else {
+                0.0
+            };
             self.push(12.0, ROW + 6.0 + 8.0 + legend, Block::Memory(vram));
-            if vram.budget > 0 && vram.target.is_some_and(|target| target > 0 && target != vram.budget) {
-                self.line(4.0, "Windows budget", format!("{:.1} GB", gb(vram.budget)), vram.used > vram.budget);
+            if vram.budget > 0
+                && vram
+                    .target
+                    .is_some_and(|target| target > 0 && target != vram.budget)
+            {
+                self.line(
+                    4.0,
+                    "Windows budget",
+                    format!("{:.1} GB", gb(vram.budget)),
+                    vram.used > vram.budget,
+                );
             }
         }
         if let Some((used, budget)) = full.shared.filter(|&(used, _)| used > 0) {
@@ -153,7 +249,9 @@ impl<'a> Layout<'a> {
         match warp {
             FrameWarp::Note { text, problem } => {
                 let width = self.size.width - 2.0 * PAD;
-                if text::measure(text, VALUE) + text::measure("Reflex Frame Warp", LABEL) + 10.0 <= width {
+                if text::measure(text, VALUE) + text::measure("Reflex Frame Warp", LABEL) + 10.0
+                    <= width
+                {
                     self.line(9.0, "Reflex Frame Warp", text.clone(), *problem);
                 } else {
                     self.line(9.0, "Reflex Frame Warp", String::new(), false);
@@ -162,7 +260,11 @@ impl<'a> Layout<'a> {
                     }
                 }
             }
-            FrameWarp::Active { input_age_ms, gpu_ms, degrees } => {
+            FrameWarp::Active {
+                input_age_ms,
+                gpu_ms,
+                degrees,
+            } => {
                 self.line(9.0, "Reflex Frame Warp", format!("{degrees:.1}°"), false);
                 self.line(1.0, "Input age", format!("{input_age_ms:.1} ms"), false);
                 self.line(1.0, "Warp GPU time", format!("{gpu_ms:.2} ms"), false);
@@ -174,7 +276,12 @@ impl<'a> Layout<'a> {
         self.push(9.0, 1.0, Block::Divider);
         self.line(9.0, "Pipelines", format!("{} ready", count(p.ready)), false);
         if p.making > 0 || p.queued > 0 {
-            self.line(1.0, "In progress", format!("{} building, {} queued", count(p.making), count(p.queued)), false);
+            self.line(
+                1.0,
+                "In progress",
+                format!("{} building, {} queued", count(p.making), count(p.queued)),
+                false,
+            );
         }
     }
 }
@@ -218,15 +325,32 @@ mod tests {
 
     #[test]
     fn memory_legend_keeps_long_names_and_bar_order() {
-        let pools = ["Streamed", "Textures", "Ray Reconstruction", "Frame generation", "Ray tracing", "Other"]
-            .map(|name| Pool { name: name.into(), bytes: 1 << 30 });
+        let pools = [
+            "Streamed",
+            "Textures",
+            "Ray Reconstruction",
+            "Frame generation",
+            "Ray tracing",
+            "Other",
+        ]
+        .map(|name| Pool {
+            name: name.into(),
+            bytes: 1 << 30,
+        });
         let width = 316.0 - 2.0 * PAD;
         let rows: Vec<_> = pool_rows(&pools, width).collect();
         assert_eq!(rows, [&pools[..2], &pools[2..3], &pools[3..4], &pools[4..]]);
         for row in rows {
-            let column = if row.len() == 1 { width } else { (width - COLUMN_GAP) / 2.0 };
+            let column = if row.len() == 1 {
+                width
+            } else {
+                (width - COLUMN_GAP) / 2.0
+            };
             for pool in row {
-                let used = POOL_LABEL_X + text::measure(&pool.name, LABEL) + POOL_GAP + text::measure("100.0", VALUE);
+                let used = POOL_LABEL_X
+                    + text::measure(&pool.name, LABEL)
+                    + POOL_GAP
+                    + text::measure("100.0", VALUE);
                 assert!(used <= column);
             }
         }

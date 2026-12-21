@@ -185,6 +185,9 @@ fn repeat(menu: &mut Menu, held: u32, pressed: u32, now: Instant) -> u32 {
 }
 
 fn navigation(menu: &Menu, keys: u32) -> Option<Action> {
+    if keys & LANGUAGE != 0 {
+        return Some(Action::Language);
+    }
     if keys & BACK != 0 {
         return Some(Action::Close(BACK_SOURCES));
     }
@@ -201,7 +204,14 @@ fn navigation(menu: &Menu, keys: u32) -> Option<Action> {
         return (1..=count).find_map(|i| rows[(at + i * step) % count]).map(Action::Select);
     }
     if keys & (LEFT | RIGHT) != 0 {
-        return Some(Action::Step(if keys & LEFT != 0 { -1 } else { 1 }));
+        // In Arabic the panel is mirrored: the increase side of a stepper
+        // or slider is on the left, so the arrow keys swap with it.
+        let step = if keys & LEFT != 0 { -1 } else { 1 };
+        return Some(Action::Step(if larp_overlay::lang::is_arabic() {
+            -step
+        } else {
+            step
+        }));
     }
     if keys & RESET != 0 {
         return Some(Action::Reset);

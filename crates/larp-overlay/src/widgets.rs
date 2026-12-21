@@ -31,9 +31,19 @@ pub fn logo(canvas: &mut Canvas, theme: &Theme, at: Point, size: f32) {
     // Unit-square coordinates, so the mark scales from the F9 header
     // (19 units) to the F10 header (28) and beyond.
     let p = |x: f32, y: f32| Point::new(at.x + x * size, at.y + y * size);
-    let square = Rect::new(at.x + 0.02 * size, at.y + 0.02 * size, 0.96 * size, 0.96 * size);
+    let square = Rect::new(
+        at.x + 0.02 * size,
+        at.y + 0.02 * size,
+        0.96 * size,
+        0.96 * size,
+    );
     canvas.rounded(square, 0.22 * size, theme.panel);
-    canvas.outline(square, 0.22 * size, (0.045 * size).max(1.0), theme.line_strong);
+    canvas.outline(
+        square,
+        0.22 * size,
+        (0.045 * size).max(1.0),
+        theme.line_strong,
+    );
 
     // Crossed swords under the palm: blades crossing, pommels low and out.
     let light = theme.panel.0.iter().map(|&c| u16::from(c)).sum::<u16>() > 384;
@@ -83,7 +93,11 @@ fn arrow(key: &str) -> Option<Point> {
 
 fn cap_width(key: &str) -> f32 {
     if let Some(d) = arrow(key) {
-        if d.x == 0.0 { CAP_MIN } else { CAP_STYLE.size + CAP_PADDING * 2.0 }
+        if d.x == 0.0 {
+            CAP_MIN
+        } else {
+            CAP_STYLE.size + CAP_PADDING * 2.0
+        }
     } else {
         (text::measure(key, CAP_STYLE).min(CAP_LABEL_MAX) + CAP_PADDING * 2.0).max(CAP_MIN)
     }
@@ -95,14 +109,23 @@ pub fn key_cap(canvas: &mut Canvas, theme: &Theme, at: Point, key: &str) -> f32 
     canvas.outline(rect, CAP_RADIUS, BORDER, theme.line_strong);
     if let Some(d) = arrow(key) {
         let c = rect.center();
+        // The cap lands mirrored in Arabic; reflect the arrow in its own
+        // cap first so it still names the physical key.
+        let mirrored = canvas.mirror_width().is_some();
         let p = |along: f32, across: f32| {
-            Point::new(c.x + d.x * along - d.y * across, c.y + d.y * along + d.x * across)
+            let x = c.x + d.x * along - d.y * across;
+            let x = if mirrored { 2.0 * c.x - x } else { x };
+            Point::new(x, c.y + d.y * along + d.x * across)
         };
         let half = ARROW_LENGTH / 2.0;
         let tip = p(half, 0.0);
         let wing = |side| p(half - ARROW_HEAD, side);
         canvas.line(&[p(-half, 0.0), tip], ARROW_STROKE, theme.fg);
-        canvas.line(&[wing(-ARROW_HEAD), tip, wing(ARROW_HEAD)], ARROW_STROKE, theme.fg);
+        canvas.line(
+            &[wing(-ARROW_HEAD), tip, wing(ARROW_HEAD)],
+            ARROW_STROKE,
+            theme.fg,
+        );
     } else {
         centered(canvas, rect.inset(CAP_PADDING), key, CAP_STYLE, theme.fg);
     }
@@ -131,7 +154,12 @@ const SLAB_HIGHLIGHT: f32 = 0.24;
 
 /// A leaning accent slab, the mark of what is chosen.
 pub fn accent_slab(canvas: &mut Canvas, theme: &Theme, rect: Rect) {
-    canvas.slab(rect, SLAB_RADIUS, theme.accent.mix(WHITE, SLAB_HIGHLIGHT), theme.accent);
+    canvas.slab(
+        rect,
+        SLAB_RADIUS,
+        theme.accent.mix(WHITE, SLAB_HIGHLIGHT),
+        theme.accent,
+    );
 }
 
 const STEP_ARROW: f32 = 34.0;
@@ -178,9 +206,16 @@ pub struct Stepper<'a> {
 
 pub fn stepper(canvas: &mut Canvas, theme: &Theme, rect: Rect, stepper: &Stepper) {
     let parts = stepper_parts(rect);
-    let bg = if stepper.selected { theme.bg } else { theme.surface };
+    let bg = if stepper.selected {
+        theme.bg
+    } else {
+        theme.surface
+    };
     canvas.rounded(rect, CONTROL_RADIUS, bg);
-    for (part, enabled, direction) in [(parts.previous, stepper.previous, -1), (parts.next, stepper.next, 1)] {
+    for (part, enabled, direction) in [
+        (parts.previous, stepper.previous, -1),
+        (parts.next, stepper.next, 1),
+    ] {
         let colour = if !enabled {
             bg.mix(theme.muted, 0.28)
         } else if stepper.hover == direction {
@@ -197,7 +232,9 @@ pub fn stepper(canvas: &mut Canvas, theme: &Theme, rect: Rect, stepper: &Stepper
             Point::new(c.x + 3.0 * dx, c.y),
             Point::new(c.x - 2.0 * dx, c.y + dy),
         ];
-        canvas.clipped(part, |canvas| canvas.line(&points, 2.2 * CHEVRON_SCALE, colour));
+        canvas.clipped(part, |canvas| {
+            canvas.line(&points, 2.2 * CHEVRON_SCALE, colour)
+        });
     }
 
     let (index, count) = stepper.pips;
@@ -213,7 +250,11 @@ pub fn stepper(canvas: &mut Canvas, theme: &Theme, rect: Rect, stepper: &Stepper
         canvas.clipped(parts.value, |canvas| {
             for i in 0..count {
                 let pip = Rect::new(start + i as f32 * pitch, y, PIP_WIDTH, PIP_HEIGHT);
-                let colour = if i == index { theme.accent } else { theme.line_strong };
+                let colour = if i == index {
+                    theme.accent
+                } else {
+                    theme.line_strong
+                };
                 canvas.rounded(pip, PIP_HEIGHT / 2.0, colour);
             }
         });
@@ -227,7 +268,11 @@ pub fn switch(canvas: &mut Canvas, theme: &Theme, rect: Rect, on: bool) {
     let x = if on { rect.right() - end } else { rect.x + end };
     canvas.rounded(rect, end, if on { theme.accent } else { theme.line_strong });
     let knob = Point::new(x, rect.center().y);
-    canvas.circle(knob, (end - SWITCH_INSET).max(0.0), if on { theme.on_accent } else { WHITE });
+    canvas.circle(
+        knob,
+        (end - SWITCH_INSET).max(0.0),
+        if on { theme.on_accent } else { WHITE },
+    );
 }
 
 const THUMB_RADIUS: f32 = 9.0;
@@ -251,15 +296,26 @@ pub fn slider(canvas: &mut Canvas, theme: &Theme, rect: Rect, fraction: f32) {
     let height = TRACK_HEIGHT.min(rect.height.max(0.0));
     let track = Rect::new(rect.x, middle - height / 2.0, rect.width, height);
     canvas.rounded(track, height / 2.0, theme.line_strong);
-    let filled = Rect { width: x - rect.x, ..track };
+    let filled = Rect {
+        width: x - rect.x,
+        ..track
+    };
     canvas.rounded(filled, height / 2.0, theme.accent);
-    canvas.circle(Point::new(x, middle), THUMB_RADIUS.min(rect.width.min(rect.height).max(0.0) / 2.0), theme.fg);
+    canvas.circle(
+        Point::new(x, middle),
+        THUMB_RADIUS.min(rect.width.min(rect.height).max(0.0) / 2.0),
+        theme.fg,
+    );
 }
 
 /// The fraction a pointer at `x` means on the slider in `rect`.
 pub fn slider_fraction(rect: Rect, x: f32) -> f32 {
     let (start, travel) = slider_travel(rect);
-    if travel > 0.0 { unit((x - start) / travel) } else { 0.0 }
+    if travel > 0.0 {
+        unit((x - start) / travel)
+    } else {
+        0.0
+    }
 }
 
 /// How a button looks.
@@ -287,27 +343,76 @@ fn listening(canvas: &mut Canvas, theme: &Theme, rect: Rect) {
         let y = row as f32 / scale;
         let t = (y + 0.5 / scale - rect.y) / (rect.height * SLAB_STOP);
         let strip = Rect::new(rect.x, y, rect.width, 1.0 / scale);
-        canvas.clipped(strip, |canvas| canvas.rounded(rect, CONTROL_RADIUS, top.mix(theme.accent, unit(t))));
+        canvas.clipped(strip, |canvas| {
+            canvas.rounded(rect, CONTROL_RADIUS, top.mix(theme.accent, unit(t)))
+        });
     }
 }
 
 pub fn button(
-    canvas: &mut Canvas, theme: &Theme, rect: Rect, label: &str, look: ButtonLook, hover: bool, selected: bool,
+    canvas: &mut Canvas,
+    theme: &Theme,
+    rect: Rect,
+    label: &str,
+    look: ButtonLook,
+    hover: bool,
+    selected: bool,
 ) {
     let colour = if look == ButtonLook::Listening {
         listening(canvas, theme, rect);
         theme.on_accent
     } else {
-        let bg = if hover { theme.hover } else if selected { theme.bg } else { theme.surface };
+        let bg = if hover {
+            theme.hover
+        } else if selected {
+            theme.bg
+        } else {
+            theme.surface
+        };
         canvas.rounded(rect, CONTROL_RADIUS, bg);
         if look == ButtonLook::Key {
             canvas.outline(rect, CONTROL_RADIUS, BORDER, theme.line_strong);
         }
         theme.fg
     };
-    let padding = if look == ButtonLook::Plain { BUTTON_PADDING } else { KEY_PADDING };
-    let inner = Rect::new(rect.x + padding, rect.y, (rect.width - padding * 2.0).max(0.0), rect.height);
+    let padding = if look == ButtonLook::Plain {
+        BUTTON_PADDING
+    } else {
+        KEY_PADDING
+    };
+    let inner = Rect::new(
+        rect.x + padding,
+        rect.y,
+        (rect.width - padding * 2.0).max(0.0),
+        rect.height,
+    );
     centered(canvas, inner, label, BUTTON_STYLE, colour);
+}
+
+/// The language switch both panels show: "English | العربية", the current
+/// language first and lit. In the Arabic layout the mirror puts Arabic on
+/// the right, first in reading order; in English, English is on the left.
+pub fn language_pill(canvas: &mut Canvas, theme: &Theme, rect: Rect, hover: bool) {
+    let arabic = crate::lang::is_arabic();
+    canvas.rounded(
+        rect,
+        CONTROL_RADIUS,
+        if hover { theme.hover } else { theme.surface },
+    );
+    canvas.outline(rect, CONTROL_RADIUS, BORDER, theme.line_strong);
+    let half = Rect::new(rect.x, rect.y, rect.width / 2.0, rect.height);
+    canvas.clipped(half, |canvas| {
+        canvas.rounded(rect, CONTROL_RADIUS, theme.accent)
+    });
+    let style = TextStyle::new(Face::SemiBold, 13.5);
+    let (first, second) = if arabic {
+        ("العربية", "English")
+    } else {
+        ("English", "العربية")
+    };
+    centered(canvas, half.inset(4.0), first, style, theme.on_accent);
+    let other = Rect::new(rect.center().x, rect.y, rect.width / 2.0, rect.height);
+    centered(canvas, other.inset(4.0), second, style, theme.muted);
 }
 
 const METER_RADIUS: f32 = 2.5;
@@ -315,8 +420,15 @@ const METER_RADIUS: f32 = 2.5;
 /// A thin bar filled to `fraction`.
 pub fn meter(canvas: &mut Canvas, theme: &Theme, rect: Rect, fraction: f32, accent: bool) {
     canvas.rounded(rect, METER_RADIUS, theme.line_strong);
-    let filled = Rect { width: rect.width * unit(fraction), ..rect };
-    canvas.rounded(filled, METER_RADIUS, if accent { theme.accent } else { theme.fg });
+    let filled = Rect {
+        width: rect.width * unit(fraction),
+        ..rect
+    };
+    canvas.rounded(
+        filled,
+        METER_RADIUS,
+        if accent { theme.accent } else { theme.fg },
+    );
 }
 
 const SEGMENT_RADIUS: f32 = 3.0;
@@ -351,7 +463,12 @@ pub fn vram_bar(canvas: &mut Canvas, theme: &Theme, rect: Rect, vram: &Vram) {
     let span = |canvas: &mut Canvas, left: f32, right: f32, colour| {
         if limit > 0 {
             paint(canvas, left, right.min(mark - MARK_GAP), colour);
-            paint(canvas, left.max(mark + MARK_WIDTH + MARK_GAP), right, colour);
+            paint(
+                canvas,
+                left.max(mark + MARK_WIDTH + MARK_GAP),
+                right,
+                colour,
+            );
         } else {
             paint(canvas, left, right, colour);
         }
@@ -362,7 +479,11 @@ pub fn vram_bar(canvas: &mut Canvas, theme: &Theme, rect: Rect, vram: &Vram) {
     for (i, pool) in vram.pools.iter().enumerate() {
         bytes += u128::from(pool.bytes);
         let end = position(bytes);
-        let colour = if warning { theme.warn } else { segment_colour(theme, i, vram.pools.len()) };
+        let colour = if warning {
+            theme.warn
+        } else {
+            segment_colour(theme, i, vram.pools.len())
+        };
         span(canvas, x, end - SEGMENT_GAP, colour);
         span(canvas, x.max(end - SEGMENT_GAP), end, theme.bg);
         x = end;
@@ -372,7 +493,12 @@ pub fn vram_bar(canvas: &mut Canvas, theme: &Theme, rect: Rect, vram: &Vram) {
     span(canvas, x, used, if warning { theme.warn } else { theme.fg });
     span(canvas, x.max(used), rect.right(), theme.line_strong);
     if limit > 0 {
-        let marker = Rect::new(mark, rect.y - MARK_EXTRA, MARK_WIDTH, rect.height + 2.0 * MARK_EXTRA);
+        let marker = Rect::new(
+            mark,
+            rect.y - MARK_EXTRA,
+            MARK_WIDTH,
+            rect.height + 2.0 * MARK_EXTRA,
+        );
         canvas.rounded(marker, MARK_RADIUS, theme.accent);
     }
 }
@@ -449,12 +575,24 @@ mod tests {
         let theme = Theme::EMBER;
         let mut canvas = Canvas::new(Size::new(120.0, 20.0), 1.0, theme.panel);
         let bar = Rect::new(10.0, 6.0, 100.0, 8.0);
-        let pool = Pool { name: String::new(), bytes: u64::MAX };
-        let vram = Vram { budget: u64::MAX, pools: vec![pool; 2], ..Vram::default() };
+        let pool = Pool {
+            name: String::new(),
+            bytes: u64::MAX,
+        };
+        let vram = Vram {
+            budget: u64::MAX,
+            pools: vec![pool; 2],
+            ..Vram::default()
+        };
         vram_bar(&mut canvas, &theme, bar, &vram);
         let picture = canvas.finish(0.0);
         for row in picture.pixels.chunks_exact(120) {
-            assert!(row[..10].iter().chain(&row[110..]).all(|&pixel| pixel == theme.panel.0));
+            assert!(
+                row[..10]
+                    .iter()
+                    .chain(&row[110..])
+                    .all(|&pixel| pixel == theme.panel.0)
+            );
         }
         let middle = &picture.pixels[10 * 120..];
         assert_eq!(middle[20], theme.fg.0);
@@ -467,7 +605,12 @@ mod tests {
     fn over_target_usage_without_pools_keeps_the_marker_and_gap() {
         let theme = Theme::EMBER;
         let mut canvas = Canvas::new(Size::new(100.0, 16.0), 1.0, theme.bg);
-        let vram = Vram { budget: 100, target: Some(50), used: 80, pools: vec![] };
+        let vram = Vram {
+            budget: 100,
+            target: Some(50),
+            used: 80,
+            pools: vec![],
+        };
         vram_bar(&mut canvas, &theme, Rect::new(0.0, 4.0, 100.0, 8.0), &vram);
         let picture = canvas.finish(0.0);
         let row = &picture.pixels[8 * 100..];

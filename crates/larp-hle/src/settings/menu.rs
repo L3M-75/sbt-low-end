@@ -42,6 +42,8 @@ pub(crate) const PAD_BACK: u32 = 0x400;
 pub(crate) const BACK_PADS: usize = 5;
 pub(crate) const SCRIPT_BACK: u32 = PAD_BACK << BACK_PADS;
 pub(crate) const RESET: u32 = SCRIPT_BACK << 1;
+/// F2: switch the overlays between Arabic and English.
+pub const LANGUAGE: u32 = RESET << 1;
 const BACK_SOURCES: u32 = BACK | SCRIPT_BACK | (((1 << BACK_PADS) - 1) * PAD_BACK);
 
 #[derive(Clone, Copy, Debug, Default)]
@@ -148,10 +150,22 @@ enum Action {
     Scroll(f32),
     Release,
     Close(u32),
+    Language,
 }
 
 fn act(s: &mut State, action: Action, now: Instant) -> bool {
     match action {
+        Action::Language => {
+            // Both panels and the notices switch together; the choice is
+            // saved in settings.ini. The status names the new language in
+            // itself, so it reads right either way.
+            let lang = super::toggle_overlay_language_in(Some(s));
+            let name = match lang {
+                larp_overlay::Lang::Arabic => "Arabic",
+                larp_overlay::Lang::English => "English",
+            };
+            s.menu.report(Ok(()), &format!("Overlay language: {name}"));
+        }
         Action::Close(sources) => {
             change::flush(s);
             input::close(s, sources, now);

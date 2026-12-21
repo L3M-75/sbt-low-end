@@ -1,11 +1,14 @@
 use super::layout::*;
-use super::{Control, Row, Setting, SettingsView, Target, SIZE};
-use crate::text::{baseline, fit, measure, Face, TextStyle};
+use super::{Control, Row, SIZE, Setting, SettingsView, Target};
+use crate::text::{Face, TextStyle, baseline, fit, measure};
 use crate::widgets::{self, ButtonLook, Stepper};
 use crate::{Canvas, Picture, Point, Rect, Rgb, Theme, Vram};
 
 pub(super) fn panel(view: &SettingsView, theme: &Theme, scale: f32, opacity: u32) -> Picture {
     let mut canvas = Canvas::panel(SIZE, scale, theme.bg, opacity);
+    if crate::lang::is_arabic() {
+        canvas.set_mirror(SIZE.width);
+    }
     header(&mut canvas, theme, view);
     lead(&mut canvas, theme, view);
     list(&mut canvas, theme, view);
@@ -26,13 +29,27 @@ fn text(c: &mut Canvas, x: f32, y: f32, s: &str, style: TextStyle, colour: Rgb) 
 
 fn centred(c: &mut Canvas, rect: Rect, s: &str, style: TextStyle, colour: Rgb) {
     let s = fit(s, style, rect.width);
-    text(c, rect.center().x - measure(&s, style) / 2.0, rect.center().y, &s, style, colour);
+    text(
+        c,
+        rect.center().x - measure(&s, style) / 2.0,
+        rect.center().y,
+        &s,
+        style,
+        colour,
+    );
 }
 
 fn header(c: &mut Canvas, t: &Theme, view: &SettingsView) {
     widgets::logo(c, t, Point::new(LOGO.x, LOGO.y), LOGO.width);
     let brand = TextStyle::new(Face::ItalicBlack, 17.0);
-    text(c, LOGO.right() + 10.0, LOGO.center().y, "S.B.T", brand, t.fg);
+    text(
+        c,
+        LOGO.right() + 10.0,
+        LOGO.center().y,
+        "S.B.T",
+        brand,
+        t.fg,
+    );
     for (i, rect) in tabs(view) {
         let colour = if i == view.tab {
             widgets::accent_slab(c, t, slab(rect));
@@ -44,6 +61,7 @@ fn header(c: &mut Canvas, t: &Theme, view: &SettingsView) {
         };
         centred(c, rect.inset(5.0), &view.tabs[i], TAB, colour);
     }
+    widgets::language_pill(c, t, LANGUAGE, view.hover == Some(Target::Language));
     let hover = view.hover == Some(Target::Close);
     if hover {
         c.rounded(CLOSE, 7.0, t.surface);
@@ -74,7 +92,11 @@ fn lead(c: &mut Canvas, t: &Theme, view: &SettingsView) {
     }
     if let Some(limit) = &view.limiter {
         let mut detail = String::new();
-        for s in [&limit.figure, &limit.tip].into_iter().flatten().filter(|s| !s.is_empty()) {
+        for s in [&limit.figure, &limit.tip]
+            .into_iter()
+            .flatten()
+            .filter(|s| !s.is_empty())
+        {
             if !detail.is_empty() {
                 detail.push(' ');
             }
@@ -83,10 +105,28 @@ fn lead(c: &mut Canvas, t: &Theme, view: &SettingsView) {
                 detail.push('.');
             }
         }
-        let y = if detail.is_empty() { middle } else { middle - 9.5 };
+        let y = if detail.is_empty() {
+            middle
+        } else {
+            middle - 9.5
+        };
         let colour = if limit.urgent { t.warn } else { t.fg };
-        text(c, EDGE, y, &fit(&limit.headline, TITLE, width), TITLE, colour);
-        text(c, EDGE, middle + 11.5, &fit(&detail, NOTE, width), NOTE, t.muted);
+        text(
+            c,
+            EDGE,
+            y,
+            &fit(&limit.headline, TITLE, width),
+            TITLE,
+            colour,
+        );
+        text(
+            c,
+            EDGE,
+            middle + 11.5,
+            &fit(&detail, NOTE, width),
+            NOTE,
+            t.muted,
+        );
     }
 }
 
@@ -96,7 +136,11 @@ fn list(c: &mut Canvas, t: &Theme, view: &SettingsView) {
         for (i, rect, line) in list.visible_rows() {
             match &view.rows[i] {
                 Row::Heading { title, major, .. } => {
-                    let style = if *major { TITLE } else { TextStyle::new(Face::Bold, 15.0) };
+                    let style = if *major {
+                        TITLE
+                    } else {
+                        TextStyle::new(Face::Bold, 15.0)
+                    };
                     // Wait until the heading clears the footer, including descenders.
                     let y = rect.y + line.title_middle;
                     if y + NOTE_HEIGHT / 2.0 > LIST.bottom() {
@@ -110,7 +154,14 @@ fn list(c: &mut Canvas, t: &Theme, view: &SettingsView) {
                     let bar = Rect::new(LABEL_X - 12.0, y - 7.0, 4.0, 14.0);
                     c.rounded(bar, 2.0, t.accent);
                     let ink = if *major { t.accent } else { t.fg };
-                    text(c, LABEL_X, y, &fit(title, style, right - LABEL_X), style, ink);
+                    text(
+                        c,
+                        LABEL_X,
+                        y,
+                        &fit(title, style, right - LABEL_X),
+                        style,
+                        ink,
+                    );
                     let mut y = rect.y + line.note_top;
                     for note in &line.notes {
                         text(c, LABEL_X, y + NOTE_HEIGHT / 2.0, note, NOTE, t.muted);
@@ -131,7 +182,12 @@ fn row(c: &mut Canvas, t: &Theme, view: &SettingsView, i: usize, rect: Rect, set
     let selected = view.selected == i;
     if selected {
         c.surface(rect, 8.0, t.surface);
-        let bar = Rect::new(rect.x + 4.0, rect.y + 8.0, 4.0, (rect.height - 16.0).max(0.0));
+        let bar = Rect::new(
+            rect.x + 4.0,
+            rect.y + 8.0,
+            4.0,
+            (rect.height - 16.0).max(0.0),
+        );
         c.rounded(bar, 2.0, t.accent);
     }
     let y = rect.center().y;
@@ -139,7 +195,11 @@ fn row(c: &mut Canvas, t: &Theme, view: &SettingsView, i: usize, rect: Rect, set
     let label = label(setting, control);
     text(c, LABEL_X, y, &label.text, LABEL, t.fg);
     if let (Some(tag), Some(bounds)) = (&setting.tag, label.tag) {
-        let (line, ink) = if tag.warn { (t.warn, t.warn) } else { (t.line_strong, t.muted) };
+        let (line, ink) = if tag.warn {
+            (t.warn, t.warn)
+        } else {
+            (t.line_strong, t.muted)
+        };
         c.outline(bounds, 5.0, 1.0, line);
         centred(c, bounds.inset(4.0), &tag.text, TAG, ink);
     }
@@ -150,15 +210,23 @@ fn row(c: &mut Canvas, t: &Theme, view: &SettingsView, i: usize, rect: Rect, set
     let hover = view.hover;
     let pressed = hover == Some(Target::Press(i));
     match &setting.control {
-        Control::Stepper { value, index, count } => {
+        Control::Stepper {
+            value,
+            index,
+            count,
+        } => {
             let hover = match hover {
                 Some(Target::Previous(n)) if n == i => -1,
                 Some(Target::Next(n)) if n == i => 1,
                 _ => 0,
             };
             let stepper = Stepper {
-                value, pips: (*index, *count), previous: *index > 0, next: *index < count.saturating_sub(1),
-                hover, selected,
+                value,
+                pips: (*index, *count),
+                previous: *index > 0,
+                next: *index < count.saturating_sub(1),
+                hover,
+                selected,
             };
             widgets::stepper(c, t, control, &stepper);
         }
@@ -178,10 +246,16 @@ fn row(c: &mut Canvas, t: &Theme, view: &SettingsView, i: usize, rect: Rect, set
             text(c, bounds.right() - measure(&s, VALUE), y, &s, VALUE, t.fg);
         }
         Control::Key { text, listening } => {
-            let look = if *listening { ButtonLook::Listening } else { ButtonLook::Key };
+            let look = if *listening {
+                ButtonLook::Listening
+            } else {
+                ButtonLook::Key
+            };
             widgets::button(c, t, control, text, look, pressed, selected);
         }
-        Control::Button(text) => widgets::button(c, t, control, text, ButtonLook::Plain, pressed, selected),
+        Control::Button(text) => {
+            widgets::button(c, t, control, text, ButtonLook::Plain, pressed, selected)
+        }
         Control::Fixed(value) => centred(c, control, value, VALUE, t.muted),
     }
 }
@@ -198,7 +272,11 @@ fn vram(c: &mut Canvas, t: &Theme, memory: &Vram) {
     text(c, BAR.x, y, "VRAM in use", bold, t.fg);
     let gb = |bytes: u64| bytes as f64 / 1_073_741_824.0;
     let limit = memory.target.unwrap_or(memory.budget);
-    let suffix = if limit == 0 { " GB".into() } else { format!(" of {:.1} GB", gb(limit)) };
+    let suffix = if limit == 0 {
+        " GB".into()
+    } else {
+        format!(" of {:.1} GB", gb(limit))
+    };
     let x = BAR.right() - measure(&suffix, BODY);
     let used = format!("{:.1}", gb(memory.used));
     text(c, x - measure(&used, bold), y, &used, bold, t.fg);
@@ -231,11 +309,26 @@ fn info(c: &mut Canvas, t: &Theme, view: &SettingsView) {
         let width = text(c, x, y, &label, BODY, t.muted);
         let style = TextStyle::new(Face::SemiBold, BODY.size);
         let value = fit(value, style, INNER - width - 14.0);
-        text(c, x + INNER - measure(&value, style), y, &value, style, t.fg);
+        text(
+            c,
+            x + INNER - measure(&value, style),
+            y,
+            &value,
+            style,
+            t.fg,
+        );
         y += FACT_HEIGHT;
     }
     if let Some(rect) = layout.reset {
-        widgets::button(c, t, rect, RESET, ButtonLook::Plain, view.hover == Some(Target::Reset), false);
+        widgets::button(
+            c,
+            t,
+            rect,
+            RESET,
+            ButtonLook::Plain,
+            view.hover == Some(Target::Reset),
+            false,
+        );
     }
 }
 
@@ -257,6 +350,13 @@ fn footer(c: &mut Canvas, t: &Theme, view: &SettingsView) {
     }
     if let Some(status) = &view.status {
         let s = fit(&status.text, style, (x - left - 7.0).max(0.0));
-        text(c, left, y, &s, style, if status.problem { t.danger } else { t.fg });
+        text(
+            c,
+            left,
+            y,
+            &s,
+            style,
+            if status.problem { t.danger } else { t.fg },
+        );
     }
 }

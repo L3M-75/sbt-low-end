@@ -38,7 +38,11 @@ pub struct SettingsView {
 #[derive(Debug, Clone, PartialEq)]
 pub enum Row {
     /// `major` starts a part of the page, with a line above.
-    Heading { title: String, note: Option<String>, major: bool },
+    Heading {
+        title: String,
+        note: Option<String>,
+        major: bool,
+    },
     Setting(Setting),
 }
 
@@ -62,16 +66,29 @@ pub struct Tag {
 
 impl From<&str> for Tag {
     fn from(text: &str) -> Self {
-        Tag { text: text.into(), warn: false }
+        Tag {
+            text: text.into(),
+            warn: false,
+        }
     }
 }
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum Control {
-    Stepper { value: String, index: usize, count: usize },
+    Stepper {
+        value: String,
+        index: usize,
+        count: usize,
+    },
     Switch(bool),
-    Slider { value: String, fraction: f32 },
-    Key { text: String, listening: bool },
+    Slider {
+        value: String,
+        fraction: f32,
+    },
+    Key {
+        text: String,
+        listening: bool,
+    },
     Button(String),
     /// Shown, not changeable here.
     Fixed(String),
@@ -101,6 +118,8 @@ pub struct Status {
 pub enum Target {
     Tab(usize),
     Close,
+    /// The English | العربية switch in the header.
+    Language,
     /// A setting's row, beside its control.
     Row(usize),
     Previous(usize),
@@ -125,13 +144,24 @@ impl SettingsView {
     }
 
     /// What is at `at`, in design units from the panel's top left corner.
+    /// In Arabic the panel is drawn mirrored, so the point is mirrored
+    /// back into layout coordinates first.
     pub fn target(&self, at: Point) -> Option<Target> {
-        layout::target(self, at)
+        layout::target(self, self.unmirror(at))
+    }
+
+    fn unmirror(&self, at: Point) -> Point {
+        if crate::lang::is_arabic() {
+            Point::new(SIZE.width - at.x, at.y)
+        } else {
+            at
+        }
     }
 
     /// The fraction a pointer at `at` means on the slider of `row`, also
     /// when it has left the row during a drag.
     pub fn slider_fraction(&self, row: usize, at: Point) -> f32 {
+        let at = self.unmirror(at);
         match self.rows.get(row) {
             Some(Row::Setting(setting)) if matches!(setting.control, Control::Slider { .. }) => {
                 crate::widgets::slider_fraction(layout::control_rect(&setting.control, at.y), at.x)

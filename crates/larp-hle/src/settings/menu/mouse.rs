@@ -98,6 +98,7 @@ fn handle_at(s: &mut State, p: Pointer, at: Point, now: Instant, transform: Opti
     let action = match target {
         Target::Tab(page) => Action::Tab(page),
         Target::Close => Action::Close(0),
+        Target::Language => Action::Language,
         Target::Previous(_) => Action::Step(-1),
         Target::Next(_) => Action::Step(1),
         Target::Press(_) | Target::Switch(_) => Action::Press,

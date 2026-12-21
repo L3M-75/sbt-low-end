@@ -53,6 +53,24 @@ pub(super) fn apply_truekeys_compat(
     true
 }
 
+/// The F9/F10 overlays' language hint from the launcher's language. Arabic
+/// in the launcher (or an Arabic system with `auto`) starts the overlays in
+/// Arabic; anything else leaves the variable unset, so the overlays keep
+/// their saved choice or their Arabic first-run default. The launcher's
+/// own English default is not an explicit choice, so it is never forced
+/// over the overlays.
+pub(super) fn overlay_language_env(language: &str) -> Option<&'static str> {
+    let arabic = language == "ar"
+        || (language == "auto"
+            && config::system_language().is_some_and(|system| {
+                system
+                    .split(['-', '_'])
+                    .next()
+                    .is_some_and(|code| code.eq_ignore_ascii_case("ar"))
+            }));
+    arabic.then_some("ar")
+}
+
 pub(super) fn overlay_theme_env(theme: &config::Theme) -> String {
     let mut parts = Vec::with_capacity(1 + theme.colors.len());
     parts.push(theme.preset.clone());
@@ -78,6 +96,7 @@ pub(super) const MANAGED_LARP_ENV_KEYS: &[&str] = &[
     "LARP_STREAMLINE_DIR",
     "LARP_MNK_BINDINGS",
     "LARP_OVERLAY_THEME",
+    "LARP_OVERLAY_LANGUAGE",
     "LARP_XESS_FG",
     "LARP_MFG_UNLOCKER",
     "LARP_DLSS_PRESET",
@@ -231,6 +250,9 @@ fn build_for_adapter(
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());
     child.env("LARP_LOG", "info").env("NO_COLOR", "1");
+    if let Some(language) = overlay_language_env(&config.language) {
+        child.env("LARP_OVERLAY_LANGUAGE", language);
+    }
     if kind == Kind::Profile {
         return Ok(child);
     }

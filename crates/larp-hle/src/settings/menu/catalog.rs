@@ -68,7 +68,8 @@ pub(super) fn groups(tab: Tab) -> &'static [Group] {
 const HOTKEYS: Group = Group {
     title: "S.B.T hotkeys (fixed)",
     note: Some(
-        "F5 on-foot controls (temporary) \u{b7} F6 cursor lock/unlock \u{b7} F7 first-person view \u{b7} \
+        "F2 overlay language (Arabic/English) \u{b7} F5 on-foot controls (temporary) \u{b7} \
+         F6 cursor lock/unlock \u{b7} F7 first-person view \u{b7} \
          F8 vehicle camera auto-center \u{b7} F9 performance overlay (compact/full/off) \u{b7} \
          F10 these settings \u{b7} F11 dismiss advisor (toggles the limiter bar when alerts are Always) \u{b7} \
          [ and ] aim sensitivity \u{b7} Alt+Enter borderless fullscreen. \
@@ -591,7 +592,7 @@ mod tests {
             assert_eq!(first.title, "S.B.T hotkeys (fixed)", "{tab:?}");
             assert!(first.major && first.items.is_empty(), "{tab:?}");
             let note = first.note.unwrap();
-            for key in ["F5", "F6", "F7", "F8", "F9", "F10", "F11", "[ and ]", "Alt+Enter"] {
+            for key in ["F2", "F5", "F6", "F7", "F8", "F9", "F10", "F11", "[ and ]", "Alt+Enter"] {
                 assert!(note.contains(key), "{tab:?} note misses {key}");
             }
             assert!(note.contains("cannot be changed"), "{tab:?}");

@@ -1,4 +1,9 @@
-"""Rebuild the overlay fonts from the launcher's Archivo. Requires fonttools[woff] (tested with 4.66.0)."""
+"""Rebuild the overlay fonts from the launcher's Archivo, plus the Arabic
+subset from Noto Sans Arabic when the system font is present (the Arabic
+faces are shaped by hand in src/arabic.rs, so the subset keeps the Arabic
+block and both presentation-form blocks and drops the layout tables).
+Requires fonttools[woff] (tested with 4.66.0; the Arabic subset also
+builds with 4.46)."""
 
 from pathlib import Path
 
@@ -91,8 +96,32 @@ def make_face(face, weight, width):
     font.save(HERE / f"{face}.ttf")
 
 
+ARABIC_CHARS = [0x20, 0xA0, *range(0x600, 0x700), *range(0xFB50, 0xFE00), *range(0xFE70, 0xFF00)]
+ARABIC_SOURCE = Path("/usr/share/fonts/truetype/noto")
+
+
+def make_arabic(weight):
+    font = TTFont(ARABIC_SOURCE / f"NotoSansArabic-{weight}.ttf", recalcTimestamp=False)
+    options = subset.Options(hinting=False, layout_features=[], name_IDs=[0, 13, 14])
+    options.drop_tables += ["STAT", "gasp"]
+    keep = subset.Subsetter(options=options)
+    keep.populate(unicodes=ARABIC_CHARS)
+    keep.subset(font)
+    for tag in ("GPOS", "GDEF", "GSUB"):
+        if tag in font:
+            del font[tag]
+    family = f"Overlay Arabic {weight}"
+    for key, value in [(1, family), (2, "Regular"), (4, family), (6, f"Overlay-Arabic-{weight}")]:
+        font["name"].setName(value, key, 3, 1, 0x409)
+    assert font["head"].unitsPerEm == 1000
+    font.save(HERE / f"Arabic{weight}.ttf")
+
+
 if __name__ == "__main__":
     lines = (SOURCE / "OFL.txt").read_text(encoding="utf-8").splitlines()
     (HERE / "OFL.txt").write_text("".join(line.rstrip() + "\n" for line in lines), encoding="utf-8", newline="\n")
     for face in FACES:
         make_face(*face)
+    if (ARABIC_SOURCE / "NotoSansArabic-Regular.ttf").exists():
+        for weight in ("Regular", "Bold"):
+            make_arabic(weight)

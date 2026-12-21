@@ -39,6 +39,11 @@ impl Picture {
 
 /// Draws in design units onto pixels `scale` times as fine. Edges are
 /// smoothed by how much of a pixel they cover.
+///
+/// A mirrored canvas is the Arabic panels' right-to-left layout: callers
+/// keep laying out left to right, and every shape, clip and text run lands
+/// mirrored in the panel's width. Text glyphs themselves are not mirrored;
+/// they are shaped and ordered by [`crate::arabic`].
 pub struct Canvas {
     scale: f32,
     width: u32,
@@ -48,10 +53,13 @@ pub struct Canvas {
     opacity: u8,
     columns: Range<i32>,
     rows: Range<i32>,
+    mirror: Option<f32>,
 }
 
 fn premultiply(colour: Rgb, alpha: u8) -> [u8; 3] {
-    colour.0.map(|v| ((u16::from(v) * u16::from(alpha) + 127) / 255) as u8)
+    colour
+        .0
+        .map(|v| ((u16::from(v) * u16::from(alpha) + 127) / 255) as u8)
 }
 
 // Coverage interpolates between two premultiplied pixels. A surface
@@ -63,7 +71,8 @@ fn paint(pixel: &mut [u8; 3], alpha: &mut u8, colour: Rgb, target: u8, cover: f3
         *alpha = target;
     } else if cover > 0.0 {
         *pixel = Rgb(*pixel).mix(colour, cover).0;
-        *alpha = (f32::from(*alpha) + (f32::from(target) - f32::from(*alpha)) * cover).round() as u8;
+        *alpha =
+            (f32::from(*alpha) + (f32::from(target) - f32::from(*alpha)) * cover).round() as u8;
     }
 }
 
@@ -110,11 +119,41 @@ impl Canvas {
             opacity,
             columns: 0..if valid { width as i32 } else { 0 },
             rows: 0..if valid { height as i32 } else { 0 },
+            mirror: None,
         }
     }
 
     pub fn scale(&self) -> f32 {
         self.scale
+    }
+
+    /// Mirror everything drawn from now on in a panel `width` design units
+    /// wide: the Arabic right-to-left layout.
+    pub fn set_mirror(&mut self, width: f32) {
+        if width.is_finite() && width > 0.0 {
+            self.mirror = Some(width);
+        }
+    }
+
+    pub fn mirror_width(&self) -> Option<f32> {
+        self.mirror
+    }
+
+    /// `point` across the mirror. Applying it twice returns the point,
+    /// which the few marks whose own direction must survive the mirror
+    /// (a key cap's arrow) use to cancel it.
+    pub fn mirror_point(&self, point: Point) -> Point {
+        match self.mirror {
+            Some(width) => Point::new(width - point.x, point.y),
+            None => point,
+        }
+    }
+
+    fn mirror_rect(&self, rect: Rect) -> Rect {
+        match self.mirror {
+            Some(width) => Rect::new(width - rect.x - rect.width, rect.y, rect.width, rect.height),
+            None => rect,
+        }
     }
 
     /// The nearest pixel boundary, in design units.
@@ -153,9 +192,8 @@ impl Canvas {
                 let old = self.alpha[i];
                 if old < target {
                     let old = u16::from(old);
-                    self.pixels[i] = self.pixels[i].map(|v| {
-                        ((u16::from(v) * u16::from(target) + old / 2) / old) as u8
-                    });
+                    self.pixels[i] = self.pixels[i]
+                        .map(|v| ((u16::from(v) * u16::from(target) + old / 2) / old) as u8);
                     self.alpha[i] = target;
                 }
             }
@@ -168,6 +206,7 @@ impl Canvas {
 
     /// Draws with everything outside `clip` left as it is.
     pub fn clipped(&mut self, clip: Rect, draw: impl FnOnce(&mut Self)) {
+        let clip = self.mirror_rect(clip);
         let before = (self.columns.clone(), self.rows.clone());
         let intersect = |range: &Range<i32>, a: f32, b: f32| {
             if !a.is_finite() || !b.is_finite() || b <= a {
@@ -199,7 +238,15 @@ impl Canvas {
     /// A line `width` thick just inside the rectangle's edge.
     pub fn outline(&mut self, rect: Rect, radius: f32, width: f32, colour: Rgb) {
         if width.is_finite() && width > 0.0 {
-            self.draw_rect(rect, radius, (width * self.scale).max(1.0), 0.0, colour, colour, 255);
+            self.draw_rect(
+                rect,
+                radius,
+                (width * self.scale).max(1.0),
+                0.0,
+                colour,
+                colour,
+                255,
+            );
         }
     }
 
@@ -209,7 +256,18 @@ impl Canvas {
         self.draw_rect(rect, radius, 0.0, SLANT, top, bottom, 255);
     }
 
-    fn draw_rect(&mut self, rect: Rect, radius: f32, stroke: f32, skew: f32, top: Rgb, bottom: Rgb, alpha: u8) {
+    fn draw_rect(
+        &mut self,
+        rect: Rect,
+        radius: f32,
+        stroke: f32,
+        skew: f32,
+        top: Rgb,
+        bottom: Rgb,
+        alpha: u8,
+    ) {
+        let rect = self.mirror_rect(rect);
+        let skew = if self.mirror.is_some() { -skew } else { skew };
         let s = self.scale;
         let (l, r) = (rect.x * s, rect.right() * s);
         let (t, b) = (rect.y * s, rect.bottom() * s);
@@ -218,12 +276,19 @@ impl Canvas {
         }
         // The outer border follows the same integer dimensions and radius
         // as the final alpha mask, including at fractional scales.
-        let panel = stroke > 0.0 && l == 0.0 && t == 0.0
-            && r.round() == self.width as f32 && b.round() == self.height as f32;
+        let panel = stroke > 0.0
+            && l == 0.0
+            && t == 0.0
+            && r.round() == self.width as f32
+            && b.round() == self.height as f32;
         let (r, b, radius) = if panel {
             (r.round(), b.round(), self.corner(radius) as f32)
         } else {
-            (r, b, (radius * s).max(0.0).min((r - l) * 0.5).min((b - t) * 0.5))
+            (
+                r,
+                b,
+                (radius * s).max(0.0).min((r - l) * 0.5).min((b - t) * 0.5),
+            )
         };
         let hollow = stroke > 0.0 && stroke * 2.0 < (r - l).min(b - t);
         for y in self.rows.start.max(t.floor() as i32)..self.rows.end.min(b.ceil() as i32) {
@@ -244,7 +309,11 @@ impl Canvas {
             let pixels = &mut self.pixels[row..row + self.width as usize];
             let alphas = &mut self.alpha[row..row + self.width as usize];
             let outer = overlap(t, b, py);
-            let inner = if hollow { overlap(t + stroke, b - stroke, py) } else { 0.0 };
+            let inner = if hollow {
+                overlap(t + stroke, b - stroke, py)
+            } else {
+                0.0
+            };
             let dy = (t + radius - py - 0.5).max(py + 0.5 - (b - radius));
             // Only the ends of a row need individual distances. Subtract
             // the inset shape before blending to keep outlines single-pass.
@@ -282,14 +351,25 @@ impl Canvas {
                 let hole = if hollow { coverage(stroke, inner) } else { 0.0 };
                 // finish applies the outer coverage exactly once.
                 let edge = if panel { 1.0 } else { coverage(0.0, outer) };
-                paint(&mut pixels[x as usize], &mut alphas[x as usize], colour, alpha, edge - hole);
+                paint(
+                    &mut pixels[x as usize],
+                    &mut alphas[x as usize],
+                    colour,
+                    alpha,
+                    edge - hole,
+                );
             }
         }
     }
 
     pub fn circle(&mut self, center: Point, radius: f32, colour: Rgb) {
         if radius > 0.0 {
-            let rect = Rect::new(center.x - radius, center.y - radius, 2.0 * radius, 2.0 * radius);
+            let rect = Rect::new(
+                center.x - radius,
+                center.y - radius,
+                2.0 * radius,
+                2.0 * radius,
+            );
             self.rounded(rect, radius, colour);
         }
     }
@@ -359,7 +439,11 @@ impl Canvas {
                 let end = ((a.x.max(b.x) + reach).ceil() as usize).min(row.len());
                 for x in start..end {
                     let (u, v) = (x as f32 + 0.5 - a.x, py - a.y);
-                    let t = if length_sq > 0.0 { ((u * dx + v * dy) / length_sq).clamp(0.0, 1.0) } else { 0.0 };
+                    let t = if length_sq > 0.0 {
+                        ((u * dx + v * dy) / length_sq).clamp(0.0, 1.0)
+                    } else {
+                        0.0
+                    };
                     let (rx, ry) = (u - t * dx, v - t * dy);
                     // Distance to the nearest segment gives round caps and joins.
                     row[x] = row[x].max(reach - (rx * rx + ry * ry).sqrt());
@@ -370,13 +454,20 @@ impl Canvas {
 
     // Accumulate a whole path before blending. A single row of coverage
     // keeps the working set small even on a large panel.
-    fn path(&mut self, points: &[Point], pad: f32, colour: Rgb, mut raster: impl FnMut(&[Point], f32, &mut [f32])) {
+    fn path(
+        &mut self,
+        points: &[Point],
+        pad: f32,
+        colour: Rgb,
+        mut raster: impl FnMut(&[Point], f32, &mut [f32]),
+    ) {
         let mut left = self.columns.end;
         let mut right = self.columns.start;
         let mut top = self.rows.end;
         let mut bottom = self.rows.start;
         let mut path = Vec::with_capacity(points.len());
         for p in points {
+            let p = self.mirror_point(*p);
             let (x, y) = (p.x * self.scale, p.y * self.scale);
             if !x.is_finite() || !y.is_finite() {
                 return;
@@ -403,7 +494,12 @@ impl Canvas {
             raster(&path, y as f32, &mut row);
             let offset = y as usize * self.width as usize + left as usize;
             let span = offset..offset + row.len();
-            paint_row(&mut self.pixels[span.clone()], &mut self.alpha[span], colour, &row);
+            paint_row(
+                &mut self.pixels[span.clone()],
+                &mut self.alpha[span],
+                colour,
+                &row,
+            );
         }
     }
 
@@ -414,7 +510,9 @@ impl Canvas {
 
     fn corner(&self, radius: f32) -> u32 {
         if radius.is_finite() {
-            ((radius * self.scale).round() as u32).min(self.width / 2).min(self.height / 2)
+            ((radius * self.scale).round() as u32)
+                .min(self.width / 2)
+                .min(self.height / 2)
         } else {
             0
         }
@@ -464,7 +562,13 @@ mod tests {
 
     #[test]
     fn glyph_backing_scales_without_stacking_or_tinting_the_surface() {
-        for (scale, second) in [(0.96, 102), (1.0, 102), (1.28, 145), (1.92, 243), (2.0, 255)] {
+        for (scale, second) in [
+            (0.96, 102),
+            (1.0, 102),
+            (1.28, 145),
+            (1.92, 243),
+            (2.0, 255),
+        ] {
             for bg in [Rgb::hex(0x0a141e), Rgb::hex(0xfaf5f0)] {
                 let mut c = Canvas::panel(Size::new(20.0, 20.0), scale, bg, 40);
                 c.back_glyph(8, 8, 255);
@@ -494,14 +598,34 @@ mod tests {
         check(BOX.width * BOX.height, |c| c.fill(BOX, WHITE));
         check(area, |c| c.rounded(BOX, 6.0, WHITE));
         check(area, |c| c.slab(BOX, 6.0, WHITE, WHITE));
-        check(area - rounded(28.0, 16.0, 4.0), |c| c.outline(BOX, 6.0, 2.0, WHITE));
-        check(PI * 81.0, |c| c.circle(Point::new(28.25, 28.75), 9.0, WHITE));
-        check(50.0 * 1.32, |c| c.polygon(&[
-            Point::new(1.0, 3.09), Point::new(51.0, 3.09), Point::new(51.0, 4.41), Point::new(1.0, 4.41),
-        ], WHITE));
-        check(160.0, |c| c.polygon(&[
-            Point::new(4.0, 4.0), Point::new(24.0, 20.0), Point::new(4.0, 20.0), Point::new(24.0, 4.0),
-        ], WHITE));
+        check(area - rounded(28.0, 16.0, 4.0), |c| {
+            c.outline(BOX, 6.0, 2.0, WHITE)
+        });
+        check(PI * 81.0, |c| {
+            c.circle(Point::new(28.25, 28.75), 9.0, WHITE)
+        });
+        check(50.0 * 1.32, |c| {
+            c.polygon(
+                &[
+                    Point::new(1.0, 3.09),
+                    Point::new(51.0, 3.09),
+                    Point::new(51.0, 4.41),
+                    Point::new(1.0, 4.41),
+                ],
+                WHITE,
+            )
+        });
+        check(160.0, |c| {
+            c.polygon(
+                &[
+                    Point::new(4.0, 4.0),
+                    Point::new(24.0, 20.0),
+                    Point::new(4.0, 20.0),
+                    Point::new(24.0, 4.0),
+                ],
+                WHITE,
+            )
+        });
     }
 
     #[test]
@@ -570,7 +694,15 @@ mod tests {
         let mut c = canvas(1.0);
         c.line(&[], 1.0, WHITE);
         c.polygon(&[], WHITE);
-        for v in [0.0, -1.0, f32::NAN, f32::INFINITY, f32::NEG_INFINITY, -f32::MAX, f32::MAX] {
+        for v in [
+            0.0,
+            -1.0,
+            f32::NAN,
+            f32::INFINITY,
+            f32::NEG_INFINITY,
+            -f32::MAX,
+            f32::MAX,
+        ] {
             let rect = Rect::new(v, v, v, v);
             c.clipped(rect, |c| c.fill(Rect::new(0.0, 0.0, 64.0, 48.0), WHITE));
             c.rounded(rect, v, WHITE);

@@ -160,6 +160,11 @@ pub(super) fn default_text() -> String {
 ; each change here at once, keeping these comments. An environment variable that sets the same thing
 ; (each option's comment names it) wins over this file. Unknown keys and values not listed are
 ; reported in the log and ignored.
+;
+; The F9/F10 overlays' language: ar (Arabic, right to left), en (English), or default (the
+; launcher's language, Arabic when it names neither). F2 in game, or the English | العربية
+; switch in F9/F10, changes it and writes the choice here.
+overlay_language = default
 ",
     );
     for page in [Page::Picture, Page::Untested] {

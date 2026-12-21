@@ -406,6 +406,23 @@ fn perf_key(mut keys: Vec<KeyState>) -> Vec<KeyState> {
 /// settings menu left reach it ([`hotkeys_and_menu`]).
 const ALERT_KEY: u8 = 0x7A;
 
+/// The overlays' language key, F2: each press switches F9, F10 and the
+/// notices between Arabic and English and saves the choice. With F10 open
+/// the menu hears it instead (its status line names the new language), so
+/// the key passes through then; the title never gets it.
+fn language_key(mut keys: Vec<KeyState>) -> Vec<KeyState> {
+    const F2: u8 = 0x71;
+    static HELD: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+    let held = keys.iter().any(|k| k.virtual_key == F2);
+    if HELD.swap(held, Ordering::Relaxed) != held && held && !mnk::menu_open() {
+        crate::settings::toggle_overlay_language();
+    }
+    if !mnk::menu_open() {
+        keys.retain(|k| k.virtual_key != F2);
+    }
+    keys
+}
+
 /// The layer's keys, then the settings menu, then the advisor's key: F10's
 /// key rebinding hears F11 first (the advisor shows nothing over the menu
 /// anyway), and the advisor only gets it with the menu closed.
@@ -415,7 +432,7 @@ fn hotkeys_and_menu(
     back: crate::settings::BackPads,
     chord: bool,
 ) -> (Option<PadState>, Vec<KeyState>) {
-    let (pad, keys) = menu_input(pad, perf_key(keys), back, chord);
+    let (pad, keys) = menu_input(pad, perf_key(language_key(keys)), back, chord);
     (pad, alert_key(keys))
 }
 
@@ -549,10 +566,11 @@ pub(crate) fn is_alt(vk: u8) -> bool {
 /// Menu inputs held on the host's pads (joined) and keyboard.
 fn menu_held(pad: &PadState, keys: &[KeyState], back: u32, chord: bool) -> u32 {
     use crate::settings as menu;
-    // Virtual keys: F10, F7, the arrows, Enter, Escape, Delete, Page Up, Page Down.
-    const KEYS: [(u8, u32); 11] = [
+    // Virtual keys: F10, F7, F2, the arrows, Enter, Escape, Delete, Page Up, Page Down.
+    const KEYS: [(u8, u32); 12] = [
         (0x79, menu::TOGGLE),
         (0x76, menu::FIRST_PERSON),
+        (0x71, menu::LANGUAGE),
         (0x26, menu::UP),
         (0x28, menu::DOWN),
         (0x25, menu::LEFT),

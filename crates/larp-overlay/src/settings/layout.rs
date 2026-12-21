@@ -1,9 +1,9 @@
 //! Coordinates are in panel units. List rows stay in content coordinates
 //! until visible_rows translates them for both drawing and pointer input.
 
-use super::{Control, Info, Row, Setting, SettingsView, Target, SIZE};
-use crate::text::{fit, measure, wrap, Face, TextStyle};
-use crate::{widgets, Point, Rect};
+use super::{Control, Info, Row, SIZE, Setting, SettingsView, Target};
+use crate::text::{Face, TextStyle, fit, measure, wrap};
+use crate::{Point, Rect, widgets};
 
 pub(super) const EDGE: f32 = 26.0;
 pub(super) const PANEL: Rect = Rect::new(0.0, 0.0, SIZE.width, SIZE.height);
@@ -14,8 +14,15 @@ const MARK: f32 = 28.0;
 pub(super) const LOGO: Rect = Rect::new(EDGE, (LEAD.y - MARK) / 2.0, MARK, MARK);
 const CLOSE_WIDTH: f32 = 102.0;
 const TAB_HEIGHT: f32 = 36.0;
-pub(super) const CLOSE: Rect =
-    Rect::new(SIZE.width - 16.0 - CLOSE_WIDTH, (LEAD.y - TAB_HEIGHT) / 2.0, CLOSE_WIDTH, TAB_HEIGHT);
+pub(super) const CLOSE: Rect = Rect::new(
+    SIZE.width - 16.0 - CLOSE_WIDTH,
+    (LEAD.y - TAB_HEIGHT) / 2.0,
+    CLOSE_WIDTH,
+    TAB_HEIGHT,
+);
+/// The English | العربية switch, left of Close (right of it in Arabic,
+/// where the mirror puts Close on the left).
+pub(super) const LANGUAGE: Rect = Rect::new(CLOSE.x - 10.0 - 150.0, CLOSE.y, 150.0, TAB_HEIGHT);
 pub(super) const TAB: TextStyle = TextStyle::new(Face::ItalicBold, 18.0);
 pub(super) const TITLE: TextStyle = TextStyle::new(Face::Heading, 18.0);
 pub(super) const NOTE: TextStyle = TextStyle::new(Face::Regular, 14.0);
@@ -30,7 +37,7 @@ pub(super) fn tabs(view: &SettingsView) -> impl Iterator<Item = (usize, Rect)> +
     const GAP: f32 = 2.0;
     let mut x = LOGO.right() + BRAND_WIDTH;
     view.tabs.iter().enumerate().map(move |(i, name)| {
-        let available = (CLOSE.x - x) / (view.tabs.len() - i) as f32 - GAP;
+        let available = (LANGUAGE.x - x) / (view.tabs.len() - i) as f32 - GAP;
         let width = (measure(name, TAB) + 32.0).min(available.max(0.0));
         let rect = Rect::new(x, CLOSE.y, width, CLOSE.height);
         x = rect.right() + GAP;
@@ -87,9 +94,19 @@ impl List {
             let height = match row {
                 Row::Setting(_) => ROW_HEIGHT,
                 Row::Heading { major, note, .. } => {
-                    let gap = if *major { 24.0 } else if index == 0 { 2.0 } else { 16.0 };
+                    let gap = if *major {
+                        24.0
+                    } else if index == 0 {
+                        2.0
+                    } else {
+                        16.0
+                    };
                     top += gap;
-                    let (offset, title_height, after) = if *major { (19.0, 24.0, 2.0) } else { (0.0, 20.0, 4.0) };
+                    let (offset, title_height, after) = if *major {
+                        (19.0, 24.0, 2.0)
+                    } else {
+                        (0.0, 20.0, 4.0)
+                    };
                     title_middle = offset + title_height / 2.0;
                     note_top = offset + title_height + after;
                     let mut height = note_top;
@@ -101,22 +118,45 @@ impl List {
                 }
             };
             let rect = Rect::new(LIST.x, top, ROW_WIDTH, height);
-            rows.push(Line { rect, reveal_from, notes, title_middle, note_top });
+            rows.push(Line {
+                rect,
+                reveal_from,
+                notes,
+                title_middle,
+                note_top,
+            });
             top = rect.bottom();
         }
         let most = (top + 16.0 - LIST.height).max(0.0);
-        Self { rows, most, scroll: view.scroll.clamp(0.0, most) }
+        Self {
+            rows,
+            most,
+            scroll: view.scroll.clamp(0.0, most),
+        }
     }
 
     pub fn visible_rows(&self) -> impl Iterator<Item = (usize, Rect, &Line)> {
-        self.rows.iter().enumerate()
+        self.rows
+            .iter()
+            .enumerate()
             .skip_while(|(_, line)| line.rect.bottom() <= self.scroll)
             .take_while(|(_, line)| line.rect.y < self.scroll + LIST.height)
-            .map(|(i, line)| (i, Rect { y: LIST.y + line.rect.y - self.scroll, ..line.rect }, line))
+            .map(|(i, line)| {
+                (
+                    i,
+                    Rect {
+                        y: LIST.y + line.rect.y - self.scroll,
+                        ..line.rect
+                    },
+                    line,
+                )
+            })
     }
 
     pub fn scroll_to(&self, index: usize) -> f32 {
-        let Some(line) = self.rows.get(index) else { return self.scroll };
+        let Some(line) = self.rows.get(index) else {
+            return self.scroll;
+        };
         if line.reveal_from == 0 {
             return 0.0;
         }
@@ -135,7 +175,9 @@ impl List {
     }
 
     pub fn scroll_at(&self, at: Point) -> f32 {
-        let Some(thumb) = self.thumb() else { return 0.0 };
+        let Some(thumb) = self.thumb() else {
+            return 0.0;
+        };
         let first = TRACK.y + thumb.height / 2.0;
         let last = TRACK.bottom() - thumb.height / 2.0;
         let fraction = (at.y - first) / (last - first);
@@ -148,10 +190,16 @@ pub(super) fn control_rect(control: &Control, middle: f32) -> Rect {
     match control {
         Control::Switch(_) => place(VALUE_RIGHT, 46.0, 26.0),
         // Reserve the widest readout so the track stays put during a drag.
-        Control::Slider { .. } => place(VALUE_RIGHT - measure("4000 nits", VALUE).ceil() - VALUE_GAP, 164.0, 24.0),
-        Control::Key { text, .. } => {
-            place(RIGHT, (measure(text, VALUE) + 24.0).clamp(120.0, CONTROL_WIDTH), BUTTON_HEIGHT)
-        }
+        Control::Slider { .. } => place(
+            VALUE_RIGHT - measure("4000 nits", VALUE).ceil() - VALUE_GAP,
+            164.0,
+            24.0,
+        ),
+        Control::Key { text, .. } => place(
+            RIGHT,
+            (measure(text, VALUE) + 24.0).clamp(120.0, CONTROL_WIDTH),
+            BUTTON_HEIGHT,
+        ),
         Control::Button(text) => place(RIGHT, button_width(text), BUTTON_HEIGHT),
         _ => place(RIGHT, CONTROL_WIDTH, BUTTON_HEIGHT),
     }
@@ -178,21 +226,34 @@ pub(super) struct Label {
 pub(super) fn label(setting: &Setting, control: Rect) -> Label {
     const TAG_GAP: f32 = 10.0;
     const DOT_GAP: f32 = 9.0;
-    let tag_width = setting.tag.as_ref().map(|s| (measure(&s.text, TAG) + 14.0).min(150.0));
+    let tag_width = setting
+        .tag
+        .as_ref()
+        .map(|s| (measure(&s.text, TAG) + 14.0).min(150.0));
     let extra = tag_width.map_or(0.0, |w| w + TAG_GAP)
-        + if setting.changed { DOT_GAP + 2.0 * DOT_RADIUS } else { 0.0 };
+        + if setting.changed {
+            DOT_GAP + 2.0 * DOT_RADIUS
+        } else {
+            0.0
+        };
     let text = fit(&setting.label, LABEL, control.x - LABEL_X - 16.0 - extra);
     let x = LABEL_X + measure(&text, LABEL);
     let y = control.center().y;
     let tag = tag_width.map(|w| Rect::new(x + TAG_GAP, y - 10.0, w, 20.0));
-    let dot = setting.changed.then(|| Point::new(tag.map_or(x, |r| r.right()) + DOT_GAP + DOT_RADIUS, y));
+    let dot = setting
+        .changed
+        .then(|| Point::new(tag.map_or(x, |r| r.right()) + DOT_GAP + DOT_RADIUS, y));
     Label { text, tag, dot }
 }
 
 pub(super) const DOT_RADIUS: f32 = 3.5;
 
 pub(super) fn slab(tab: Rect) -> Rect {
-    Rect { x: tab.x + 3.0, width: (tab.width - 6.0).max(0.0), ..tab }
+    Rect {
+        x: tab.x + 3.0,
+        width: (tab.width - 6.0).max(0.0),
+        ..tab
+    }
 }
 
 pub(super) fn rule(x: f32, y: f32, right: f32) -> Rect {
@@ -200,17 +261,28 @@ pub(super) fn rule(x: f32, y: f32, right: f32) -> Rect {
 }
 
 pub(super) fn highlight(rect: Rect) -> Rect {
-    Rect::new(rect.x - 3.0, rect.y - 3.0, rect.width + 6.0, rect.height + 6.0)
+    Rect::new(
+        rect.x - 3.0,
+        rect.y - 3.0,
+        rect.width + 6.0,
+        rect.height + 6.0,
+    )
 }
 
 pub(super) fn target(view: &SettingsView, at: Point) -> Option<Target> {
     if CLOSE.contains(at) {
         return Some(Target::Close);
     }
-    if at.y < LEAD.y {
-        return tabs(view).find(|(_, rect)| rect.contains(at)).map(|(i, _)| Target::Tab(i));
+    if LANGUAGE.contains(at) {
+        return Some(Target::Language);
     }
-    if at.x >= SIDE && view.info.reset && InfoCard::new(view).reset.is_some_and(|r| r.contains(at)) {
+    if at.y < LEAD.y {
+        return tabs(view)
+            .find(|(_, rect)| rect.contains(at))
+            .map(|(i, _)| Target::Tab(i));
+    }
+    if at.x >= SIDE && view.info.reset && InfoCard::new(view).reset.is_some_and(|r| r.contains(at))
+    {
         return Some(Target::Reset);
     }
     if !LIST.contains(at) && !TRACK.contains(at) {
@@ -221,7 +293,9 @@ pub(super) fn target(view: &SettingsView, at: Point) -> Option<Target> {
         return Some(Target::Scrollbar(list.scroll_at(at)));
     }
     let (i, row, _) = list.visible_rows().find(|(_, rect, _)| rect.contains(at))?;
-    let Row::Setting(setting) = &view.rows[i] else { return None };
+    let Row::Setting(setting) = &view.rows[i] else {
+        return None;
+    };
     let rect = control_rect(&setting.control, row.center().y);
     if rect.contains(at) {
         match setting.control {
@@ -235,7 +309,9 @@ pub(super) fn target(view: &SettingsView, at: Point) -> Option<Target> {
                 }
             }
             Control::Switch(_) => return Some(Target::Switch(i)),
-            Control::Slider { .. } => return Some(Target::Slider(i, widgets::slider_fraction(rect, at.x))),
+            Control::Slider { .. } => {
+                return Some(Target::Slider(i, widgets::slider_fraction(rect, at.x)));
+            }
             Control::Key { .. } | Control::Button(_) => return Some(Target::Press(i)),
             Control::Fixed(_) => {}
         }
@@ -265,16 +341,32 @@ impl InfoCard {
         const BEFORE_FACTS: f32 = 11.0;
         const AFTER_NOTICE: f32 = 8.0;
         const FACT_MARGINS: f32 = BEFORE_FACTS + 12.0 - (FACT_HEIGHT - NOTE_HEIGHT);
-        let Info { title, notice, about, facts, reset } = &view.info;
-        let y = if view.vram.is_some() { VRAM.bottom() + 10.0 } else { VRAM.y };
+        let Info {
+            title,
+            notice,
+            about,
+            facts,
+            reset,
+        } = &view.info;
+        let y = if view.vram.is_some() {
+            VRAM.bottom() + 10.0
+        } else {
+            VRAM.y
+        };
         let title = wrap(title, TITLE, INNER, 2);
         let title_y = y + 14.0;
         let notice_y = title_y + title.len() as f32 * TITLE_HEIGHT + 5.0;
         let reset_height = if *reset { BUTTON_HEIGHT } else { 0.0 };
         let available = FOOT.y - 16.0 - BOTTOM - reset_height - notice_y;
         // Reserve space for the facts and reset before wrapping the description.
-        let fact_count = facts.len().min(((available - FACT_MARGINS - NOTE_HEIGHT) / FACT_HEIGHT) as usize);
-        let facts_height = if fact_count > 0 { FACT_MARGINS + fact_count as f32 * FACT_HEIGHT } else { 0.0 };
+        let fact_count = facts
+            .len()
+            .min(((available - FACT_MARGINS - NOTE_HEIGHT) / FACT_HEIGHT) as usize);
+        let facts_height = if fact_count > 0 {
+            FACT_MARGINS + fact_count as f32 * FACT_HEIGHT
+        } else {
+            0.0
+        };
         let lines = ((available - facts_height) / NOTE_HEIGHT) as usize;
         let notice = wrap(notice.as_deref().unwrap_or_default(), BODY, INNER, lines);
         let (about_y, about) = if notice.is_empty() {
@@ -282,14 +374,42 @@ impl InfoCard {
         } else {
             // The notice matters more. Keep the description only where all of it fits.
             let end = notice_y + notice.len() as f32 * NOTE_HEIGHT;
-            let lines = ((available - facts_height - (end - notice_y) - AFTER_NOTICE) / NOTE_HEIGHT).max(0.0) as usize;
+            let lines = ((available - facts_height - (end - notice_y) - AFTER_NOTICE) / NOTE_HEIGHT)
+                .max(0.0) as usize;
             let whole = wrap(about, BODY, INNER, lines + 1);
-            if whole.is_empty() || whole.len() > lines { (end, Vec::new()) } else { (end + AFTER_NOTICE, whole) }
+            if whole.is_empty() || whole.len() > lines {
+                (end, Vec::new())
+            } else {
+                (end + AFTER_NOTICE, whole)
+            }
         };
         let end = about_y + about.len() as f32 * NOTE_HEIGHT;
         let facts_y = end + BEFORE_FACTS;
-        let reset = reset.then(|| Rect::new(SIDE + INSET, end + facts_height, button_width(RESET), BUTTON_HEIGHT));
-        let rect = Rect::new(SIDE, y, CARD_WIDTH, end + facts_height + reset_height + BOTTOM - y);
-        Self { rect, title, notice, about, title_y, notice_y, about_y, facts_y, fact_count, reset }
+        let reset = reset.then(|| {
+            Rect::new(
+                SIDE + INSET,
+                end + facts_height,
+                button_width(RESET),
+                BUTTON_HEIGHT,
+            )
+        });
+        let rect = Rect::new(
+            SIDE,
+            y,
+            CARD_WIDTH,
+            end + facts_height + reset_height + BOTTOM - y,
+        );
+        Self {
+            rect,
+            title,
+            notice,
+            about,
+            title_y,
+            notice_y,
+            about_y,
+            facts_y,
+            fact_count,
+            reset,
+        }
     }
 }

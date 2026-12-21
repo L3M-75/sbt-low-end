@@ -1,6 +1,7 @@
 //! Render every panel to its own PNG, with the same transparent corners the game leaves out.
-//! Run `cargo run -p larp-overlay --example preview -- ember 1.25 output`.
+//! Run `cargo run -p larp-overlay --example preview -- ember 1.25 output [ar|en]`.
 //! A theme may also be a full launcher theme string. The same scale applies to every view.
+//! The language defaults to Arabic, the overlays' first-run language.
 
 use larp_overlay::perf::{Cpu, FrameGeneration, FrameWarp, Full, Lows, Pipelines};
 use larp_overlay::settings::{Control, Info, Row, Setting, Status, Tag};
@@ -15,9 +16,17 @@ const TABS: [&str; 5] = ["Graphics", "Display", "Controls", "Key bindings", "Adv
 
 fn main() -> Result<(), Box<dyn Error>> {
     let args: Vec<_> = std::env::args_os().skip(1).collect();
-    let [theme, scale, folder] = args.as_slice() else {
-        return Err("Usage: preview <theme> <scale> <output-folder>".into());
+    let (theme, scale, folder, language) = match args.as_slice() {
+        [theme, scale, folder] => (theme, scale, folder, None),
+        [theme, scale, folder, language] => (theme, scale, folder, Some(language)),
+        _ => return Err("Usage: preview <theme> <scale> <output-folder> [ar|en]".into()),
     };
+    let language = match language {
+        None => larp_overlay::Lang::DEFAULT,
+        Some(code) => larp_overlay::Lang::from_code(&code.to_string_lossy())
+            .ok_or("Language must be ar or en")?,
+    };
+    larp_overlay::lang::set_lang(language);
     let theme = Theme::parse(&theme.to_string_lossy());
     let scale: f32 = scale.to_string_lossy().parse()?;
     if !scale.is_finite() || scale <= 0.0 {

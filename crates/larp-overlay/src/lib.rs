@@ -10,8 +10,11 @@
 //!
 //! Lengths are in design units: pixels of a 1280 x 720 picture.
 
+pub mod arabic;
 pub mod canvas;
 pub mod geometry;
+pub mod i18n;
+pub mod lang;
 pub mod notice;
 pub mod perf;
 pub mod settings;
@@ -21,6 +24,7 @@ pub mod widgets;
 
 pub use canvas::{Canvas, Picture};
 pub use geometry::{Point, Rect, Size};
+pub use lang::Lang;
 pub use notice::Notice;
 pub use perf::PerfView;
 pub use settings::SettingsView;
