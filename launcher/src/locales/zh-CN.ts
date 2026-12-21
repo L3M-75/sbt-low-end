@@ -2260,5 +2260,5 @@ export default {
   "What's new": "更新内容",
   "Series S · 1920×1080 · Balanced upscaling · half textures · 70% draw · 50% density · 60 FPS cap with VSync · frame generation off.": "Series S · 1920×1080 · Balanced 超分 · 一半纹理 · 绘制 70% · 密度 50% · 60 FPS 上限 · 帧生成关闭。 VSync.",
   "Click menus and drag the map with the mouse. In game, F6 locks or unlocks the mouse cursor; the mouse starts captured for aiming.": "用鼠标点击菜单并拖动地图。",
-  "Series S · 1920×1080 · Performance upscaling · half textures · 60% draw · 40% density · 30 FPS cap with VSync · frame generation off.": "Series S · 1920×1080 · Performance upscaling · half textures · 60% draw · 40% density · 30 FPS cap with VSync · frame generation off.",
+  "Series S · 1920×1080 · Performance upscaling · half textures · 50% draw · 30% density · 30 FPS cap with VSync · frame generation off.": "Series S · 1920×1080 · Performance upscaling · half textures · 50% draw · 30% density · 30 FPS cap with VSync · frame generation off.",
 } satisfies Record<string, string>

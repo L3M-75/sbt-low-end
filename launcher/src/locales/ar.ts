@@ -2068,5 +2068,5 @@ export default {
   "What's new": "ما الجديد",
   "Series S · 1920×1080 · Balanced upscaling · half textures · 70% draw · 50% density · 60 FPS cap with VSync · frame generation off.": "Series S · 1920×1080 · رفع دقة Balanced · نصف الخامات · رسم 70% · كثافة 50% · حد 60 إطارًا مع VSync · توليد الإطارات متوقف.",
   "Click menus and drag the map with the mouse. In game, F6 locks or unlocks the mouse cursor; the mouse starts captured for aiming.": "استخدم الماوس للنقر في القوائم وسحب الخريطة. داخل اللعبة، F6 يقفل مؤشر الماوس أو يحرره؛ والماوس يبدأ مقفلاً للتصويب.",
-  "Series S · 1920×1080 · Performance upscaling · half textures · 60% draw · 40% density · 30 FPS cap with VSync · frame generation off.": "Series S · 1920×1080 · رفع دقة Performance · نصف الخامات · رسم 60% · كثافة 40% · حد 30 إطارًا مع VSync · توليد الإطارات متوقف.",
+  "Series S · 1920×1080 · Performance upscaling · half textures · 50% draw · 30% density · 30 FPS cap with VSync · frame generation off.": "Series S · 1920×1080 · رفع دقة Performance · نصف الخامات · رسم 50% · كثافة 30% · حد 30 إطارًا مع VSync · توليد الإطارات متوقف.",
 } satisfies Record<string, string>

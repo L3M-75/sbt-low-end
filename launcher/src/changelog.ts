@@ -14,12 +14,16 @@ export const releaseHistory: ReleaseEntry[] = [
       'Rebinding a key in F10 keeps your on-foot layout, and in-game Default settings survive profile switches and exports.',
       'Settings search and scrolling are smoother: fast typing is coalesced instead of redrawing the whole list per keystroke, and off-screen rows skip rendering work.',
       'Dropdowns are now themed black-and-red menus with smooth opening, full keyboard navigation, and type-to-search, instead of plain system lists. Long localized inspector button labels wrap inside their panel.',
+      'The in-game F9 and F10 overlays are now Arabic by default, with correct joined letters and right-to-left layout. An English | العربية switch inside both overlays changes both together and remembers your choice.',
+      'Balanced 2060 Super is lighter after a real 23 FPS test: draw distance 50% and crowd/traffic density 30% to cut CPU load toward a stable 30 FPS.',
     ],
     ar: [
       'إصلاحات أداء وإدخال مأخوذة من أحدث خط اختبار عند الأساس: عمل أقل على المعالج في الأقفال ومسح الظلال، وضغط بثّ يتعافى تدريجياً بدل أن يبقى عالقاً، وضغطات عجلة ماوس لا تتراكم عند عكس الاتجاه.',
       'إعادة تعيين زر في F10 تحفظ تخطيط المشي، وإعدادات Default داخل اللعبة تبقى عند تبديل البروفايلات والتصدير.',
       'بحث الإعدادات والتمرير أسلس: الكتابة السريعة تُدمج بدل إعادة رسم القائمة كاملة مع كل حرف، والصفوف خارج الشاشة تتخطى عمل الرسم.',
       'القوائم المنسدلة صارت قوائم سوداء وحمراء بهوية S.B.T تفتح بسلاسة، مع تنقل كامل بالكيبورد وبحث بالحروف، بدل قوائم النظام العادية. وأزرار اللوحة الجانبية الطويلة تلتف داخل لوحتها.',
+      'أوفرلاي F9 وF10 داخل اللعبة صار بالعربية افتراضياً، بحروف متصلة صحيحة واتجاه من اليمين لليسار. وزر English | العربية داخل الأوفرلايين يبدّل اللغة فيهما معاً ويحفظ اختيارك.',
+      'بريست Balanced 2060 Super صار أخف بعد تجربة حقيقية عند 23 FPS: مسافة رسم 50% وكثافة مشاة ومرور 30% لتخفيف ضغط المعالج نحو 30 FPS ثابت.',
     ],
   },
   {
