@@ -2064,4 +2064,5 @@ export default {
   "Select a S.B.T core (sbt.exe) from an S.B.T release first.": "Önce bir S.B.T sürümünden bir S.B.T çekirdeği (sbt.exe) seçin.",
   "Extracting verified S.B.T installer…": "Doğrulanmış S.B.T yükleyicisi çıkarılıyor…",
   "The selected S.B.T core is from an older release that does not support --console. Choose the bundled S.B.T core in Settings → Launcher → Folders → S.B.T core.": "Seçili sbt.exe, --console desteklemeyen eski bir sürüme ait. Ayarlar → Başlatıcı → Klasörler → S.B.T çekirdeği bölümünden paketteki sbt.exe dosyasını seçin.",
+  "What's new": "Yenilikler",
 } satisfies Record<string, string>

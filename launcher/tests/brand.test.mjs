@@ -35,3 +35,14 @@ test('a new version offers update now, later, or skip, and is not forced', () =>
   const main = readFileSync(new URL('../src/main.ts', import.meta.url), 'utf8')
   assert.match(main, /autoInstallUpdates \?\?= false/)
 })
+
+test('the launcher carries a local bilingual update list', async () => {
+  const { releaseHistory } = await import('../src/changelog.ts').catch(() => ({ releaseHistory: null }))
+  const source = readFileSync(new URL('../src/changelog.ts', import.meta.url), 'utf8')
+  assert.match(source, /version: '0\.1\.1'/)
+  assert.match(source, /version: '0\.1\.0'/)
+  assert.doesNotMatch(source, /https?:\/\//)
+  const updates = readFileSync(new URL('../src/updates.ts', import.meta.url), 'utf8')
+  assert.match(updates, /data-action="show-changelog"/)
+  assert.match(updates, /getLanguage\(\) === 'ar' \? entry\.ar : entry\.en|arabic \? entry\.ar : entry\.en/)
+})

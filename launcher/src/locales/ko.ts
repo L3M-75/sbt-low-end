@@ -2272,4 +2272,5 @@ export default {
   "Select a S.B.T core (sbt.exe) from an S.B.T release first.": "먼저 S.B.T 릴리스에서 S.B.T 코어(sbt.exe)를 선택하세요.",
   "Extracting verified S.B.T installer…": "검증된 S.B.T 설치 프로그램 압축 해제 중…",
   "The selected S.B.T core is from an older release that does not support --console. Choose the bundled S.B.T core in Settings → Launcher → Folders → S.B.T core.": "선택한 sbt.exe는 --console을 지원하지 않는 이전 버전입니다. 설정 → 런처 → 폴더 → S.B.T 코어에서 동봉된 sbt.exe를 선택하세요.",
+  "What's new": "새로운 소식",
 } satisfies Record<string, string>

@@ -1,7 +1,8 @@
 import { backendText } from './backend-text'
 import { icons } from './controls'
 import { setNotice } from './feedback'
-import { t } from './i18n'
+import { getLanguage, t } from './i18n'
+import { releaseHistory } from './changelog'
 import { flushPendingWrites } from './pages/settings'
 import { saveConfig } from './persistence'
 import { el, formatBytes, isBusyProcess, tx } from './render'
@@ -76,6 +77,7 @@ function updateMenu(): string {
       aria-label="${tx('S.B.T version')}"></button>
     <div class="action-menu" popover id="update-menu" role="group" aria-label="${tx('S.B.T update')}">
       <p>${tx('Installed v{0}', state.boot.appVersion)}</p>
+      <button type="button" data-action="show-changelog">${icons.refresh}${tx("What's new")}</button>
       ${state.boot.platform?.updateMode === 'disabled' ? `
       <p role="status">${tx('Updates are disabled in this build.')}</p>` : state.boot.platform?.updateMode === 'manual' ? `
       <p>${tx('Download {0} and extract it into a new folder.', state.boot.platform.archive)}</p>
@@ -299,6 +301,28 @@ function updateLocksClose(): boolean {
   return state.updateInstalling && (state.updateProgress?.stage === 'installing' || state.updateProgress?.stage === 'restarting')
 }
 
+function showChangelog(): void {
+  if (document.querySelector('dialog.version-picker')) return
+  const dialog = document.createElement('dialog')
+  dialog.className = 'version-picker'
+  dialog.setAttribute('aria-labelledby', 'version-title')
+  const arabic = getLanguage() === 'ar'
+  dialog.innerHTML = `
+    <h2 id="version-title">${tx("What's new")}</h2>
+    <div class="release-notes" tabindex="0">${releaseHistory.map(entry => `
+      <h3>S.B.T ${esc(entry.version)}</h3>
+      <ul>${(arabic ? entry.ar : entry.en).map(item => `<li>${esc(item)}</li>`).join('')}</ul>`).join('')}
+    </div>
+    <div class="version-actions">
+      <button class="btn primary" type="button" autofocus>${tx('Close')}</button>
+    </div>`
+  dialog.onkeydown = guardRepeat
+  dialog.onclose = () => dialog.remove()
+  dialog.querySelector('button')!.onclick = () => dialog.close()
+  document.querySelector('#app')!.append(dialog)
+  dialog.showModal()
+}
+
 // Fetch only on request. Keep the selected tag local to this dialog, separate
 // from the latest-version banner and any in-flight startup update check.
 async function showPreviousVersions(): Promise<void> {
@@ -412,4 +436,4 @@ async function installUpdate(version?: string): Promise<void> {
   }
 }
 
-export { autoCheckUpdatesEnabled, autoInstallUpdatesEnabled, cancelUpdate, checkForUpdates, dismissUpdate, drawUpdateUi, guardRepeat, loadUpdatePreferences, showPreviousVersions, showUpdate, skipUpdate, updateLocksClose, updateMenu }
+export { autoCheckUpdatesEnabled, autoInstallUpdatesEnabled, cancelUpdate, checkForUpdates, dismissUpdate, drawUpdateUi, guardRepeat, loadUpdatePreferences, showChangelog, showPreviousVersions, showUpdate, skipUpdate, updateLocksClose, updateMenu }

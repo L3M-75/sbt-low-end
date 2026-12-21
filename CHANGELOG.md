@@ -6,6 +6,7 @@
 - The launcher and core are now **SBT-Launcher.exe** and **sbt.exe**, with a `.sbt-install.lock` install lock. Installations from 0.1.0 update in place: settings, game-folder path, language, presets, saves, mods, shader cache, and shortcuts are preserved, and the old executable names are cleaned up after the first launch of the renamed launcher. The pre-rename lock file remains beside the new one so an older copy can never run beside the renamed installation.
 - The launcher and support area no longer show upstream names; upstream credits and the GPL licence remain in `CREDITS.md` and `LICENSE`.
 - A new version is offered in the launcher with **Download & install**, **Later**, and **Skip this version**. Updates are never forced: automatic installation stays off unless you turn it on.
+- **What's new** in the version menu lists what each S.B.T release added or fixed, in English and Arabic, without leaving the launcher.
 - Settings hover and scrolling are lighter: the inspector updates at most once per frame and only on a real pointer move, VRAM fit results are cached between hovers, and hover no longer repaints with filters or glows.
 
 ## 0.1.0 - S.B.T low-end first release candidate

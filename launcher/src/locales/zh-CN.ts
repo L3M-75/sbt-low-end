@@ -2257,4 +2257,5 @@ export default {
   "Select a S.B.T core (sbt.exe) from an S.B.T release first.": "请先从 S.B.T 版本中选择 S.B.T 核心 (sbt.exe)。",
   "Extracting verified S.B.T installer…": "正在解压已验证的 S.B.T 安装程序…",
   "The selected S.B.T core is from an older release that does not support --console. Choose the bundled S.B.T core in Settings → Launcher → Folders → S.B.T core.": "所选 sbt.exe 来自不支持 --console 的旧版本。请在“设置 → 启动器 → 文件夹 → S.B.T 核心”中选择随附的 sbt.exe。",
+  "What's new": "更新内容",
 } satisfies Record<string, string>

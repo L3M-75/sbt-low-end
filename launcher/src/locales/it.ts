@@ -2064,4 +2064,5 @@ export default {
   "Select a S.B.T core (sbt.exe) from an S.B.T release first.": "Seleziona prima un core S.B.T (sbt.exe) da una versione di S.B.T.",
   "Extracting verified S.B.T installer…": "Estrazione dell'installer S.B.T verificato…",
   "The selected S.B.T core is from an older release that does not support --console. Choose the bundled S.B.T core in Settings → Launcher → Folders → S.B.T core.": "Il file sbt.exe selezionato proviene da una versione precedente che non supporta --console. Seleziona il file sbt.exe incluso in Impostazioni → Launcher → Cartelle → S.B.T Core.",
+  "What's new": "Novità",
 } satisfies Record<string, string>

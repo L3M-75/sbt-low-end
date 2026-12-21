@@ -2316,4 +2316,5 @@ export default {
   "Select a S.B.T core (sbt.exe) from an S.B.T release first.": "Сначала выберите ядро S.B.T (sbt.exe) из выпуска S.B.T.",
   "Extracting verified S.B.T installer…": "Распаковка проверенного установщика S.B.T…",
   "The selected S.B.T core is from an older release that does not support --console. Choose the bundled S.B.T core in Settings → Launcher → Folders → S.B.T core.": "Выбранный sbt.exe взят из старой версии без поддержки --console. Выберите sbt.exe из комплекта в разделе «Настройки → Лаунчер → Папки → Ядро S.B.T».",
+  "What's new": "Что нового",
 } satisfies Record<string, string>

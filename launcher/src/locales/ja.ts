@@ -2226,4 +2226,5 @@ export default {
   "Select a S.B.T core (sbt.exe) from an S.B.T release first.": "まず S.B.T リリースの S.B.T コア (sbt.exe) を選択してください。",
   "Extracting verified S.B.T installer…": "検証済みの S.B.T インストーラーを展開中…",
   "The selected S.B.T core is from an older release that does not support --console. Choose the bundled S.B.T core in Settings → Launcher → Folders → S.B.T core.": "選択中の sbt.exe は --console に対応していない旧バージョンです。「設定 → ランチャー → フォルダー → S.B.T コア」で同梱の sbt.exe を選択してください。",
+  "What's new": "新着情報",
 } satisfies Record<string, string>

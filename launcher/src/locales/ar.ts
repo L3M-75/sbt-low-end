@@ -2065,4 +2065,5 @@ export default {
   "Select a S.B.T core (sbt.exe) from an S.B.T release first.": "اختر أولًا نواة S.B.T (sbt.exe) من إصدار S.B.T.",
   "Extracting verified S.B.T installer…": "جارٍ استخراج مثبّت S.B.T المتحقق منه…",
   "The selected S.B.T core is from an older release that does not support --console. Choose the bundled S.B.T core in Settings → Launcher → Folders → S.B.T core.": "ملف sbt.exe المحدد من إصدار أقدم لا يدعم ‎--console. اختر sbt.exe المرفق في الإعدادات ← المشغّل ← المجلدات ← نواة S.B.T.",
+  "What's new": "ما الجديد",
 } satisfies Record<string, string>

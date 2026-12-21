@@ -4,7 +4,7 @@ import { actionbar, requestPlayAfterFocus, updateActionbar, updateTopbarLiveChip
 import { applyGraphicsPreset, applyWithUndo, resetExperimental, safeModeEdit, safeModeState, undoGraphicsPreset } from './graphics-presets'
 import { clearTrimUndo, handleFitAction } from './vram-fit'
 import { setPlayWhenDone } from './preparation'
-import { cancelUpdate, checkForUpdates, dismissUpdate, drawUpdateUi, guardRepeat, positionUpdateMenu, showPreviousVersions, showUpdate, skipUpdate, updateLocksClose } from './updates'
+import { cancelUpdate, checkForUpdates, dismissUpdate, drawUpdateUi, guardRepeat, positionUpdateMenu, showChangelog, showPreviousVersions, showUpdate, skipUpdate, updateLocksClose } from './updates'
 import { icons, pathsReady } from './controls'
 import { flashCopied, renderNotice, setNotice, updateSyncPill } from './feedback'
 import { getLanguage, setLanguage, t } from './i18n'
@@ -969,6 +969,9 @@ async function runAction(name: string, triggerBtn?: HTMLButtonElement): Promise<
     case 'saves-browse':
     case 'saves-import':
       await runSaveAction(name, triggerBtn)
+      break
+    case 'show-changelog':
+      showChangelog()
       break
     case 'previous-versions':
       await showPreviousVersions()

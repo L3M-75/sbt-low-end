@@ -1,0 +1,44 @@
+// Local release history shown inside the launcher. Keep in step with
+// CHANGELOG.md; no external download links belong here.
+export interface ReleaseEntry {
+  version: string
+  en: string[]
+  ar: string[]
+}
+
+export const releaseHistory: ReleaseEntry[] = [
+  {
+    version: '0.1.1',
+    en: [
+      'Support S.B.T now opens the Ko-fi page directly with one click. The crypto support option was removed.',
+      'The launcher and core are now SBT-Launcher.exe and sbt.exe. Updating in place keeps your settings, game folder, language, presets, saves, mods, and shortcuts.',
+      'The launcher and support area carry the S.B.T name only.',
+      'A new version is offered with Download & install, Later, and Skip this version. Updates are never forced.',
+      'Moving the mouse and scrolling in Settings are lighter and smoother.',
+      'This update list was added inside the launcher, in English and Arabic.',
+    ],
+    ar: [
+      'زر دعم S.B.T يفتح صفحة Ko-fi مباشرة بضغطة واحدة، وأُلغي خيار الدعم بالعملات الرقمية.',
+      'صار اسم اللانشر SBT-Launcher.exe واسم النواة sbt.exe. التحديث يحفظ إعداداتك ومجلد اللعبة واللغة والبريستات والحفظ والمودات والاختصارات.',
+      'واجهة اللانشر ومنطقة الدعم باسم S.B.T فقط.',
+      'عند توفر إصدار جديد تختار: تحميل وتثبيت أو لاحقًا أو تجاوز هذا الإصدار. التحديث ليس إجبارياً.',
+      'حركة الماوس والتمرير في الإعدادات أخف وأسلس.',
+      'أُضيفت قائمة التحديثات هذه داخل اللانشر بالعربية والإنجليزية.',
+    ],
+  },
+  {
+    version: '0.1.0',
+    en: [
+      'First S.B.T release: black-and-red identity with the S logo, English by default with an Arabic RTL switch, and an explanation under launcher options.',
+      'Choose your own game folder in place; S.B.T contains no game files and never copies them.',
+      'Low-end presets for RTX 2060, 2060 Super, and 3060 class cards, with DLSS, FSR, XeSS, Frame Generation, and Reflex options.',
+      'In-launcher updates with SHA-256 verification, plus Support S.B.T on Ko-fi.',
+    ],
+    ar: [
+      'أول إصدار من S.B.T: هوية سوداء وحمراء بشعار S، إنجليزية افتراضياً مع زر عربي واتجاه RTL، وشرح تحت خيارات اللانشر.',
+      'اختر مجلد لعبتك من مكانه؛ S.B.T لا يحتوي على ملفات لعبة ولا ينسخها أبداً.',
+      'بريستات للأجهزة الضعيفة لفئة RTX 2060 و2060 Super و3060، مع خيارات DLSS وFSR وXeSS وتوليد الإطارات وReflex.',
+      'تحديثات داخل اللانشر مع تحقق SHA-256، ودعم S.B.T عبر Ko-fi.',
+    ],
+  },
+]
