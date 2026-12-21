@@ -1,0 +1,38 @@
+# Credits
+
+S.B.T is a low-end-focused fork and launcher presentation built on open-source
+work by other people. The compatibility-layer core is **not** claimed as an
+original S.B.T creation.
+
+## Upstream projects
+
+- **Vodka** by skuza and contributors — the immediate upstream for this fork.
+  Vodka is itself a fork of `larp`.
+  - Source: https://github.com/skuza-oss/vodka
+  - Base used for S.B.T 0.1.0: Vodka `v0.8.1`, commit
+    `da4549a766325faecbd58d7c0b830b1614d2b44b`.
+- **larp / LarpCity contributors** — the original Xbox Series compatibility
+  layer work that Vodka builds on.
+  - Source: https://github.com/larpcity/larp
+- Other contributors and adapted components are credited in the source,
+  `CHANGELOG.md`, third-party license files, and the upstream history.
+
+## License
+
+S.B.T is distributed under **GPL-3.0-or-later**, the same license as the
+upstream project. See [LICENSE](LICENSE). When a binary release is published,
+the corresponding source for that release must be published with it or made
+available as required by the GPL.
+
+## Support separation
+
+**Support S.B.T** in the launcher and [SUPPORT.md](SUPPORT.md) is only for
+S.B.T after the project owner configures their own Ko-fi page or public wallet
+addresses. It is not a Vodka or larp support link, and upstream support links
+must not be presented as S.B.T links.
+
+## Independence
+
+S.B.T's green Saudi-inspired palm-and-swords presentation is an independent
+project identity. It does not claim to be an official Saudi product or to be
+endorsed by any government, game developer, publisher, Vodka, or larp.

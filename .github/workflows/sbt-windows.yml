@@ -1,0 +1,170 @@
+# S.B.T Windows release build.
+#
+# Builds the portable package and installer with the project's own
+# scripts/build-release.ps1 and uploads them as workflow artifacts together
+# with SHA256SUMS.txt and a corresponding-source archive of the exact
+# commit that was built.
+#
+# Publishing: pushing a version tag such as v0.2.0 (matching the launcher
+# version) also publishes a GitHub Release with the fixed asset names the
+# in-launcher updater recognizes (sbt-low-end-win64.zip, S.B.T-Setup.exe,
+# SHA256SUMS.txt, sbt-low-end-source.zip) and notes from RELEASE_NOTES.md.
+# That is what makes the update appear for users when they open S.B.T.
+# Running this workflow manually only builds test artifacts; it publishes
+# nothing. The corresponding source is published with every binary release,
+# as required by GPL-3.0-or-later.
+#
+# Release/support configuration:
+# - The update repository is this repository (github.repository), passed to
+#   the build as SBT_GITHUB_REPOSITORY so the launcher only ever checks
+#   this repository for updates.
+# - Support values come from repository variables (Settings > Secrets and
+#   variables > Actions > Variables): SBT_SUPPORT_URL (the owner's own
+#   Ko-fi page) and SBT_CRYPTO_WALLETS_JSON (public receiving addresses
+#   only, e.g. [{"coin":"BTC","network":"Bitcoin","address":"..."}]).
+#   Variables are public configuration, not secrets: never put a seed
+#   phrase, private key, password or token in them. When a variable is
+#   empty, the build falls back to sbt-release.json; when both are empty,
+#   support/updates fail closed in the launcher ("Coming soon").
+name: S.B.T Windows release
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*.*.*'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sbt-windows-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: windows-2025
+    timeout-minutes: 120
+    defaults:
+      run:
+        shell: powershell
+    env:
+      SBT_GITHUB_REPOSITORY: ${{ github.repository }}
+      SBT_SUPPORT_URL: ${{ vars.SBT_SUPPORT_URL }}
+      SBT_CRYPTO_WALLETS_JSON: ${{ vars.SBT_CRYPTO_WALLETS_JSON }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Tag must match the launcher version
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          $version = (Get-Content -Raw -LiteralPath launcher\package.json | ConvertFrom-Json).version
+          if ($env:GITHUB_REF_NAME -cne "v$version") {
+            throw "Tag $env:GITHUB_REF_NAME does not match launcher version v$version. Bump the version everywhere and retag."
+          }
+          Write-Host "Tag $env:GITHUB_REF_NAME matches launcher version."
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Install pnpm
+        run: npm install --global pnpm@11.21.0
+
+      - name: Install NSIS (installer)
+        run: choco install nsis --yes --no-progress
+
+      - name: Show Rust toolchain (installs rust-toolchain.toml if needed)
+        run: |
+          rustc --version
+          cargo --version
+
+      # The official build script: verifies versions against CHANGELOG.md,
+      # reads sbt-release.json (environment above overrides it), builds the
+      # core and launcher, and packages dist\sbt-low-end-win64.zip,
+      # dist\S.B.T-Setup.exe and dist\SHA256SUMS.txt. DXC comes from the
+      # Windows SDK preinstalled on the runner.
+      - name: Build S.B.T release
+        run: .\scripts\build-release.ps1
+
+      - name: Archive corresponding source for this commit
+        run: |
+          git archive --format=zip -o dist\sbt-low-end-source.zip HEAD
+          if ($LASTEXITCODE -ne 0) { throw 'git archive failed.' }
+          $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath dist\sbt-low-end-source.zip).Hash.ToLowerInvariant()
+          Add-Content -LiteralPath dist\SHA256SUMS.txt -Value "$hash  sbt-low-end-source.zip" -Encoding ascii
+
+      - name: Verify checksums
+        run: |
+          foreach ($line in Get-Content -LiteralPath dist\SHA256SUMS.txt) {
+            if ($line -notmatch '^([0-9a-f]{64})  (.+)$') { throw "Bad checksum line: $line" }
+            $path = Join-Path dist $Matches[2]
+            $actual = (Get-FileHash -Algorithm SHA256 -LiteralPath $path).Hash.ToLowerInvariant()
+            if ($actual -ne $Matches[1]) { throw "Checksum mismatch for $($Matches[2])" }
+            Write-Host "OK $($Matches[2])"
+          }
+
+      - name: Upload release artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: sbt-low-end-windows-${{ github.sha }}
+          if-no-files-found: error
+          retention-days: 30
+          path: |
+            dist/sbt-low-end-win64.zip
+            dist/S.B.T-Setup.exe
+            dist/SHA256SUMS.txt
+            dist/sbt-low-end-source.zip
+
+  release:
+    name: Publish GitHub Release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Download built release assets
+        uses: actions/download-artifact@v4
+        with:
+          pattern: sbt-low-end-windows-*
+          merge-multiple: true
+          path: dist
+
+      - name: Verify fixed asset names and checksums
+        run: |
+          set -euo pipefail
+          cd dist
+          for asset in sbt-low-end-win64.zip S.B.T-Setup.exe SHA256SUMS.txt sbt-low-end-source.zip; do
+            test -s "$asset" || { echo "Missing release asset: $asset" >&2; exit 1; }
+          done
+          sha256sum --check SHA256SUMS.txt
+
+      - name: Prepare editable release notes
+        run: |
+          set -euo pipefail
+          version="${GITHUB_REF_NAME#v}"
+          sed -e "s/{{VERSION}}/$version/g" -e "s/{{TAG}}/$GITHUB_REF_NAME/g" RELEASE_NOTES.md > dist/release-notes.md
+          grep -q "S.B.T $version" dist/release-notes.md
+
+      - name: Publish release for S.B.T users
+        run: |
+          set -euo pipefail
+          assets=(dist/sbt-low-end-win64.zip dist/S.B.T-Setup.exe dist/SHA256SUMS.txt dist/sbt-low-end-source.zip)
+          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" "${assets[@]}" --repo "$GITHUB_REPOSITORY" --clobber
+            gh release edit "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
+              --title "S.B.T $GITHUB_REF_NAME" --notes-file dist/release-notes.md --draft=false --prerelease=false
+          else
+            gh release create "$GITHUB_REF_NAME" "${assets[@]}" --repo "$GITHUB_REPOSITORY" \
+              --verify-tag --title "S.B.T $GITHUB_REF_NAME" --notes-file dist/release-notes.md
+          fi

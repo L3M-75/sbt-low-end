@@ -1,0 +1,474 @@
+/* S.B.T layout: a green Saudi sidebar shell instead of the upstream top bar.
+ * Loaded last; every colour still follows the theme tokens so Palette Studio
+ * and the light presets keep working. Logical properties keep RTL mirrored. */
+
+.sbt-shell {
+  display: flex;
+  flex-direction: column;
+}
+
+.shell-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: stretch;
+}
+
+.sbt-rail {
+  flex: none;
+  width: 236px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 34px 14px 14px;
+  background: var(--bg-elevated);
+  border-inline-end: 1px solid var(--border);
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.sbt-rail .brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding-inline: 4px;
+  direction: ltr;
+}
+
+.sbt-rail .brand-mark {
+  width: 44px;
+  height: 44px;
+  flex: none;
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+}
+
+.brand-text b {
+  font: 900 24px/1.05 Archivo, var(--font-sans);
+  letter-spacing: 0.04em;
+  color: var(--fg);
+}
+
+.brand-text small {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.rail-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.rail-nav .nv {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font: 700 15px/1.2 var(--font-sans);
+  text-transform: none;
+  color: var(--fg-muted);
+  text-align: start;
+}
+
+.rail-nav .nv svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
+.rail-nav .nv:hover {
+  color: var(--fg);
+  background: var(--surface);
+}
+
+.rail-nav .nv[aria-selected='true'] {
+  color: var(--accent-fg);
+  background: var(--accent);
+}
+
+.rail-nav .badge {
+  position: static;
+  margin-inline-start: auto;
+}
+
+.rail-game {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+
+.rail-game-label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 800;
+  font-size: 13px;
+  color: var(--fg);
+}
+
+.rail-game-label svg {
+  width: 16px;
+  height: 16px;
+  color: var(--accent);
+}
+
+.rail-game-path {
+  font-weight: 700;
+  color: var(--fg);
+  overflow-wrap: anywhere;
+}
+
+.rail-game-desc {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--fg-muted);
+}
+
+.rail-foot {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.language-toggle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+
+.language-toggle button {
+  padding: 7px 4px;
+  border-radius: 7px;
+  font: 700 13.5px/1.2 var(--font-sans);
+  color: var(--fg-muted);
+  cursor: pointer;
+}
+
+.language-toggle button[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--accent-fg);
+}
+
+.sbt-rail .rail-link.support-sbt {
+  --link-bg: var(--surface);
+  --link-hi: var(--surface-hover);
+  --link-fg: var(--fg);
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+}
+
+.shell-main {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.shell-main #canvas .canvas-inner {
+  padding-inline: clamp(18px, 3vw, 44px);
+}
+
+.shell-main .tabs {
+  padding-inline: clamp(18px, 3vw, 44px);
+}
+
+.shell-main .settings-scroll {
+  padding-inline: clamp(18px, 3vw, 44px);
+}
+
+.shell-main .actionbar {
+  padding-inline: clamp(18px, 3vw, 44px);
+}
+
+/* Settings categories become a vertical column beside the rows. */
+.settings-shell {
+  display: grid;
+  grid-template-columns: 196px minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.settings-shell > .tabs {
+  flex-direction: column;
+  align-items: stretch;
+  height: auto;
+  gap: 12px;
+  padding: 22px 14px;
+  border-bottom: 0;
+  border-inline-end: 1px solid var(--border);
+  overflow-y: auto;
+}
+
+.settings-shell .tab-track {
+  flex-direction: column;
+  gap: 4px;
+  overflow: visible;
+  margin-bottom: 0;
+}
+
+.settings-shell .tab-track .ul {
+  display: none;
+}
+
+.settings-shell .tab {
+  justify-content: flex-start;
+  padding: 9px 12px;
+  border-radius: 9px;
+  text-align: start;
+}
+
+.settings-shell .tab[aria-selected='true'] {
+  background: var(--accent);
+  color: var(--accent-fg);
+}
+
+.settings-shell .tabs .grow {
+  display: none;
+}
+
+.settings-shell .search-wrap {
+  width: 100%;
+}
+
+.settings-shell .pf {
+  justify-content: space-between;
+  width: 100%;
+}
+
+/* Preset cards: label, exact hint and the recommended badge, no skew. */
+.looks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 10px;
+  padding: 0;
+}
+
+.looks .look {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  min-height: 0;
+  padding: 13px 15px;
+  border-radius: 12px;
+  transform: none;
+  text-align: start;
+}
+
+.looks .look span {
+  transform: none;
+  white-space: normal;
+}
+
+.look-label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font: 800 16.5px/1.2 var(--font-sans);
+}
+
+.look-badge {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-fg);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.look[aria-checked='true'] .look-badge {
+  background: var(--accent-fg);
+  color: var(--accent);
+}
+
+.look-hint {
+  font: 500 12.5px/1.45 var(--font-sans);
+  color: var(--fg-muted);
+}
+
+.look[aria-checked='true'] .look-hint {
+  color: var(--accent-fg);
+}
+
+.preset-warning {
+  margin: 0 0 12px;
+  padding: 10px 13px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--warn) 10%, transparent);
+  color: var(--fg);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.preset-segmented {
+  flex-wrap: wrap;
+}
+
+/* Game folder row stands out in Folders. */
+.game-folder-row {
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+/* Safe Mode, hotkeys, benchmark and Support sections. */
+.support-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+
+.support-card .btn {
+  align-self: flex-start;
+}
+
+.support-primary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.support-status {
+  font-weight: 700;
+  color: var(--warn);
+}
+
+.support-warning {
+  padding: 10px 13px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--warn) 10%, transparent);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.support-wallets {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+}
+
+.support-wallet {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--bg-elevated);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+
+.support-wallet-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.support-wallet-head small {
+  display: block;
+  color: var(--fg-muted);
+}
+
+.support-address {
+  overflow-wrap: anywhere;
+  font-size: 12.5px;
+  color: var(--fg-muted);
+}
+
+.support-wallet svg {
+  width: 148px;
+  height: 148px;
+  align-self: center;
+  background: #fff;
+  padding: 8px;
+  border-radius: 8px;
+}
+
+.hotkey-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 8px 22px;
+  margin: 12px 0;
+}
+
+.hotkey-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.hotkey-keys {
+  display: flex;
+  gap: 4px;
+  flex: none;
+  min-width: 74px;
+}
+
+.hotkey-keys kbd {
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+  font: 700 12.5px/1.3 var(--font-mono, monospace);
+  color: var(--fg);
+}
+
+.hotkey-row .setting-desc {
+  margin: 2px 0 0;
+}
+
+@media (max-width: 900px) {
+  .sbt-rail {
+    width: 84px;
+    padding-inline: 10px;
+  }
+
+  .brand-text,
+  .rail-nav .nv span,
+  .rail-game-desc,
+  .rail-game-path,
+  .sbt-rail .rail-link-text {
+    display: none;
+  }
+
+  .rail-nav .nv,
+  .rail-game-label {
+    justify-content: center;
+  }
+
+  .language-toggle {
+    grid-template-columns: 1fr;
+  }
+
+  .settings-shell {
+    grid-template-columns: 150px minmax(0, 1fr);
+  }
+}
