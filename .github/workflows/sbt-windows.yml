@@ -31,6 +31,11 @@ name: S.B.T Windows release
 on:
   workflow_dispatch:
   push:
+    # Test builds only: pushing to main builds artifacts and publishes
+    # nothing. A GitHub Release is published only for a version tag
+    # (see the release job's tag-only condition below).
+    branches:
+      - main
     tags:
       - 'v*.*.*'
 
@@ -87,7 +92,39 @@ jobs:
       # dist\S.B.T-Setup.exe and dist\SHA256SUMS.txt. DXC comes from the
       # Windows SDK preinstalled on the runner.
       - name: Build S.B.T release
-        run: .\scripts\build-release.ps1
+        run: |
+          cmd /c "powershell -NoProfile -ExecutionPolicy Bypass -File scripts\build-release.ps1 > build.log 2>&1"
+          $code = $LASTEXITCODE
+          Get-Content -LiteralPath build.log -Tail 200
+          if ($code -ne 0) { exit $code }
+
+      # On failure, keep the full build log as an artifact and put its tail
+      # in the run summary so the error is readable without signing in.
+      # The log contains build output only; no environment or secrets are
+      # printed by the build script.
+      - name: Upload build log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sbt-build-log-${{ github.sha }}
+          if-no-files-found: ignore
+          retention-days: 30
+          path: build.log
+
+      - name: Show build log tail on failure
+        if: failure()
+        run: |
+          if (Test-Path -LiteralPath build.log) {
+            $tail = Get-Content -LiteralPath build.log -Tail 200
+            Add-Content -LiteralPath $env:GITHUB_STEP_SUMMARY -Value '## Build log (last 200 lines)'
+            Add-Content -LiteralPath $env:GITHUB_STEP_SUMMARY -Value '```text'
+            Add-Content -LiteralPath $env:GITHUB_STEP_SUMMARY -Value $tail
+            Add-Content -LiteralPath $env:GITHUB_STEP_SUMMARY -Value '```'
+            foreach ($line in ($tail | Select-Object -Last 15)) {
+              $escaped = $line -replace '%', '%25' -replace "`r", '%0D'
+              Write-Host "::error::$escaped"
+            }
+          }
 
       - name: Archive corresponding source for this commit
         run: |
