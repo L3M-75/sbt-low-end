@@ -191,9 +191,10 @@ pub(crate) fn retarget(path: &Path, old: &Path, new: &Path) -> Result<bool> {
             if let Some(dir) = new.parent() {
                 link.SetWorkingDirectory(&HSTRING::from(dir))?;
             }
-            if Path::new(&string(&icon)) == old {
-                link.SetIconLocation(&HSTRING::from(new), 0)?;
-            }
+            // Always refresh the icon: an old shortcut may still show the
+            // previous identity from the Windows icon cache.
+            let _ = &icon;
+            link.SetIconLocation(&HSTRING::from(new), 0)?;
             file.Save(&HSTRING::from(path), true)?;
             Ok(true)
         }

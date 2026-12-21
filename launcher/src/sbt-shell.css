@@ -804,3 +804,9 @@
   overscroll-behavior: contain;
   scrollbar-gutter: stable;
 }
+
+/* Arabic letters join; any letter-spacing breaks the joining and makes
+ * words overlap. Keep tracking off for every RTL element. */
+html[dir="rtl"] * {
+  letter-spacing: normal !important;
+}

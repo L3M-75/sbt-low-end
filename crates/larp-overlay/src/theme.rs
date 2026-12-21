@@ -89,25 +89,25 @@ impl Theme {
         }
     }
 
-    /// The S.B.T default: deep Saudi green with a bright green accent,
-    /// matching the launcher's `ember` preset token for token. The preset
-    /// keeps its technical name so saved launcher themes still parse.
+    /// The S.B.T default: calm black with a red accent, matching the
+    /// launcher's `ember` preset token for token. The preset keeps its
+    /// technical name so saved launcher themes still parse.
     pub const EMBER: Self = Self {
-        bg: Rgb::hex(0x04140d),
-        panel: Rgb::hex(0x072118),
-        surface: Rgb::hex(0x0b2f21),
-        hover: Rgb::hex(0x11402d),
-        line: Rgb::hex(0x174a34),
-        line_strong: Rgb::hex(0x2b6b4c),
-        fg: Rgb::hex(0xf2fff6),
-        muted: Rgb::hex(0xb7d8c3),
-        subtle: Rgb::hex(0x84ad93),
-        accent: Rgb::hex(0x35d07f),
-        on_accent: Rgb::hex(0x03130b),
-        ok: Rgb::hex(0x4ade80),
-        warn: Rgb::hex(0xfbbf24),
+        bg: Rgb::hex(0x09090b),
+        panel: Rgb::hex(0x101013),
+        surface: Rgb::hex(0x17171b),
+        hover: Rgb::hex(0x202027),
+        line: Rgb::hex(0x2a2a31),
+        line_strong: Rgb::hex(0x454550),
+        fg: Rgb::hex(0xf5f3f1),
+        muted: Rgb::hex(0xc2bcba),
+        subtle: Rgb::hex(0x96908f),
+        accent: Rgb::hex(0xb91f2b),
+        on_accent: Rgb::hex(0xffffff),
+        ok: Rgb::hex(0x58b07f),
+        warn: Rgb::hex(0xd6a94f),
         on_warn: Rgb::hex(0x1a1200),
-        danger: Rgb::hex(0xfb7185),
+        danger: Rgb::hex(0xff6b74),
     };
 
     const OBSIDIAN: Self = Self {
@@ -254,7 +254,7 @@ impl Theme {
         danger: Rgb::hex(0xffffff),
     };
 
-    /// The launcher sends `ember;accent=#35d07f;...`. A named preset resets
+    /// The launcher sends `ember;accent=#b91f2b;...`. A named preset resets
     /// the palette. Apply overrides before choosing text for the coloured fills.
     pub fn parse(spec: &str) -> Self {
         let mut theme = Self::EMBER;
@@ -388,15 +388,15 @@ mod tests {
     }
 
     #[test]
-    fn ember_is_the_sbt_green_default() {
+    fn ember_is_the_sbt_black_and_red_default() {
         let t = Theme::EMBER;
         assert_eq!(
             [t.bg, t.panel, t.surface, t.hover, t.line, t.line_strong],
-            [0x04140d, 0x072118, 0x0b2f21, 0x11402d, 0x174a34, 0x2b6b4c].map(Rgb::hex)
+            [0x09090b, 0x101013, 0x17171b, 0x202027, 0x2a2a31, 0x454550].map(Rgb::hex)
         );
         assert_eq!(
             [t.fg, t.muted, t.subtle, t.accent, t.on_accent, t.ok, t.warn, t.danger],
-            [0xf2fff6, 0xb7d8c3, 0x84ad93, 0x35d07f, 0x03130b, 0x4ade80, 0xfbbf24, 0xfb7185].map(Rgb::hex)
+            [0xf5f3f1, 0xc2bcba, 0x96908f, 0xb91f2b, 0xffffff, 0x58b07f, 0xd6a94f, 0xff6b74].map(Rgb::hex)
         );
         assert_eq!(Theme::parse("ember"), t);
         assert_eq!(Theme::parse("unknown"), t);
