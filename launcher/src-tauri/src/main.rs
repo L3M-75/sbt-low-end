@@ -8,6 +8,7 @@ mod diagnostics;
 mod first_run;
 mod hardware;
 mod instance;
+mod migrate;
 mod mods;
 mod pcsetup;
 mod platform;
@@ -534,7 +535,7 @@ fn runtime_operation(
     };
     if state.runner.busy() {
         return Err(instance::InstallBusy(
-            "Stop the current VODKA operation before installing runtimes".into(),
+            "Stop the current S.B.T operation before installing runtimes".into(),
         ).into());
     }
     let root = process::runtime_dir(exe)?;
@@ -730,9 +731,8 @@ async fn install_update(
     .map_err(|error| error.to_string())?
 }
 
-/// Fixed technical/credit links the launcher may open. These are not S.B.T
-/// support or release destinations: `larpcity-releases` is an upstream
-/// credit link (see CREDITS.md), and the SDK/driver links are vendor pages.
+/// Fixed vendor links the launcher may open. These are not S.B.T support
+/// or release destinations; the SDK/driver links are vendor pages.
 /// S.B.T's own destinations (`support-sbt`, `releases`, `report-issue`) are
 /// resolved from the configured release config in `resolve_link` and fail
 /// closed with a "Coming soon" message while unconfigured. The upstream
@@ -740,7 +740,6 @@ async fn install_update(
 /// not openable from here.
 const FIXED_LINKS: &[(&str, &str)] = &[
     ("sdk-license", "https://learn.microsoft.com/legal/windows-sdk/license"),
-    ("larpcity-releases", "https://github.com/larpcity/larp/releases"),
     ("nvidia-driver", "https://www.nvidia.com/en-us/geforce/drivers/"),
 ];
 
@@ -764,8 +763,8 @@ fn resolve_link(name: &str) -> Result<String> {
     }
 }
 
-/// The folder `vodka.exe` runs from (its runtimes, the MFG ini), or the
-/// launcher's own folder when vodka.exe is not chosen yet.
+/// The folder the S.B.T core runs from (its runtimes, the MFG ini), or the
+/// launcher's own folder when the core is not chosen yet.
 fn runtime_root(state: &Launcher, config: &Config) -> PathBuf {
     process::runtime_dir(&config.paths.larp_exe).unwrap_or_else(|_| state.base.clone())
 }
@@ -984,6 +983,7 @@ fn setup_launcher(app: &AppHandle) -> Result<()> {
     app.manage(Launcher::new(base));
     instance::enter(app)?;
     if platform::UPDATES { updater::cleanup_old_launcher(); }
+    migrate::finish_migration(app);
     let play = std::env::args_os().nth(1).is_some_and(|arg| arg == quick_play::ARG);
     quick_play::start(app, play)
 }
@@ -1023,6 +1023,10 @@ fn main() {
         "VODKA-SOURCE:", env!("VODKA_SOURCE_COMMIT"), ":", env!("CARGO_PKG_VERSION"), ";"
     ));
     std::hint::black_box(BUILD_ID);
+    // First launch after the rename update: hand over to SBT-Launcher.exe.
+    if migrate::migrate_legacy_launcher() {
+        return;
+    }
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
@@ -1120,7 +1124,9 @@ fn release_only_reuses_an_existing_legacy_configuration() {
 }
 
 fn portable_directory(dir: &Path) -> bool {
-    dir.join("launcher-config.json").is_file() || dir.join("vodka-portable.txt").is_file()
+    dir.join("launcher-config.json").is_file()
+        || dir.join("sbt-portable.txt").is_file()
+        || dir.join("vodka-portable.txt").is_file()
 }
 
 #[test]

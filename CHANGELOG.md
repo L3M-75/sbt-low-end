@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.1 - Direct Ko-fi support and S.B.T executable names
+
+- **Support S.B.T / دعم S.B.T** now opens https://ko-fi.com/l3m75 directly in your browser with one click. The crypto support option was removed from the launcher, translations, and docs.
+- The launcher and core are now **SBT-Launcher.exe** and **sbt.exe**, with a `.sbt-install.lock` install lock. Installations from 0.1.0 update in place: settings, game-folder path, language, presets, saves, mods, shader cache, and shortcuts are preserved, and the old executable names are cleaned up after the first launch of the renamed launcher. The pre-rename lock file remains beside the new one so an older copy can never run beside the renamed installation.
+- The launcher and support area no longer show upstream names; upstream credits and the GPL licence remain in `CREDITS.md` and `LICENSE`.
+- A new version is offered in the launcher with **Download & install**, **Later**, and **Skip this version**. Updates are never forced: automatic installation stays off unless you turn it on.
+- Settings hover and scrolling are lighter: the inspector updates at most once per frame and only on a real pointer move, VRAM fit results are cached between hovers, and hover no longer repaints with filters or glows.
+
 ## 0.1.0 - S.B.T low-end first release candidate
 
 Based on Vodka `v0.8.1` (`da4549a766325faecbd58d7c0b830b1614d2b44b`), itself a fork of `larp`. S.B.T is GPL-3.0-or-later and keeps upstream credits in `CREDITS.md`. This release contains no game files; users choose their own game folder from its existing location.

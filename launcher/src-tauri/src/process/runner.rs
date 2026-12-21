@@ -349,7 +349,7 @@ impl Runner {
         }
         if report.diagnostics.preparation.console_rejected {
             anyhow::bail!(
-                "The selected vodka.exe is from an older release that does not support --console. Choose the bundled vodka.exe in Settings → Launcher → Folders → S.B.T core."
+                "The selected S.B.T core is from an older release that does not support --console. Choose the bundled S.B.T core in Settings → Launcher → Folders → S.B.T core."
             );
         }
         if report.unknown_prepare {

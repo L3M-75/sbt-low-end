@@ -6,24 +6,12 @@
 //! repository variables. Empty or invalid values fail closed: updates and
 //! support stay disabled instead of opening an upstream or invented URL.
 
-use serde::{Deserialize, Serialize};
 use std::sync::OnceLock;
-
-#[derive(Clone, Debug, Deserialize, PartialEq, Eq, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub(crate) struct CryptoWallet {
-    pub coin: String,
-    pub network: String,
-    pub address: String,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub label: Option<String>,
-}
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 struct ReleaseConfig {
     github_repository: Option<String>,
     support_url: Option<String>,
-    crypto_wallets: Vec<CryptoWallet>,
 }
 
 fn valid_repository(value: &str) -> Option<String> {
@@ -96,49 +84,10 @@ fn valid_support_url(value: &str) -> Option<String> {
     Some(value.to_owned())
 }
 
-fn valid_text(value: &str, max: usize) -> bool {
-    let value = value.trim();
-    !value.is_empty()
-        && value.chars().count() <= max
-        && !value.chars().any(|c| c.is_control())
-}
-
-fn valid_wallets(value: &str) -> Vec<CryptoWallet> {
-    let Ok(mut wallets) = serde_json::from_str::<Vec<CryptoWallet>>(value) else {
-        return Vec::new();
-    };
-    if wallets.len() > 20 {
-        return Vec::new();
-    }
-    for wallet in &mut wallets {
-        wallet.coin = wallet.coin.trim().to_owned();
-        wallet.network = wallet.network.trim().to_owned();
-        wallet.address = wallet.address.trim().to_owned();
-        wallet.label = wallet
-            .label
-            .take()
-            .map(|label| label.trim().to_owned())
-            .filter(|label| !label.is_empty());
-        // A public receiving address is one token. Reject whitespace so a
-        // seed phrase can never be published through this configuration.
-        if !valid_text(&wallet.coin, 40)
-            || !valid_text(&wallet.network, 60)
-            || wallet.address.len() < 8
-            || wallet.address.len() > 256
-            || wallet.address.chars().any(|c| c.is_whitespace() || c.is_control())
-            || wallet.label.as_deref().is_some_and(|label| !valid_text(label, 60))
-        {
-            return Vec::new();
-        }
-    }
-    wallets
-}
-
-fn parse(repository: Option<&str>, support: Option<&str>, wallets: Option<&str>) -> ReleaseConfig {
+fn parse(repository: Option<&str>, support: Option<&str>) -> ReleaseConfig {
     ReleaseConfig {
         github_repository: repository.and_then(valid_repository),
         support_url: support.and_then(valid_support_url),
-        crypto_wallets: wallets.map(valid_wallets).unwrap_or_default(),
     }
 }
 
@@ -148,7 +97,6 @@ fn config() -> &'static ReleaseConfig {
         parse(
             option_env!("SBT_GITHUB_REPOSITORY"),
             option_env!("SBT_SUPPORT_URL"),
-            option_env!("SBT_CRYPTO_WALLETS_JSON"),
         )
     })
 }
@@ -167,10 +115,6 @@ pub(crate) fn support_url() -> Option<&'static str> {
 
 pub(crate) fn support_configured() -> bool {
     support_url().is_some()
-}
-
-pub(crate) fn crypto_wallets() -> &'static [CryptoWallet] {
-    &config().crypto_wallets
 }
 
 fn releases_url_for(repo: &str) -> String {
@@ -203,8 +147,8 @@ mod tests {
 
     #[test]
     fn empty_configuration_fails_closed() {
-        assert_eq!(parse(None, None, None), ReleaseConfig::default());
-        assert_eq!(parse(Some(""), Some(""), Some("[]")), ReleaseConfig::default());
+        assert_eq!(parse(None, None), ReleaseConfig::default());
+        assert_eq!(parse(Some(""), Some("")), ReleaseConfig::default());
     }
 
     #[test]
@@ -253,19 +197,4 @@ mod tests {
         assert!(!issue.contains("skuza"));
     }
 
-    #[test]
-    fn wallets_are_public_single_token_addresses_only() {
-        let wallets = valid_wallets(
-            r#"[{"coin":"BTC","network":"Bitcoin","address":"bc1qexampleaddress","label":"Main"}]"#,
-        );
-        assert_eq!(wallets.len(), 1);
-        assert_eq!(wallets[0].label.as_deref(), Some("Main"));
-
-        // Never publish a seed phrase or private-key-like multi-word value.
-        assert!(valid_wallets(
-            r#"[{"coin":"BTC","network":"Bitcoin","address":"word one word two word three"}]"#
-        )
-        .is_empty());
-        assert!(valid_wallets("not json").is_empty());
-    }
 }

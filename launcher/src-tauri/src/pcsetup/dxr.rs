@@ -533,8 +533,8 @@ pub(crate) fn dxr_check(dxr: &Dxr, gpu: &str, app: &str, drs: &Drs, repair: bool
             TITLE,
             Status::Warn,
             match dxr.tier {
-                Some(raw) if raw > 0 => format!("{gpu} reports DXR tier {} to VODKA. Its lighting needs tier 1.1.", tier_name(raw)),
-                _ => format!("{gpu} reports no DXR support to VODKA. Its lighting needs tier 1.1."),
+                Some(raw) if raw > 0 => format!("{gpu} reports DXR tier {} to S.B.T. Its lighting needs tier 1.1.", tier_name(raw)),
+                _ => format!("{gpu} reports no DXR support to S.B.T. Its lighting needs tier 1.1."),
             },
         )
         .guide("dxr-driver"),
@@ -542,7 +542,7 @@ pub(crate) fn dxr_check(dxr: &Dxr, gpu: &str, app: &str, drs: &Drs, repair: bool
             "dxr",
             TITLE,
             Status::Info,
-            "Turned off in VODKA's launch settings, so lighting is simplified.",
+            "Turned off in S.B.T's launch settings, so lighting is simplified.",
         ),
         DxrKind::DriverProfileDisabled => {
             let detail = match (dxr.off, drs) {
@@ -1094,7 +1094,7 @@ mod tests {
     fn check_rows_explain_each_state_without_jargon_dashes() {
         let gpu = "NVIDIA GeForce RTX 3070";
         let none = Drs::NotApplicable;
-        let row = |tier, drs: &Drs, repair| dxr_check(&classify(RtMode::Hardware, tier, drs), gpu, "vodka.exe", drs, repair, false);
+        let row = |tier, drs: &Drs, repair| dxr_check(&classify(RtMode::Hardware, tier, drs), gpu, "sbt.exe", drs, repair, false);
         let ok = row(TierQuery::Tier(11), &none, false);
         assert_eq!((ok.status, ok.detail.as_str()), (Status::Ok, "DXR tier 1.1 on NVIDIA GeForce RTX 3070."));
         let failed = row(TierQuery::Failed { stage: Stage::Device, hresult: 0x887A0004u32 as i32 }, &none, false);
@@ -1108,12 +1108,12 @@ mod tests {
         let local = Drs::Profile(profile(setting(0, LOCATION_CURRENT)));
         let bad = row(TierQuery::Tier(11), &local, true);
         assert_eq!((bad.status, bad.review, bad.admin, bad.reboot), (Status::Bad, Some("Review fix"), true, false));
-        assert!(bad.detail.contains("\"larp\"") && bad.detail.contains("vodka.exe"), "{}", bad.detail);
+        assert!(bad.detail.contains("\"larp\"") && bad.detail.contains("sbt.exe"), "{}", bad.detail);
         let manual = row(TierQuery::Tier(0), &Drs::NoProfile { global: setting(0, LOCATION_CURRENT) }, false);
         assert_eq!((manual.review, manual.guide), (None, Some("dxr-nvidia-manual")));
         assert!(manual.detail.contains("global profile"), "{}", manual.detail);
         // Restore stays visible after a green result.
-        let restored = dxr_check(&classify(RtMode::Hardware, TierQuery::Tier(11), &none), gpu, "vodka.exe", &none, false, true);
+        let restored = dxr_check(&classify(RtMode::Hardware, TierQuery::Tier(11), &none), gpu, "sbt.exe", &none, false, true);
         assert_eq!((restored.status, restored.restore), (Status::Ok, true));
         for check in [ok, failed, low, bad, manual] {
             assert!(!check.detail.contains('\u{2014}'), "{}", check.detail);

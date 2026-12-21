@@ -16,9 +16,9 @@ export type GraphicsPreset = {
 // console profile, output resolution, texture, draw, density, frame cap and
 // frame-generation choice so the trade-off is visible before applying.
 const profiles = [
-  // Vodka v0.8.1 parity presets (seen in the owner's video): these change
+  // Parity presets (seen in the owner's video): these change
   // only upscaling mode, textures, draw/density and smart frame generation,
-  // exactly like Vodka. They do not change console profile, resolution,
+  // exactly like the reference. They do not change console profile, resolution,
   // frame cap, effects or Reflex.
   { id: 'max-fps', label: 'Max FPS', mode: 'performance', texture: '1 level down', draw: '50%', density: '40%',
     frameGen: true, vodkaParity: true,

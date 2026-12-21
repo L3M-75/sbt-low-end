@@ -7,7 +7,6 @@ use std::{
 };
 
 use crate::{quick_play::ARG, shortcut::Entry};
-#[cfg(test)]
 use ::windows::Win32::System::Com::STGM_READ;
 use ::windows::{
     Win32::{
@@ -164,6 +163,40 @@ pub(crate) fn write(path: &Path, exe: &Path, entry: Entry) -> Result<()> {
             file.Save(&HSTRING::from(path), true)?;
         }
         Ok(())
+    })
+}
+
+/// Point a standard shortcut at the renamed launcher, preserving its
+/// arguments and description. Anything targeting a different file is left
+/// exactly as the user made it.
+pub(crate) fn retarget(path: &Path, old: &Path, new: &Path) -> Result<bool> {
+    if !path.is_file() {
+        return Ok(false);
+    }
+    with_link(|link, file| {
+        // SAFETY: all buffers are owned and sized for the calls below.
+        unsafe {
+            if file.Load(&HSTRING::from(path), STGM_READ).is_err() {
+                return Ok(false);
+            }
+            let mut target = [0; 32768];
+            link.GetPath(&mut target, std::ptr::null_mut(), 0)?;
+            if Path::new(&string(&target)) != old {
+                return Ok(false);
+            }
+            let mut icon = [0; 32768];
+            let mut index = -1;
+            let _ = link.GetIconLocation(&mut icon, &mut index);
+            link.SetPath(&HSTRING::from(new))?;
+            if let Some(dir) = new.parent() {
+                link.SetWorkingDirectory(&HSTRING::from(dir))?;
+            }
+            if Path::new(&string(&icon)) == old {
+                link.SetIconLocation(&HSTRING::from(new), 0)?;
+            }
+            file.Save(&HSTRING::from(path), true)?;
+            Ok(true)
+        }
     })
 }
 

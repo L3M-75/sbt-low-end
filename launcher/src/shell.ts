@@ -10,7 +10,7 @@ import { flashCopied, renderNotice, setNotice, updateSyncPill } from './feedback
 import { getLanguage, setLanguage, t } from './i18n'
 import { currentBenchmarkReport } from './benchmark'
 import { confirmAction } from './confirm'
-import { cryptoWallets, renderSupportRailButton, supportConfigured } from './support'
+import { renderSupportRailButton, supportConfigured } from './support'
 import { updateCrashCard } from './pages/crash-card'
 import { refreshBindings } from './pages/keybinds'
 import { logsPage, renderLogActions, runLogAction } from './pages/logs'
@@ -929,22 +929,10 @@ async function runAction(name: string, triggerBtn?: HTMLButtonElement): Promise<
     case 'set-language':
       await changeLanguage(triggerBtn?.dataset.lang ?? 'en')
       break
-    case 'support-sbt':
-      selectSettingsSection('advanced', selectTab)
-      requestAnimationFrame(() => el('support-sbt')?.scrollIntoView({ block: 'start' }))
-      break
     case 'open-support':
       if (supportConfigured()) await invoke<void>('open_link', { name: 'support-sbt' })
       else setNotice(t('Coming soon — the S.B.T Ko-fi page is not configured in this build yet.'))
       break
-    case 'copy-wallet': {
-      const wallet = cryptoWallets()[Number(triggerBtn?.dataset.walletIndex ?? -1)]
-      if (wallet) {
-        await navigator.clipboard.writeText(wallet.address)
-        if (triggerBtn) flashCopied(triggerBtn, 1600)
-      }
-      break
-    }
     case 'copy-benchmark':
       await navigator.clipboard.writeText(currentBenchmarkReport())
       if (triggerBtn) flashCopied(triggerBtn, 1600)

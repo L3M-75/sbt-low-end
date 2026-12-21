@@ -99,7 +99,7 @@ pub(crate) fn check_shader_replace(config: &Config, root: &Path) -> Check {
             if crate::platform::WRAPPED {
                 "Missing shader-replace folder. Extract the complete Linux archive or select a shader folder."
             } else {
-                "Missing shader-replace folder next to vodka.exe. Extract the full sbt-low-end-win64.zip archive (including shader-replace) into one folder."
+                "Missing shader-replace folder next to the S.B.T core. Reinstall S.B.T or restore the complete shader-replace folder."
             },
         );
     };
@@ -112,7 +112,7 @@ pub(crate) fn check_shader_replace(config: &Config, root: &Path) -> Check {
             )
         } else if audit.foreign_dxil > 0 {
             format!(
-                "Found {n} unrecognized file(s) in shader-replace ({} foreign .dxil). Mixing shader packs from other forks (Victory, LarpCity, etc.) causes missing pipelines and a black 3D world.",
+                "Found {n} unrecognized file(s) in shader-replace ({} foreign .dxil). Mixing shader packs from other builds causes missing pipelines and a black 3D world.",
                 audit.foreign_dxil
             )
         } else {
@@ -155,8 +155,8 @@ pub(crate) fn check_shader_replace(config: &Config, root: &Path) -> Check {
             title,
             Status::Warn,
             format!(
-                "Incomplete bundled shader pack ({missing} missing) in {}. This is the shader-replace folder next to the selected vodka.exe: \
-                 restore it from the matching S.B.T release, or select the vodka.exe of the new release in Settings → Launcher → Folders → S.B.T core. Missing files: {names}",
+                "Incomplete bundled shader pack ({missing} missing) in {}. This is the shader-replace folder next to the selected S.B.T core: \
+                 restore it from the matching S.B.T release, or select the S.B.T core of the new release in Settings → Launcher → Folders → S.B.T core. Missing files: {names}",
                 dir.display()
             ),
         );

@@ -259,7 +259,7 @@ fn build_for_adapter(
         );
         #[cfg(windows)]
         anyhow::bail!(
-            "Missing 'shader-replace' folder next to vodka.exe ({}). Extract the full sbt-low-end-win64.zip archive (including the shader-replace folder) into one folder, not just the .exe files.",
+            "Missing 'shader-replace' folder next to sbt.exe ({}). Reinstall S.B.T or restore the complete shader-replace folder.",
             root.join("shader-replace").display()
         );
     };

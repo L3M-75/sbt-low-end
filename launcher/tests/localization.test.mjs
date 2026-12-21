@@ -30,7 +30,7 @@ const languages = LAUNCHER_LANGUAGES.map(([code]) => code).filter(code => !['en'
 globalThis.document = { documentElement: {} }
 
 test('native shader warnings keep the affected paths and point to the localized controls', async () => {
-  const missing = 'Incomplete bundled shader pack (16 missing) in F:/old (backup)/shader-replace. This is the shader-replace folder next to the selected vodka.exe: restore it from the matching S.B.T release, or select the vodka.exe of the new release in Settings → Launcher → Folders → VODKA core. Missing files: test.dxil'
+  const missing = 'Incomplete bundled shader pack (16 missing) in F:/old (backup)/shader-replace. This is the shader-replace folder next to the selected S.B.T core: restore it from the matching S.B.T release, or select the S.B.T core of the new release in Settings → Launcher → Folders → S.B.T core. Missing files: test.dxil'
   const foreign = 'Warning: found 2 foreign file(s) in shader-replace. Foreign shader packs can cause missing pipelines or a black 3D world. Open System → Health → Remove foreign shaders to clean it.'
   for (const lang of languages) {
     await setLanguage(lang, null)
@@ -528,7 +528,7 @@ test('shader preparation modes are available in Advanced and use translated labe
     const labels = field.choices.map(([, label]) => catalog[label])
     assert.ok(labels.every(label => label?.trim()), code)
     assert.equal(new Set(labels).size, 3, code)
-    assert.ok(catalog['Balanced requires a newer VODKA core. Update or choose Fast or Full.']?.includes('VODKA'), code)
+    assert.ok(catalog['Balanced requires a newer S.B.T core. Update or choose Fast or Full.']?.includes('S.B.T'), code)
   }
 })
 
@@ -635,14 +635,14 @@ function requiredMessages() {
     "Enabled in Windows settings. The current state could not be checked.",
     "Disabled in Windows settings. The current state could not be checked.",
     "Check pending. Recheck when the installation is no longer in use.",
-    "The driver's shader heap is raised for vodka.exe (fewer 0x887A0005 device resets).",
-    "Missing shader-replace folder next to vodka.exe. Extract the full sbt-low-end-win64.zip archive (including shader-replace) into one folder.",
+    "The driver's shader heap is raised for sbt.exe (fewer 0x887A0005 device resets).",
+    "Missing shader-replace folder next to the S.B.T core. Reinstall S.B.T or restore the complete shader-replace folder.",
     "Downloading official archive",
     "Verifying archive files",
     "Installing verified files",
     "Another launcher operation is in progress",
     "Stop the current operation before importing saves.",
-    "Choose a save folder separate from the current VODKA saves.",
+    "Choose a save folder separate from the current S.B.T saves.",
     "Backup already exists. Please retry the import.",
     "AMD shader compiler crashed (0xC0000005). Update your Radeon driver. If it happens again, share launcher.log.",
     "Crash (0xC0000005 in AMD shader compiler): Update your AMD Radeon driver, try Series S, and share launcher.log if the crash repeats.",
@@ -658,7 +658,7 @@ function requiredMessages() {
   const finished = completion.match(/format!\("([^"]+)", kind\.label\(\)\)/)[1]
   const kindLabels = processSource.match(/fn label\(self\).*?match self \{([^}]+)}/s)[1]
   for (const [, label] of kindLabels.matchAll(/Self::\w+ => "([^"]+)"/g)) required.add(finished.replace('{}', label))
-  const brands = /^(?:Xbox|PlayStation|DLSS|XeSS|FSR|RCAS|CAS|NIS|NVIDIA Reflex|VODKA|S\.B\.T|HDR10|Series [XS]|USB|LS\+RS|[LR][SBT]|[A-Z]|MB|GB|MiB|GiB|vodka\.exe)$/
+  const brands = /^(?:Xbox|PlayStation|DLSS|XeSS|FSR|RCAS|CAS|NIS|NVIDIA Reflex|S\.B\.T|HDR10|Series [XS]|USB|LS\+RS|[LR][SBT]|[A-Z]|MB|GB|MiB|GiB|sbt\.exe)$/
   return [...required].filter(key => /[a-z]/i.test(key) && !brands.test(key))
 }
 
@@ -695,7 +695,7 @@ test('startup recovery renders localized notices and opens only the relevant des
     commitCapturedKey: token => calls.push(['binding', token]),
     t, esc, backendText, tx: (...args) => esc(t(...args)), icons: {}, notice: undefined,
     setupChecks: [{ fix: true }], isBulkSetupFix: () => true,
-    config: { paths: { gameDir: 'F:/old', larpExe: 'F:/vodka.exe' } },
+    config: { paths: { gameDir: 'F:/old', larpExe: 'F:/sbt.exe' } },
     pathFields: [{ key: 'gameDir', label: 'Game Folder' }], updateInstalling: false, updateRevision: 0,
     tab: 'Play', capturingBind: {}, runtimeBusy: false, runtimeRequest: 0, renderPane() {},
     el(id) {
@@ -826,7 +826,7 @@ test('startup recovery renders localized notices and opens only the relevant des
   await state.runAction(state.notice.actions[1].action)
   assert.deepEqual(calls, ['picker', ['gameDir', 'F:/supported'], 'open_logs'])
   for (const message of [
-    'Play ended with exit code 1', 'internal VODKA error: 0x887E0003', 'D3D12 XDXR Error:',
+    'Play ended with exit code 1', 'internal S.B.T error: 0x887E0003', 'D3D12 XDXR Error:',
     'title said: ' + line.text, 'Error: VODKA requires Direct3D 12 enhanced barriers (0x887A0004).',
   ]) {
     const result = state.refineFailureNotice({ message, startupError: null })
@@ -903,7 +903,7 @@ test('save import results and option changes render localized, escaped labels', 
     const imported = t('Imported {0} save files.', '3')
     for (const [raw, expected] of [
       ['Imported 3 save files.', imported],
-      ['Imported 3 save files. Your previous VODKA saves were kept in ' + path + '.',
+      ['Imported 3 save files. Your previous S.B.T saves were kept in ' + path + '.',
         imported + t(' Your previous S.B.T saves were kept in {0}.', path)],
       ['No story saves in ' + path, t('No story saves in {0}', path)],
       ['Unusable save containers: Player, SARC0000. Choose another backup.',
@@ -1113,7 +1113,7 @@ test('PC Setup guides and reviewed-change details are translated in every catalo
   const samples = [
     ['System managed, but only 7 GB free on C:. Windows needs about 20 GB free to grow the pagefile, or the game can crash with os error 1455.', ['7', 'C:']],
     ['Configured with a system-managed pagefile on D:. Restart Windows to apply it.', ['D:']],
-    ['The NVIDIA driver profile "Example Profile" turns DXR off for vodka.exe, so the game cannot use ray tracing.', ['Example Profile', 'vodka.exe']],
+    ['The NVIDIA driver profile "Example Profile" turns DXR off for sbt.exe, so the game cannot use ray tracing.', ['Example Profile', 'sbt.exe']],
     ['Could not be checked (feature query: 0x887A0004).', ['887A0004']],
   ]
   for (const code of languages) {
@@ -1160,11 +1160,11 @@ test('Bindings: saving a stale edit explains how to recover in each language', a
 })
 
 test('Play: the missing shader-replace launch error is localized and keeps its path', async () => {
-  const literal = /"(Missing 'shader-replace' folder next to vodka\.exe \(\{\}\)\.[^"]*)"/.exec(read('../src-tauri/src/process/environment.rs'))?.[1]
+  const literal = /"(Missing 'shader-replace' folder next to (?:vodka\.exe|sbt\.exe) \(\{\}\)\.[^"]*)"/.exec(read('../src-tauri/src/process/environment.rs'))?.[1]
   assert.ok(literal, 'The launch environment no longer sends this message')
   const path = 'F:\\Games (SSD)\\VODKA\\shader-replace'
   const message = literal.replace('{}', path)
-  const key = 'Missing shader-replace folder next to vodka.exe. Extract the full sbt-low-end-win64.zip archive (including shader-replace) into one folder.'
+  const key = 'Missing shader-replace folder next to the S.B.T core. Reinstall S.B.T or restore the complete shader-replace folder.'
   await setLanguage('en', null)
   assert.equal(backendText(message), message)
   for (const code of languages) {
@@ -1287,12 +1287,12 @@ test('profile labels, dialogs and errors use all 13 catalogs and keep stable opt
     assert.equal(state.profileError('profile-root'), t('The profile must be a JSON object.'))
     assert.equal(state.profileError('profile-name'), t('Use a profile name of 1 to 40 characters.'))
     for (const message of [
-      'Choose a folder outside the VODKA source tree',
-      'Stop the current VODKA operation before installing runtimes',
-      'The VODKA executable needs a parent directory',
+      'Choose a folder outside the S.B.T source tree',
+      'Stop the current S.B.T operation before installing runtimes',
+      'The S.B.T executable needs a parent directory',
     ]) {
       if (code !== 'en') assert.notEqual(t(message), message, code)
-      assert.match(t(message), /VODKA/)
+      assert.match(t(message), /S\.B\.T/)
     }
     const error = state.profileError('profile-field:' + JSON.stringify([
       'invalid', 'settings.crowd_density', '"55%"', '"50%", "65%"',

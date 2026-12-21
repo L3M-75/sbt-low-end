@@ -27,12 +27,12 @@ available as required by the GPL.
 ## Support separation
 
 **Support S.B.T** in the launcher and [SUPPORT.md](SUPPORT.md) is only for
-S.B.T after the project owner configures their own Ko-fi page or public wallet
-addresses. It is not a Vodka or larp support link, and upstream support links
+S.B.T through the project owner's own Ko-fi page. It is not a Vodka or larp
+support link, and upstream support links
 must not be presented as S.B.T links.
 
 ## Independence
 
-S.B.T's green Saudi-inspired palm-and-swords presentation is an independent
-project identity. It does not claim to be an official Saudi product or to be
+S.B.T's black-and-red S presentation is an independent project identity.
+It does not claim to be an official product or to be
 endorsed by any government, game developer, publisher, Vodka, or larp.

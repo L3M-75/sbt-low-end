@@ -361,57 +361,6 @@
   color: var(--warn);
 }
 
-.support-warning {
-  padding: 10px 13px;
-  border-radius: 10px;
-  background: color-mix(in srgb, var(--warn) 10%, transparent);
-  font-size: 13px;
-  line-height: 1.5;
-}
-
-.support-wallets {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 12px;
-}
-
-.support-wallet {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 14px;
-  border-radius: 12px;
-  background: var(--bg-elevated);
-  box-shadow: inset 0 0 0 1px var(--border);
-}
-
-.support-wallet-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.support-wallet-head small {
-  display: block;
-  color: var(--fg-muted);
-}
-
-.support-address {
-  overflow-wrap: anywhere;
-  font-size: 12.5px;
-  color: var(--fg-muted);
-}
-
-.support-wallet svg {
-  width: 148px;
-  height: 148px;
-  align-self: center;
-  background: #fff;
-  padding: 8px;
-  border-radius: 8px;
-}
-
 .hotkey-list {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
@@ -502,8 +451,7 @@
 }
 
 .rail-game,
-.support-card,
-.support-wallet {
+.support-card {
   background: var(--surface);
   box-shadow: inset 0 0 0 1px var(--border);
 }
@@ -591,7 +539,6 @@
   grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
 }
 
-.support-wallets,
 .hotkey-list {
   grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
 }
@@ -839,4 +786,21 @@
   .mod-folder {
     flex-wrap: wrap;
   }
+}
+
+/* Scroll/hover smoothness: avoid filter and glow repaints while moving
+ * through long settings lists. Identity stays black and red. */
+.btn:hover:not(:disabled),
+.btn.primary:hover:not(:disabled) {
+  filter: none;
+  box-shadow: none;
+}
+#settings-content .setting-row {
+  transition: none;
+}
+.settings-scroll,
+.inspector,
+#canvas {
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
 }

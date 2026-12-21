@@ -7,8 +7,10 @@
 ; developer or publisher, and it is not endorsed by Vodka or larp.
 ; Installs into %LOCALAPPDATA%\S.B.T (no admin / UAC required) so the
 ; built-in self-updater can update the launcher and core in place. The
-; internal executable names vodka.exe / vodka-launcher.exe are kept for
-; core/launcher pairing compatibility. No game files are included, and
+; payload still carries the legacy executable names so the pre-rename
+; in-launcher updater accepts this release; a manual install renames them to
+; sbt.exe / SBT-Launcher.exe below, and the launcher migrates itself after an
+; in-launcher update. No game files are included, and
 ; neither install nor uninstall deletes or modifies game files.
 
 Unicode True
@@ -50,7 +52,7 @@ ShowUnInstDetails show
 !define MUI_UNICON "${ICON}"
 !define MUI_WELCOMEPAGE_TITLE "Install ${APP_NAME} ${VERSION}"
 !define MUI_WELCOMEPAGE_TEXT "This wizard installs ${APP_NAME} and its launcher into your user folder (no administrator rights needed).$\r$\n$\r$\n${APP_NAME} is an independent community fork distributed under GPL-3.0-or-later; it includes no game files and does not modify your game files.$\r$\n$\r$\nAfter installation, launch ${APP_NAME} from your Desktop or Start Menu shortcut to set up your files and start playing."
-!define MUI_FINISHPAGE_RUN "$INSTDIR\vodka-launcher.exe"
+!define MUI_FINISHPAGE_RUN "$INSTDIR\SBT-Launcher.exe"
 !define MUI_FINISHPAGE_RUN_TEXT "Launch ${APP_NAME}"
 !define MUI_FINISHPAGE_NOAUTOCLOSE
 
@@ -92,6 +94,15 @@ Section "Install" SecInstall
     Return
   ${EndIf}
 
+  ; Manual install: move the transitional payload names to the S.B.T names.
+  ; If a copy is running the rename fails and the launcher migrates itself
+  ; on its next start instead.
+  Delete "$INSTDIR\sbt.exe"
+  Rename "$INSTDIR\vodka.exe" "$INSTDIR\sbt.exe"
+  Delete "$INSTDIR\SBT-Launcher.exe"
+  Rename "$INSTDIR\vodka-launcher.exe" "$INSTDIR\SBT-Launcher.exe"
+  Delete "$INSTDIR\VODKA-VIDEO-AUDIT.md"
+
   ; Save install dir for future upgrades
   WriteRegStr HKCU "${APP_KEY}" "InstallDir" "$INSTDIR"
 
@@ -106,7 +117,7 @@ Section "Install" SecInstall
   WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayName" "${APP_NAME}"
   WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayVersion" "${VERSION}"
   WriteRegStr HKCU "${UNINSTALL_KEY}" "Publisher" "${PUBLISHER}"
-  WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayIcon" "$INSTDIR\vodka-launcher.exe,0"
+  WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayIcon" "$INSTDIR\SBT-Launcher.exe,0"
   WriteRegStr HKCU "${UNINSTALL_KEY}" "InstallLocation" "$INSTDIR"
   WriteRegStr HKCU "${UNINSTALL_KEY}" "UninstallString" '"$INSTDIR\Uninstall.exe"'
   WriteRegStr HKCU "${UNINSTALL_KEY}" "QuietUninstallString" '"$INSTDIR\Uninstall.exe" /S'
@@ -116,9 +127,9 @@ Section "Install" SecInstall
 
   ; Start Menu and Desktop shortcuts (WorkingDirectory = $INSTDIR)
   CreateDirectory "$SMPROGRAMS\${APP_NAME}"
-  CreateShortCut "$SMPROGRAMS\${APP_NAME}\${APP_NAME}.lnk" "$INSTDIR\vodka-launcher.exe" "" "$INSTDIR\vodka-launcher.exe" 0
+  CreateShortCut "$SMPROGRAMS\${APP_NAME}\${APP_NAME}.lnk" "$INSTDIR\SBT-Launcher.exe" "" "$INSTDIR\SBT-Launcher.exe" 0
   CreateShortCut "$SMPROGRAMS\${APP_NAME}\Uninstall ${APP_NAME}.lnk" "$INSTDIR\Uninstall.exe"
-  CreateShortCut "$DESKTOP\${APP_NAME}.lnk" "$INSTDIR\vodka-launcher.exe" "" "$INSTDIR\vodka-launcher.exe" 0
+  CreateShortCut "$DESKTOP\${APP_NAME}.lnk" "$INSTDIR\SBT-Launcher.exe" "" "$INSTDIR\SBT-Launcher.exe" 0
 SectionEnd
 
 Section "Uninstall"
@@ -132,6 +143,18 @@ Section "Uninstall"
   ; the release payload). RMDir without /r keeps any folder that still
   ; holds user files, runtimes, saves or game files.
   !include "${UNINSTALL_FILES}"
+  ; Both the S.B.T names and any pre-rename leftovers.
+  Delete "$INSTDIR\sbt.exe"
+  Delete "$INSTDIR\SBT-Launcher.exe"
+  Delete "$INSTDIR\SBT-Launcher.exe.old"
+  Delete "$INSTDIR\vodka.exe"
+  Delete "$INSTDIR\vodka-launcher.exe"
+  Delete "$INSTDIR\vodka-launcher.exe.old"
+  Delete "$INSTDIR\.sbt-install.lock"
+  Delete "$INSTDIR\.vodka-install.lock"
+  Delete "$INSTDIR\sbt-portable.txt"
+  Delete "$INSTDIR\vodka-portable.txt"
+  Delete "$INSTDIR\VODKA-VIDEO-AUDIT.md"
   Delete "$INSTDIR\Uninstall.exe"
   RMDir "$INSTDIR\shader-replace"
   RMDir "$INSTDIR\scripts"

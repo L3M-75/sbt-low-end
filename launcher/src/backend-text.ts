@@ -28,7 +28,7 @@ const formattedMessages: readonly [RegExp, string][] = [
   [/^System managed, but only ([\d.]+) GB free on (.+?) — Windows needs ~20 GB free to grow the pagefile or the game can crash with os error 1455\.$/, "System managed, but only {0} GB free on {1} — Windows needs ~20 GB free to grow the pagefile or the game can crash with os error 1455."],
   [/^Custom and small \(up to (\d+) GB; commit limit ~(\d+) GB\)\. The game and shader compiler can crash with os error 1455 \/ 0xC0000409 when commit runs out\.$/, "Custom and small (up to {0} GB; commit limit ~{1} GB). The game and shader compiler can crash with os error 1455 / 0xC0000409 when commit runs out."],
   [/^Found (\d+) foreign file\(s\) in shader-replace \(Victory \/ ReVictory shader pack detected via \.shader-pack-version\)\. Foreign shader packs use a different layout and cause missing pipelines \/ a black 3D world\.$/, "Found {0} foreign file(s) in shader-replace (Victory / ReVictory shader pack detected via .shader-pack-version). Foreign shader packs use a different layout and cause missing pipelines / a black 3D world."],
-  [/^Found (\d+) unrecognized file\(s\) in shader-replace \((\d+) foreign \.dxil\)\. Mixing shader packs from other forks \(Victory, LarpCity, etc\.\) causes missing pipelines and a black 3D world\.$/, "Found {0} unrecognized file(s) in shader-replace ({1} foreign .dxil). Mixing shader packs from other forks (Victory, LarpCity, etc.) causes missing pipelines and a black 3D world."],
+  [/^Found (\d+) unrecognized file\(s\) in shader-replace \((\d+) foreign \.dxil\)\. Mixing shader packs from other forks \(Victory, LarpCity, etc\.\) causes missing pipelines and a black 3D world\.$/, "Found {0} unrecognized file(s) in shader-replace ({1} foreign .dxil). Mixing shader packs from other builds causes missing pipelines and a black 3D world."],
   [/^Found (\d+) unrecognized extra file\(s\) in shader-replace\. Clean them so only (?:VODKA|S\.B\.T)'s shipped shaders remain\.$/, "Found {0} unrecognized extra file(s) in shader-replace. Clean them so only S.B.T's shipped shaders remain."],
   [/^Clean \((\d+) (?:VODKA|S\.B\.T) shader files, no foreign shader packs\)\.$/, "Clean ({0} S.B.T shader files, no foreign shader packs)."],
   [/^Removed (\d+) foreign file\(s\) from shader-replace\. Run Prepare Shaders once if needed\.$/, "Removed {0} foreign file(s) from shader-replace. Run Prepare Shaders once if needed."],
@@ -73,6 +73,9 @@ export function backendText(source: string): string {
       .replace(/previous VODKA saves/, 'previous S.B.T saves')
       .replaceAll('VODKA core', 'S.B.T core')
       .replaceAll('VODKA source tree', 'S.B.T source tree')
+      .replaceAll('vodka-launcher.exe', 'SBT-Launcher.exe')
+      .replaceAll('vodka.exe', 'sbt.exe')
+      .replaceAll('LarpCity', 'another build')
   }
   // Older backend messages may still name the core VODKA; display S.B.T.
   source = source.replaceAll('VODKA core', 'S.B.T core')
@@ -80,8 +83,8 @@ export function backendText(source: string): string {
   if (conflict) return t('The selected core differs from this installation. Select {0}.', conflict[1])
   const script = /^Missing or linked launcher script: (.+)$/.exec(source)
   if (script) return t('Missing or linked launcher script: {0}', script[1])
-  const incomplete = /^Incomplete bundled shader pack \((\d+) missing\) in (.+)\. This is the shader-replace folder next to the selected vodka\.exe: .*Missing files: (.+)$/.exec(source)
-  if (incomplete) return t('Incomplete bundled shader pack ({0} missing) in {1}. Restore the matching pack or select the new vodka.exe in Settings → Launcher → Folders → S.B.T core. Missing files: {2}', incomplete[1], incomplete[2], incomplete[3])
+  const incomplete = /^Incomplete bundled shader pack \((\d+) missing\) in (.+)\. This is the shader-replace folder next to the selected (?:vodka\.exe|S\.B\.T core): .*Missing files: (.+)$/.exec(source)
+  if (incomplete) return t('Incomplete bundled shader pack ({0} missing) in {1}. Restore the matching pack or select the new S.B.T core in Settings → Launcher → Folders → S.B.T core. Missing files: {2}', incomplete[1], incomplete[2], incomplete[3])
   const foreign = /^Warning: found (\d+) foreign file\(s\) in shader-replace(.*?)\. Foreign shader packs .*Open System → Health → Remove foreign shaders to clean it\.$/.exec(source)
   if (foreign) return t('Warning: found {0} foreign file(s) in shader-replace{1}. Foreign shader packs can cause missing pipelines or a black 3D world. Open System → Health → Remove foreign shaders to clean it.', foreign[1], foreign[2])
   const memory = /^RAM (.+?), swap (.+?), free cache space (.+)$/.exec(source)
@@ -89,9 +92,9 @@ export function backendText(source: string): string {
   const gpu = /^(\d+) adapter\(s\): (.+)\. Guest selection unverified\.$/.exec(source)
   if (gpu) return t('{0} adapter(s): {1}. Guest selection unverified.', gpu[1], gpu[2])
   // The expected directory can contain parentheses and is only shown here.
-  const missingShaders = /^Missing 'shader-replace' folder next to vodka\.exe \((.+)\)\. Extract the full (?:vodka-win64|sbt-low-end-win64)\.zip archive \(including the shader-replace folder\) into one folder, not just the \.exe files\.$/.exec(source)
+  const missingShaders = /^Missing 'shader-replace' folder next to (?:vodka\.exe|sbt\.exe) \((.+)\)\. (?:Extract the full (?:vodka-win64|sbt-low-end-win64)\.zip archive \(including the shader-replace folder\) into one folder, not just the \.exe files\.|Reinstall S\.B\.T or restore the complete shader-replace folder\.)$/.exec(source)
   if (missingShaders) {
-    return t('Missing shader-replace folder next to vodka.exe. Extract the full sbt-low-end-win64.zip archive (including shader-replace) into one folder.') + ' (' + missingShaders[1] + ')'
+    return t('Missing shader-replace folder next to the S.B.T core. Reinstall S.B.T or restore the complete shader-replace folder.') + ' (' + missingShaders[1] + ')'
   }
   const singleKey = /^([A-Za-z0-9_]+) accepts only one key\. Remove extra bindings before saving\.$/.exec(source)
   if (singleKey) return t('{0}: {1}', singleKey[1], t('Keep only one key for this action.'))
@@ -119,4 +122,7 @@ export function backendText(source: string): string {
     })
   }
   return text
+    .replaceAll('vodka-launcher.exe', 'SBT-Launcher.exe')
+    .replaceAll('vodka.exe', 'sbt.exe')
+    .replaceAll('LarpCity', 'another build')
 }

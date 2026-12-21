@@ -45,7 +45,7 @@ export function renderMods(list: ModList | undefined, extra: string, nativeOff: 
   const conflict = t('File conflict')
   const native = list.folders.map(dir => {
     const kind = dir.default ? 'default' : 'extra'
-    const title = dir.fromEnv ? 'LARP_MODS_DIR' : dir.default ? t('Mods folder') : t('Extra mods folder')
+    const title = dir.default ? t('Mods folder') : t('Extra mods folder')
     const files = list.mods.filter(file => file.folder === dir.path)
     // The side panel opens the default folder, so its files need no heading.
     return (dir.default ? '' : folder(kind, dir.path, title)) + files.map(file => {
@@ -74,7 +74,7 @@ export function renderMods(list: ModList | undefined, extra: string, nativeOff: 
     <div class="page-head">
       <div><h1>${esc(!list.mods.length ? t('No native mods found.') : disabled ? t('Mods are off') : t('{0} of {1} mods are on', on, list.mods.length))}</h1>
         <p>${esc(t('Changes apply the next time you play.'))}</p></div>
-      ${row(t('Native mods'), { kind: 'native' }, !disabled, list.noMods ? 'LARP_NO_MODS=1' : '', list.noMods)}
+      ${row(t('Native mods'), { kind: 'native' }, !disabled, '', list.noMods)}
     </div>
     <div class="page-cols"><div class="page-main mod-list">
     ${busy ? `<p class="callout" role="status">${esc(t('Stop the current operation before changing mods.'))}</p>` : ''}

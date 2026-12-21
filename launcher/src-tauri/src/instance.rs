@@ -13,7 +13,7 @@ use tauri::{AppHandle, Manager, async_runtime};
 use crate::{process, quick_play, settings};
 
 const RESTART: &str = "--after-update=";
-const RESERVED: &str = "VODKA is restarting after an update. Try again in a moment.";
+const RESERVED: &str = "S.B.T is restarting after an update. Try again in a moment.";
 const TIMEOUT: Duration = Duration::from_secs(30);
 
 // Linux flock survives a concurrent fork until the child reaches exec, even
@@ -22,20 +22,26 @@ const TIMEOUT: Duration = Duration::from_secs(30);
 // A process crash still relies on the kernel closing the last descriptor.
 #[derive(Debug)]
 pub(crate) struct Held {
-    file: File,
+    files: Vec<File>,
     unlock_on_drop: bool,
 }
 
 impl Held {
     fn new(file: File) -> Self {
-        Self { file, unlock_on_drop: true }
+        Self { files: vec![file], unlock_on_drop: true }
+    }
+
+    pub(crate) fn many(files: Vec<File>) -> Self {
+        Self { files, unlock_on_drop: true }
     }
 }
 
 impl Drop for Held {
     fn drop(&mut self) {
         if self.unlock_on_drop {
-            let _ = self.file.unlock();
+            for file in &self.files {
+                let _ = file.unlock();
+            }
         }
     }
 }
@@ -70,7 +76,7 @@ pub fn lock_setup(id: &str, root: &Path, config: &crate::Config) -> Result<Optio
     let exe = &config.paths.larp_exe;
     let selected = exe
         .parent()
-        .filter(|p| p.is_absolute() && p.join(lease::LOCK).is_file())
+        .filter(|p| p.is_absolute() && (p.join(lease::LOCK).is_file() || p.join(lease::LEGACY_LOCK).is_file()))
         .unwrap_or(root);
     let shaders = &config.paths.shader_replace;
     // An explicit override may point at another installation's bundled pack.
@@ -103,7 +109,7 @@ fn wait_for(lock: &File) -> Result<()> {
                 std::thread::sleep(Duration::from_millis(25));
             }
             Err(TryLockError::WouldBlock) => {
-                bail!("VODKA did not finish starting or restarting. Try again.")
+                bail!("S.B.T did not finish starting or restarting. Try again.")
             }
             Err(TryLockError::Error(error)) => return Err(error.into()),
         }
@@ -176,7 +182,7 @@ fn register(
     plugin(owner)?;
     ensure!(
         owner,
-        "VODKA is already running. Open its existing window to continue."
+        "S.B.T is already running. Open its existing window to continue."
     );
     if restart.is_some() {
         fs::remove_file(dir.join("restart"))?;
@@ -343,8 +349,8 @@ mod tests {
         let owner = register(dir.path(), None, |_| Ok(())).unwrap();
         let installation = lock_install(dir.path()).unwrap();
         // Duplicate the open file descriptions just as a concurrent fork does.
-        let _owner_copy = owner._lock.file.try_clone().unwrap();
-        let _install_copy = installation.file.try_clone().unwrap();
+        let _owner_copy = owner._lock.files[0].try_clone().unwrap();
+        let _install_copy = installation.files[0].try_clone().unwrap();
         drop((owner, installation));
         let _next = register(dir.path(), None, |_| Ok(())).unwrap();
         let _next_install = lock_install(dir.path()).unwrap();
@@ -378,7 +384,7 @@ mod tests {
             return;
         }
         let install = tempfile::tempdir().unwrap();
-        let path = install.path().join(".vodka-install.lock");
+        let path = install.path().join(".sbt-install.lock");
         fs::write(&path, []).unwrap();
         let initial = path.metadata().unwrap().permissions();
         let mut permissions = initial.clone();

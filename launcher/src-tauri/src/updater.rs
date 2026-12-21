@@ -355,6 +355,27 @@ fn http_client(timeout: Duration) -> Result<Client> {
 pub fn cleanup_old_launcher() {
     if let Ok(exe) = std::env::current_exe() {
         cleanup_backup(&append_suffix(&exe, ".old"));
+        if let Some(dir) = exe.parent() {
+            // Leftovers from before the S.B.T rename, once the renamed
+            // launcher is the one running. Only stamp-verified launcher
+            // images are removed; a legacy core goes only when its paired
+            // S.B.T core is present beside it.
+            let legacy_launcher = dir.join(crate::config::LEGACY_LAUNCHER_EXE);
+            if legacy_launcher != exe {
+                cleanup_backup(&legacy_launcher);
+                cleanup_backup(&append_suffix(&legacy_launcher, ".old"));
+            }
+            let legacy_core = dir.join(crate::config::LEGACY_CORE_EXE);
+            let core = dir.join(crate::config::CORE_EXE);
+            if core.is_file()
+                && let Ok(bytes) = fs::read(&legacy_core)
+                && bytes.len() <= MAX_RELEASE_MEMBER as usize
+                && history::build_stamp(&bytes).is_ok()
+            {
+                let _ = fs::remove_file(&legacy_core);
+            }
+            let _ = fs::remove_file(dir.join("VODKA-VIDEO-AUDIT.md"));
+        }
     }
 }
 
@@ -656,7 +677,8 @@ fn allowed_release_entry(raw: &str) -> Option<PathBuf> {
     let second = iter.next();
     match (first, second) {
         (
-            "vodka.exe" | "larp.exe" | "vodka-launcher.exe" | "LICENSE" | "README.md"
+            "sbt.exe" | "SBT-Launcher.exe" | "vodka.exe" | "larp.exe" | "vodka-launcher.exe"
+            | "LICENSE" | "README.md"
             | "README_AR.md" | "CHANGELOG.md" | "CREDITS.md" | "SUPPORT.md"
             | "PERFORMANCE.md" | "HOTKEYS.md" | "UPDATES.md" | "VODKA-VIDEO-AUDIT.md",
             None,
@@ -810,7 +832,7 @@ fn restart_with_clean_pack(
     if stale.is_empty() {
         return restart();
     }
-    let backup = tempfile::Builder::new().prefix("vodka-previous-shaders-").tempdir_in(root)?;
+    let backup = tempfile::Builder::new().prefix("sbt-previous-shaders-").tempdir_in(root)?;
     if stale.iter().any(|p| p == od) {
         fs::create_dir(backup.path().join("nvidia-od"))?;
     }
@@ -908,9 +930,11 @@ impl UpdateTarget<'_> {
             } else {
                 ensure!(
                     self.selected.file_name().is_some_and(|name| {
-                        name.eq_ignore_ascii_case("vodka.exe") || name.eq_ignore_ascii_case("larp.exe")
+                        name.eq_ignore_ascii_case(crate::config::CORE_EXE)
+                            || name.eq_ignore_ascii_case(crate::config::LEGACY_CORE_EXE)
+                            || name.eq_ignore_ascii_case("larp.exe")
                     }),
-                    "Select the S.B.T core executable (vodka.exe)"
+                    "Select the S.B.T core executable"
                 );
                 crate::config::validate_path("larpExe", self.selected)?;
                 self.selected
@@ -938,11 +962,20 @@ impl UpdateTarget<'_> {
         // A different user's portable launcher can share either directory.
         // Hold both locks through replacement, restart and any rollback.
         let _installation = crate::instance::lock_install_pair(original_root, self.current)?;
-        install::apply(package, original_root, Some(self.current), |_| {
+        install::apply(package, original_root, Some(self.current), |target| {
             // The journal replaces this exact executable too. Relaunch it so
-            // portable paths and renamed launchers retain their .old cleanup.
-            // Only its bootstrap may migrate legacy settings.
-            launch(self.current)
+            // portable paths and renamed launchers retain their .old cleanup,
+            // unless it still carries the pre-rename name in the install
+            // folder: then the renamed launcher takes over from here.
+            let legacy_name = self
+                .current
+                .file_name()
+                .is_some_and(|n| n.eq_ignore_ascii_case(crate::config::LEGACY_LAUNCHER_EXE));
+            if legacy_name && target.parent() == self.current.parent() {
+                launch(target)
+            } else {
+                launch(self.current)
+            }
         })?;
         Ok(())
     }
@@ -1690,7 +1723,7 @@ mod tests {
             assert_eq!(fs::read(dir.join(name)).unwrap(), name.as_bytes());
         }
         let backup = fs::read_dir(root).unwrap().flatten().find(|e| {
-            e.file_name().to_string_lossy().starts_with("vodka-previous-shaders-")
+            e.file_name().to_string_lossy().starts_with("sbt-previous-shaders-")
         }).unwrap();
         assert_eq!(fs::read(backup.path().join(stale[0])).unwrap(), stale[0].as_bytes());
     }

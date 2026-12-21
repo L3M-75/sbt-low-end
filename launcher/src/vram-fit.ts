@@ -46,12 +46,21 @@ function refreshTrimUndo() {
   if (!Object.keys(undo.launch).length && !Object.keys(undo.settings).length) lastTrim = undefined
 }
 
+let fitCache: { key: string; fit: ConfigFit } | undefined
+
 export function currentFit(): ConfigFit {
   // Hardware detection and the first settings read race at startup. Don't
   // offer to trim based on temporary defaults.
   const hardware = state.settingsLoaded && !state.hardwarePending ? state.hardware : undefined
   if (hardware) refreshTrimUndo()
-  return evaluateConfigFit(hardware, state.config, fitValues(), state.vramObserved)
+  // Hovering settings rows asks for the fit repeatedly; the answer only
+  // changes with hardware, launch choices, values, or the last observed run.
+  const values = fitValues()
+  const key = fitSignature(hardware, state.config, values) + JSON.stringify(state.vramObserved ?? null)
+  if (fitCache?.key === key) return fitCache.fit
+  const fit = evaluateConfigFit(hardware, state.config, values, state.vramObserved)
+  fitCache = { key, fit }
+  return fit
 }
 
 function number(value: number) {

@@ -91,18 +91,10 @@ export interface LinuxOptions {
   pins: Partial<Record<'frame_rate' | 'display_mode' | 'upscaler' | 'upscaler_mode' | 'frame_generation', string>>
 }
 
-export interface CryptoWallet {
-  coin: string
-  network: string
-  address: string
-  label?: string
-}
-
 export interface PlatformFacts {
   updateMode: 'automatic' | 'manual' | 'disabled'
   supportConfigured: boolean
   repositoryConfigured: boolean
-  cryptoWallets: CryptoWallet[]
   archive: string
   profile: boolean
   agility: boolean

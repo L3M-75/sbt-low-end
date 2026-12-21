@@ -32,7 +32,7 @@ export const pathFields: PathFieldMeta[] = [
     label: 'S.B.T core',
     shortLabel: 'S.B.T core',
     ext: 'exe',
-    help: 'Path to the S.B.T core (vodka.exe) from your installation.',
+    help: 'Path to the S.B.T core from your installation.',
   },
   {
     key: 'dataDir',

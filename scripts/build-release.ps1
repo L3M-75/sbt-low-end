@@ -2,22 +2,25 @@
 .SYNOPSIS
 Builds and packages the portable S.B.T Windows x64 release (sbt-low-end-win64.zip and S.B.T-Setup.exe).
 .DESCRIPTION
-S.B.T is a GPL-3.0-or-later fork of Vodka; the internal executable names
-vodka.exe / vodka-launcher.exe are kept for core/launcher pairing and updater
-compatibility, while the package, installer and display name are S.B.T.
+S.B.T is a GPL-3.0-or-later fork of Vodka. The installed executables are
+sbt.exe / SBT-Launcher.exe. This transitional release still stages the payload
+under the legacy names vodka.exe / vodka-launcher.exe because the pre-rename
+in-launcher updater rejects any other file name; the installer renames them on
+a manual install and the launcher migrates itself on first launch after an
+in-launcher update.
 Both programs are built from the current checkout with a fresh build ID (commit + time) that is
 compiled into them (apps/larp/build.rs, launcher/src-tauri/build.rs). Before and after zipping,
 the script checks that both executables carry that ID, so an executable left over from an
 earlier build or another target folder can never be packaged (v0.4.14 shipped a stale
-vodka.exe that way). It also refuses a checkout with uncommitted changes and versions that
+the core that way). It also refuses a checkout with uncommitted changes and versions that
 disagree between the launcher manifests and CHANGELOG.md.
 .PARAMETER TargetDir
 Cargo output directory. Defaults to CARGO_TARGET_DIR, then the checkout's target directory.
 The launcher is built into <TargetDir>\launcher.
 .PARAMETER PgoProfdata
-Merged LLVM profile for vodka.exe only. The runtime toolchain needs llvm-tools to verify it.
+Merged LLVM profile for sbt.exe only. The runtime toolchain needs llvm-tools to verify it.
 .PARAMETER Toolchain
-Optional rustup toolchain for vodka.exe only (for example, stable).
+Optional rustup toolchain for sbt.exe only (for example, stable).
 .PARAMETER SkipBuild
 Packages existing builds. Both must carry a build ID of the current commit, from the same run
 of this script.
@@ -233,7 +236,7 @@ function Get-LauncherVersion([string]$Path) {
 function Get-SbtReleaseConfig([string]$RepoRoot) {
     $path = Join-Path $RepoRoot 'sbt-release.json'
     if (-not (Test-Path -LiteralPath $path -PathType Leaf)) {
-        throw "Missing '$path'. Create it with githubRepository, supportUrl and cryptoWallets (empty values disable updates/support)."
+        throw "Missing '$path'. Create it with githubRepository and supportUrl (empty values disable updates/support)."
     }
     $raw = Get-Content -Raw -LiteralPath $path
     if ($raw -match '"(seed|seedPhrase|mnemonic|privateKey|private_key|password|token)"\s*:') {
@@ -246,19 +249,6 @@ function Get-SbtReleaseConfig([string]$RepoRoot) {
     $supportUrl = [string]$json.supportUrl
     if ($env:SBT_SUPPORT_URL) { $supportUrl = $env:SBT_SUPPORT_URL.Trim() }
 
-    if ($env:SBT_CRYPTO_WALLETS_JSON) {
-        try { $wallets = @($env:SBT_CRYPTO_WALLETS_JSON | ConvertFrom-Json) }
-        catch { throw "SBT_CRYPTO_WALLETS_JSON is not valid JSON: $_" }
-    } elseif ($null -ne $json.cryptoWallets) {
-        $wallets = @($json.cryptoWallets)
-    } else {
-        $wallets = @()
-    }
-    # ConvertFrom-Json unwraps a one-element array in some hosts; a single
-    # wallet object is still one wallet, never a bare string.
-    if ($wallets.Count -eq 1 -and $wallets[0] -is [string]) {
-        throw 'cryptoWallets must be a JSON array of {coin, network, address} objects.'
-    }
 
     if ($repository -and ($repository -cnotmatch '^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?/[A-Za-z0-9._-]{1,100}$' -or
             $repository -match '\.git$' -or $repository -ieq 'skuza-oss/vodka')) {
@@ -273,35 +263,9 @@ function Get-SbtReleaseConfig([string]$RepoRoot) {
             throw "Invalid S.B.T support URL '$supportUrl'. Use the owner's own HTTPS support page (never an upstream link), or leave it empty to show Coming soon."
         }
     }
-    if ($wallets.Count -gt 20) { throw 'cryptoWallets may list at most 20 public addresses.' }
-    foreach ($wallet in $wallets) {
-        $coin = ([string]$wallet.coin).Trim()
-        $network = ([string]$wallet.network).Trim()
-        $address = ([string]$wallet.address).Trim()
-        if (-not $coin -or -not $network -or $address.Length -lt 8 -or $address.Length -gt 256 -or
-            $address -match '\s') {
-            throw 'Each cryptoWallets entry needs a coin, an exact network and one public receiving address (a single token, never a seed phrase).'
-        }
-    }
-    # Rebuild each entry with public fields only, so nothing else from the
-    # configuration can reach the compiled launcher.
-    $publicWallets = @($wallets | ForEach-Object {
-        $entry = [ordered]@{
-            coin = ([string]$_.coin).Trim()
-            network = ([string]$_.network).Trim()
-            address = ([string]$_.address).Trim()
-        }
-        if ($_.label) { $entry.label = ([string]$_.label).Trim() }
-        $entry
-    })
-    $walletsJson = if ($publicWallets.Count -eq 0) { '[]' } else {
-        ConvertTo-Json -InputObject @($publicWallets) -Compress -Depth 5
-    }
     [ordered]@{
         Repository = $repository
         SupportUrl = $supportUrl
-        WalletsJson = $walletsJson
-        WalletCount = $wallets.Count
     }
 }
 
@@ -368,10 +332,9 @@ if ($version -cnotmatch '^\d+\.\d+\.\d+(?:-(?:beta|rc)\.\d+)?$' -or $mismatches.
 }
 
 $sbtConfig = Get-SbtReleaseConfig $repo
-Write-Host ("S.B.T release config: repository {0}, support {1}, crypto wallets {2}." -f `
+Write-Host ("S.B.T release config: repository {0}, support {1}." -f `
     $(if ($sbtConfig.Repository) { $sbtConfig.Repository } else { '(not configured; updates disabled)' }), `
-    $(if ($sbtConfig.SupportUrl) { 'configured' } else { '(not configured; Coming soon)' }), `
-    $sbtConfig.WalletCount)
+    $(if ($sbtConfig.SupportUrl) { 'configured' } else { '(not configured; Coming soon)' }))
 
 # Resolve the installer tool before the long build: a missing NSIS should fail now,
 # not after the fat-LTO link and shader pass (the pnpm check below does the same).
@@ -405,7 +368,7 @@ if ($WithLinux) {
     }
 }
 
-$exe = Join-Path $TargetDir "$targetTriple\release\vodka.exe"
+$exe = Join-Path $TargetDir "$targetTriple\release\sbt.exe"
 $launcherExe = Join-Path $launcherTargetDir 'release\larp-launcher.exe'
 
 if ($SkipBuild) {
@@ -450,7 +413,7 @@ if ($SkipBuild) {
     Invoke-Build $launcherDir $uiEnv { & $pnpm @pnpmArgs install --frozen-lockfile }
     Invoke-Build $launcherDir $uiEnv { & $pnpm @pnpmArgs run build }
 
-    # vodka.exe: fat LTO and one codegen unit, as the published builds are.
+    # sbt.exe: fat LTO and one codegen unit, as the published builds are.
     $selector = @(if ($Toolchain) { "+$Toolchain" })
     $flags = @('-C', 'target-cpu=x86-64-v3')
     if ($PgoProfdata) { $flags += @('-C', "profile-use=$PgoProfdata") }
@@ -491,11 +454,10 @@ if ($SkipBuild) {
         VODKA_BUILD_ID = $buildId
         SBT_GITHUB_REPOSITORY = $sbtConfig.Repository
         SBT_SUPPORT_URL = $sbtConfig.SupportUrl
-        SBT_CRYPTO_WALLETS_JSON = $sbtConfig.WalletsJson
     } { cargo build --release --locked }
 }
 
-Assert-BuildId 'vodka.exe' ([IO.File]::ReadAllBytes($exe)) $buildId
+Assert-BuildId 'sbt.exe' ([IO.File]::ReadAllBytes($exe)) $buildId
 if (-not $SkipManifestCheck) {
     $cleanEnv = @{}
     foreach ($variable in Get-ChildItem Env: | Where-Object Name -Like 'LARP_*') {
@@ -505,11 +467,11 @@ if (-not $SkipManifestCheck) {
         $PSNativeCommandUseErrorActionPreference = $false
         & $exe shader-key
         if ($LASTEXITCODE -ne 0) {
-            throw "vodka.exe shader-key failed (exit $LASTEXITCODE). The embedded translation manifest is stale or invalid. Regenerate it with shader-manifest and rebuild vodka.exe before packaging."
+            throw "sbt.exe shader-key failed (exit $LASTEXITCODE). The embedded translation manifest is stale or invalid. Regenerate it with shader-manifest and rebuild sbt.exe before packaging."
         }
     }
 }
-Assert-BuildId 'vodka-launcher.exe' ([IO.File]::ReadAllBytes($launcherExe)) $buildId
+Assert-BuildId 'SBT-Launcher.exe' ([IO.File]::ReadAllBytes($launcherExe)) $buildId
 
 # build.rs writes shader output below the checkout, independent of CARGO_TARGET_DIR.
 $shaderSource = Join-Path $repo 'shaders\replace'
@@ -621,7 +583,7 @@ $stage = Join-Path $dist ('.release-' + [guid]::NewGuid().ToString('N') + '.part
 $payload = Join-Path $stage $package
 $backup = Join-Path $stage 'previous'
 
-$rootFiles = @('vodka.exe', 'vodka-launcher.exe', 'LICENSE', 'README.md', 'README_AR.md', 'CHANGELOG.md', 'CREDITS.md', 'SUPPORT.md', 'PERFORMANCE.md', 'HOTKEYS.md', 'UPDATES.md', 'VODKA-VIDEO-AUDIT.md')
+$rootFiles = @('vodka.exe', 'vodka-launcher.exe', 'LICENSE', 'README.md', 'README_AR.md', 'CHANGELOG.md', 'CREDITS.md', 'SUPPORT.md', 'PERFORMANCE.md', 'HOTKEYS.md', 'UPDATES.md')
 $subfolders = @{
     'linux' = '^((setup|run|common)\.sh|README\.md)$'
     'scripts' = '^get-runtimes\.ps1$'
@@ -642,7 +604,6 @@ $copies = [ordered]@{
     'PERFORMANCE.md' = 'PERFORMANCE.md'
     'HOTKEYS.md' = 'HOTKEYS.md'
     'UPDATES.md' = 'UPDATES.md'
-    'VODKA-VIDEO-AUDIT.md' = 'VODKA-VIDEO-AUDIT.md'
     'scripts/get-runtimes.ps1' = 'scripts\get-runtimes.ps1'
     'licenses/Archivo-OFL.txt' = 'crates\larp-overlay\assets\OFL.txt'
     'licenses/D3D12MA-LICENSE.txt' = 'crates\larp-gpu\d3d12ma\LICENSE.txt'
@@ -652,7 +613,7 @@ $copies = [ordered]@{
 }
 
 # Credits/support docs ship when present; the updater allowlist knows both.
-foreach ($doc in @('README_AR.md', 'CREDITS.md', 'SUPPORT.md', 'PERFORMANCE.md', 'HOTKEYS.md', 'UPDATES.md', 'VODKA-VIDEO-AUDIT.md')) {
+foreach ($doc in @('README_AR.md', 'CREDITS.md', 'SUPPORT.md', 'PERFORMANCE.md', 'HOTKEYS.md', 'UPDATES.md')) {
     if (-not (Test-Path -LiteralPath (Join-Path $repo $doc) -PathType Leaf)) {
         $copies.Remove($doc)
         $rootFiles = @($rootFiles | Where-Object { $_ -ne $doc })
@@ -687,7 +648,8 @@ if (Test-Path -LiteralPath $release) {
                     throw "Move '$($file.FullName)' out of the release folder before rebuilding."
                 }
             }
-        } elseif ($item.PSIsContainer -or $item.Name -notin $rootFiles) {
+        } elseif ($item.PSIsContainer -or ($item.Name -notin $rootFiles -and
+            $item.Name -notin @('sbt.exe', 'SBT-Launcher.exe', 'VODKA-VIDEO-AUDIT.md'))) {
             throw "Move '$($item.FullName)' out of the release folder before rebuilding."
         }
     }

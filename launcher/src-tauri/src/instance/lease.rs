@@ -28,7 +28,10 @@ impl std::fmt::Display for InstallBusy {
 
 impl std::error::Error for InstallBusy {}
 
-pub(super) const LOCK: &str = ".vodka-install.lock";
+pub(super) const LOCK: &str = ".sbt-install.lock";
+/// Pre-rename lock name. Still locked (and never unlinked) so a launcher or
+/// game from before the rename cannot run beside a renamed installation.
+pub(super) const LEGACY_LOCK: &str = ".vodka-install.lock";
 
 // NFS emulates exclusive flock with a write lock. Even existing files must
 // first be opened read-write. Local filesystems may allow read-only locks.
@@ -65,8 +68,20 @@ fn acquire(path: &Path) -> Result<Held> {
 }
 
 // Never unlink a lock file. Another process may already have it open.
+// Lock the legacy name first, then the S.B.T name: older builds know only
+// the legacy file, and a single global order prevents deadlocks. A read-only
+// installation that pre-created only the legacy lock keeps working with that
+// lock alone instead of failing to start.
 pub fn lock_install(root: &Path) -> Result<Held> {
-    acquire(&root.join(LOCK))
+    let legacy = acquire(&root.join(LEGACY_LOCK))?;
+    match acquire(&root.join(LOCK)) {
+        Ok(current) => Ok(Held::many(
+            legacy.files.into_iter().chain(current.files).collect(),
+        )),
+        Err(error) if error.downcast_ref::<InstallBusy>().is_some() => Err(error),
+        Err(_) if root.join(LEGACY_LOCK).is_file() => Ok(legacy),
+        Err(error) => Err(error),
+    }
 }
 
 pub(super) fn user_session(dir: &Path) -> Result<Held> {
@@ -104,7 +119,7 @@ impl Installation {
     }
 
     pub fn spawn(&mut self, command: Command) -> io::Result<Child> {
-        let (child, monitor) = platform::spawn(command, self.locks.iter().map(|held| &held.file))?;
+        let (child, monitor) = platform::spawn(command, self.locks.iter().flat_map(|held| held.files.iter()))?;
         self.monitor = monitor;
         // If a wait fails or the worker unwinds before confirmed exit, let
         // the monitor keep the kernel locks until the group really stops.

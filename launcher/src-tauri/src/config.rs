@@ -10,6 +10,12 @@ use serde::{Deserialize, Serialize};
 use crate::settings::{self, DEFAULT, SETTINGS};
 
 pub const GAME_EXE: &str = "game_scarlett_master.exe";
+/// Canonical S.B.T executable names. The legacy names are accepted only so an
+/// installation made before the rename can update and migrate in place.
+pub const CORE_EXE: &str = "sbt.exe";
+pub const LAUNCHER_EXE: &str = "SBT-Launcher.exe";
+pub const LEGACY_CORE_EXE: &str = "vodka.exe";
+pub const LEGACY_LAUNCHER_EXE: &str = "vodka-launcher.exe";
 pub const THEME_TOKENS: &[&str] = &[
     "bg",
     "bg-elevated",
@@ -36,7 +42,7 @@ pub struct Paths {
     pub cache_dir: PathBuf,
     pub bindings: PathBuf,
     pub shader_replace: PathBuf,
-    /// Extra mods folder (`LARP_MODS_DIR`), searched before `mods` beside vodka.exe.
+    /// Extra mods folder (`LARP_MODS_DIR`), searched before `mods` beside the S.B.T core.
     pub mods_dir: PathBuf,
 }
 
@@ -529,7 +535,8 @@ fn check_runner_names(path: &Path, resolved: Option<&Path>) -> Result<()> {
                 "Check the S.B.T core in Settings → Launcher → Folders."
             );
             ensure!(
-                !name.eq_ignore_ascii_case("vodka-launcher.exe")
+                !name.eq_ignore_ascii_case(LAUNCHER_EXE)
+                    && !name.eq_ignore_ascii_case(LEGACY_LAUNCHER_EXE)
                     && !name.eq_ignore_ascii_case("larp-launcher.exe"),
                 LAUNCHER
             );
@@ -608,15 +615,20 @@ fn migrate_core_for_build(paths: &mut Paths, beside: Option<&Path>, build: &str)
         validate_path("larpExe", path).is_ok()
             && (build == "dev" || crate::updater::installed_build_id(path).as_deref() == Some(build))
     };
+    // A saved legacy core name migrates to the paired S.B.T core beside it.
+    // The build-stamp check keeps a deliberately selected older core from
+    // being silently swapped for a different build.
     let is_legacy_name = paths
         .larp_exe
         .file_name()
         .and_then(|n| n.to_str())
-        .is_some_and(|n| n.eq_ignore_ascii_case("larp.exe"));
+        .is_some_and(|n| {
+            n.eq_ignore_ascii_case("larp.exe") || n.eq_ignore_ascii_case(LEGACY_CORE_EXE)
+        });
     if is_legacy_name
         && let Some(parent) = paths.larp_exe.parent()
     {
-        let sibling = parent.join("vodka.exe");
+        let sibling = parent.join(CORE_EXE);
         if replacement(&sibling) {
             paths.larp_exe = sibling;
             return true;
@@ -625,10 +637,12 @@ fn migrate_core_for_build(paths: &mut Paths, beside: Option<&Path>, build: &str)
     if (paths.larp_exe.as_os_str().is_empty() || !paths.larp_exe.is_file())
         && let Some(dir) = beside
     {
-        let beside_vodka = dir.join("vodka.exe");
-        if replacement(&beside_vodka) {
-            paths.larp_exe = beside_vodka;
-            return true;
+        for name in [CORE_EXE, LEGACY_CORE_EXE] {
+            let candidate = dir.join(name);
+            if replacement(&candidate) {
+                paths.larp_exe = candidate;
+                return true;
+            }
         }
     }
     false

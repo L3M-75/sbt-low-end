@@ -1,4 +1,4 @@
-use crate::config::{Config, GAME_EXE, Paths};
+use crate::config::{CORE_EXE, Config, GAME_EXE, LEGACY_CORE_EXE, Paths};
 use std::{
     env,
     path::{Path, PathBuf},
@@ -43,8 +43,10 @@ pub fn initial(base: &Path) -> Config {
         .filter(|dir| !dir.as_os_str().is_empty())
         .flat_map(|dir| {
             [
-                dir.join("vodka.exe"),
-                dir.join("bin").join("vodka.exe"),
+                dir.join(CORE_EXE),
+                dir.join("bin").join(CORE_EXE),
+                dir.join(LEGACY_CORE_EXE),
+                dir.join("bin").join(LEGACY_CORE_EXE),
                 dir.join("larp.exe"),
                 dir.join("bin").join("larp.exe"),
             ]
@@ -91,7 +93,7 @@ pub(crate) fn save_candidates() -> Vec<(PathBuf, String)> {
     use std::fs;
     let mut candidates: Vec<(PathBuf, String)> = Vec::new();
     if let Some(local) = std::env::var_os("LOCALAPPDATA").map(PathBuf::from) {
-        candidates.push((local.join("larp").join("data"), "LarpCity (AppData)".into()));
+        candidates.push((local.join("larp").join("data"), "Previous installation (AppData)".into()));
         for entry in fs::read_dir(&local).into_iter().flatten().flatten() {
             let name = entry.file_name().to_string_lossy().to_ascii_lowercase();
             if !(name.contains("larp") || name.contains("americas") || name.contains("gta")) {

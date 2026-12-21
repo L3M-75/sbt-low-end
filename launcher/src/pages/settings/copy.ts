@@ -249,7 +249,7 @@ export const settingCopy: Record<string, SettingCopy> = {
   },
   version: { label: 'Version', description: 'Check GitHub Releases for a newer S.B.T, read what is new, then choose Download & install, Later, or Skip this version. You can also install an earlier version.' },
   gameDir: { label: 'Game', description: 'Choose the folder where your game already is. S.B.T only saves this path; your game files stay where they are and are never copied or bundled.' },
-  larpExe: { label: 'S.B.T core', description: 'Path to the S.B.T core (vodka.exe) from your installation.' },
+  larpExe: { label: 'S.B.T core', description: 'Path to the S.B.T core from your installation.' },
   dataDir: { label: 'Saves and settings', description: 'Where S.B.T keeps your saves and settings.ini.' },
   cacheDir: { label: 'Shader cache', description: 'Compiled shaders. Keep it on a fast SSD.' },
   bindings: {

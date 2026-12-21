@@ -21,10 +21,8 @@
 #   this repository for updates.
 # - Support values come from repository variables (Settings > Secrets and
 #   variables > Actions > Variables): SBT_SUPPORT_URL (the owner's own
-#   Ko-fi page) and SBT_CRYPTO_WALLETS_JSON (public receiving addresses
-#   only, e.g. [{"coin":"BTC","network":"Bitcoin","address":"..."}]).
-#   Variables are public configuration, not secrets: never put a seed
-#   phrase, private key, password or token in them. When a variable is
+#   Ko-fi page). Variables are public configuration, not secrets: never
+#   put a password or token in them. When a variable is
 #   empty, the build falls back to sbt-release.json; when both are empty,
 #   support/updates fail closed in the launcher ("Coming soon").
 name: S.B.T Windows release
@@ -57,7 +55,6 @@ jobs:
     env:
       SBT_GITHUB_REPOSITORY: ${{ github.repository }}
       SBT_SUPPORT_URL: ${{ vars.SBT_SUPPORT_URL }}
-      SBT_CRYPTO_WALLETS_JSON: ${{ vars.SBT_CRYPTO_WALLETS_JSON }}
     steps:
       - uses: actions/checkout@v4
         with:

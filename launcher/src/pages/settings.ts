@@ -245,11 +245,36 @@ function decorateRow(row: HTMLElement, key: string): void {
     data-action="reset-setting" data-revert-key="${esc(key)}" title="${title}" aria-label="${title}">${icons.revert}</button>`)
 }
 
+let focusFrame = 0
+let focusPointer = ''
+let focusUse: string | undefined
+
 function focusRow(event: Event): void {
-  const target = event.target as Element
+  // Pointermove fires far faster than the inspector can usefully rebuild,
+  // and scrolling slides rows under a stationary pointer. Only a real
+  // pointer move, at most once per frame, may change the inspector.
+  if (event instanceof PointerEvent) {
+    const at = event.clientX + ':' + event.clientY
+    if (at === focusPointer) return
+    focusPointer = at
+    if (focusFrame) return
+    const target = event.target as Element
+    focusFrame = requestAnimationFrame(() => {
+      focusFrame = 0
+      focusRowNow(target)
+    })
+    return
+  }
+  focusRowNow(event.target as Element)
+}
+
+function focusRowNow(target: Element): void {
   const use = target.closest<HTMLElement>('[data-use]')?.dataset.use
-  for (const part of document.querySelectorAll<HTMLElement>('.fit-track [data-segment]')) {
-    part.classList.toggle('hot', part.dataset.segment === use)
+  if (use !== focusUse) {
+    focusUse = use
+    for (const part of document.querySelectorAll<HTMLElement>('.fit-track [data-segment]')) {
+      part.classList.toggle('hot', part.dataset.segment === use)
+    }
   }
   const look = target.closest<HTMLElement>('.look')?.dataset.profile
   if (look && el('row-info')?.dataset.preset !== look) showPreset(look)
@@ -398,7 +423,10 @@ function drawSettingsTabContent(): void {
     }
   }
   scroller.onpointermove = focusRow
-  scroller.addEventListener('focusin', focusRow)
+  if (!scroller.dataset.focusWired) {
+    scroller.dataset.focusWired = '1'
+    scroller.addEventListener('focusin', focusRow)
+  }
   updateSyncPill()
   views.updateChrome()
 }

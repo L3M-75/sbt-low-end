@@ -5,7 +5,26 @@ use super::*;
 pub(super) struct Package {
     entries: Vec<(PathBuf, Vec<u8>)>,
     launcher: Option<Vec<u8>>,
-    vodka: bool,
+    core: bool,
+}
+
+/// Map a payload executable name to its canonical S.B.T destination. The
+/// transitional release still ships the legacy names so the pre-rename
+/// updater accepts it; it is installed under the S.B.T names.
+fn canonical_entry(rel: &Path) -> PathBuf {
+    match rel.to_str() {
+        Some("vodka.exe") | Some("larp.exe") => PathBuf::from(crate::config::CORE_EXE),
+        Some("vodka-launcher.exe") => PathBuf::from(crate::config::LAUNCHER_EXE),
+        _ => rel.to_owned(),
+    }
+}
+
+fn is_core_name(rel: &Path) -> bool {
+    matches!(rel.to_str(), Some("sbt.exe") | Some("vodka.exe") | Some("larp.exe"))
+}
+
+fn is_launcher_name(rel: &Path) -> bool {
+    matches!(rel.to_str(), Some("SBT-Launcher.exe") | Some("vodka-launcher.exe"))
 }
 
 pub(super) fn unpack(archive_file: File, rollback: Option<&str>) -> Result<Package> {
@@ -46,46 +65,37 @@ pub(super) fn unpack(archive_file: File, rollback: Option<&str>) -> Result<Packa
             rel.display()
         );
         remaining -= bytes.len() as u64;
-        if rel == Path::new("vodka.exe")
-            || rel == Path::new("larp.exe")
-            || rel == Path::new("vodka-launcher.exe")
-        {
+        if is_core_name(&rel) || is_launcher_name(&rel) {
             ensure!(
                 !bytes.is_empty(),
                 "Empty executable in update: {}",
                 rel.display()
             );
         }
-        if rel == Path::new("vodka-launcher.exe") {
+        if is_launcher_name(&rel) {
+            ensure!(launcher_bytes.is_none(), "Duplicate launcher in update");
             launcher_bytes = Some(bytes);
         } else {
-            if rel == Path::new("vodka.exe") {
+            if is_core_name(&rel) {
+                ensure!(!installed_vodka_exe, "Duplicate core in update");
                 installed_vodka_exe = true;
             }
-            entries.push((rel, bytes));
+            entries.push((canonical_entry(&rel), bytes));
         }
     }
 
     ensure!(
-        installed_vodka_exe
-            || entries
-                .iter()
-                .any(|(path, _)| path == Path::new("larp.exe")),
-        "Downloaded release archive is missing the core executable"
+        installed_vodka_exe,
+        "Downloaded release archive is missing the S.B.T core"
     );
     ensure!(
-        !installed_vodka_exe || launcher_bytes.is_some(),
-        "Downloaded S.B.T release is missing vodka-launcher.exe"
+        launcher_bytes.is_some(),
+        "Downloaded S.B.T release is missing the launcher"
     );
 
-    // Replace vodka.exe first so if an external game process holds a lock we abort cleanly
+    // Replace the core first so if an external game process holds a lock we abort cleanly
     // before touching shader-replace/ or the launcher executable.
-    let core = if installed_vodka_exe {
-        "vodka.exe"
-    } else {
-        "larp.exe"
-    };
-    entries.sort_by_key(|(rel, _)| rel != Path::new(core));
+    entries.sort_by_key(|(rel, _)| rel != Path::new(crate::config::CORE_EXE));
 
     if let Some(tag) = rollback {
         ensure!(
@@ -100,7 +110,7 @@ pub(super) fn unpack(archive_file: File, rollback: Option<&str>) -> Result<Packa
     Ok(Package {
         entries,
         launcher: launcher_bytes,
-        vodka: installed_vodka_exe,
+        core: installed_vodka_exe,
     })
 }
 
@@ -167,30 +177,29 @@ pub(super) fn unpack_directory(root: &Path, rollback: Option<&str>) -> Result<Pa
     let mut launcher_bytes: Option<Vec<u8>> = None;
     let mut installed_vodka_exe = false;
     for (rel, bytes) in found {
-        if rel == Path::new("vodka.exe")
-            || rel == Path::new("larp.exe")
-            || rel == Path::new("vodka-launcher.exe")
-        {
+        if is_core_name(&rel) || is_launcher_name(&rel) {
             ensure!(!bytes.is_empty(), "Empty executable in update: {}", rel.display());
         }
-        if rel == Path::new("vodka-launcher.exe") {
+        if is_launcher_name(&rel) {
+            ensure!(launcher_bytes.is_none(), "Duplicate launcher in update");
             launcher_bytes = Some(bytes);
         } else {
-            if rel == Path::new("vodka.exe") {
+            if is_core_name(&rel) {
+                ensure!(!installed_vodka_exe, "Duplicate core in update");
                 installed_vodka_exe = true;
             }
-            entries.push((rel, bytes));
+            entries.push((canonical_entry(&rel), bytes));
         }
     }
     ensure!(
         installed_vodka_exe,
-        "Downloaded S.B.T installer is missing vodka.exe"
+        "Downloaded S.B.T installer is missing the S.B.T core"
     );
     ensure!(
         launcher_bytes.is_some(),
-        "Downloaded S.B.T installer is missing vodka-launcher.exe"
+        "Downloaded S.B.T installer is missing the launcher"
     );
-    entries.sort_by_key(|(rel, _)| rel != Path::new("vodka.exe"));
+    entries.sort_by_key(|(rel, _)| rel != Path::new(crate::config::CORE_EXE));
     // The core and launcher must be the same build in every installer update,
     // not only on rollback. Rollback additionally checks the launcher version.
     let launcher = launcher_bytes.as_deref().context("Update requires a launcher")?;
@@ -208,7 +217,7 @@ pub(super) fn unpack_directory(root: &Path, rollback: Option<&str>) -> Result<Pa
     Ok(Package {
         entries,
         launcher: launcher_bytes,
-        vodka: installed_vodka_exe,
+        core: installed_vodka_exe,
     })
 }
 
@@ -273,7 +282,7 @@ impl Change<'_> {
         // overwritten or removed. Only discard bytes this update installed.
         let parent = self.dest.parent().context("Missing update directory")?;
         let holding = tempfile::Builder::new()
-            .prefix(".vodka-undo-")
+            .prefix(".sbt-undo-")
             .tempdir_in(parent)?;
         let path = holding.path().join("installed");
         move_to_vacant(&self.dest, &path)?;
@@ -358,7 +367,7 @@ fn retain_launcher(original: &Path, backups: &Path) -> Result<PathBuf> {
     } else {
         Some(
             tempfile::Builder::new()
-                .prefix(".vodka-restore-")
+                .prefix(".sbt-restore-")
                 .tempdir_in(parent)?,
         )
     };
@@ -514,19 +523,22 @@ impl<'a> Journal<'a> {
     }
 }
 
-// Older packages always install vodka.exe. With a custom runner name they
+// Older packages install the core under its legacy name, mapped to sbt.exe
+// on install. With a custom runner name they
 // would leave the configured runtime unchanged and downgrade only the launcher.
 // Read the saved path without Config::load, which may migrate and rewrite it.
 pub(super) fn rollback_root(base: &Path, current: &Path, selected: &Path) -> Result<PathBuf> {
     let core = if selected.as_os_str().is_empty() {
-        current.with_file_name("vodka.exe")
+        current.with_file_name(crate::config::CORE_EXE)
     } else {
         selected.to_owned()
     };
     ensure!(
-        core.file_name()
-            .is_some_and(|n| n.eq_ignore_ascii_case("vodka.exe")),
-        "Select the S.B.T core executable (vodka.exe)"
+        core.file_name().is_some_and(|n| {
+            n.eq_ignore_ascii_case(crate::config::CORE_EXE)
+                || n.eq_ignore_ascii_case(crate::config::LEGACY_CORE_EXE)
+        }),
+        "Select the S.B.T core executable"
     );
     crate::config::validate_path("larpExe", &core)?;
     let file = base.join("launcher-config.json");
@@ -547,7 +559,7 @@ pub(super) fn rollback_root(base: &Path, current: &Path, selected: &Path) -> Res
     // With no saved path only the adjacent runner is implied. In particular,
     // losing a previously verified external selection must cancel the install.
     let expected = if saved.as_os_str().is_empty() {
-        current.with_file_name("vodka.exe")
+        current.with_file_name(crate::config::CORE_EXE)
     } else {
         saved
     };
@@ -566,7 +578,7 @@ pub(super) fn apply(
 ) -> Result<(Option<Vec<u8>>, bool)> {
     let mut journal = Journal {
         backups: tempfile::Builder::new()
-            .prefix(".vodka-restore-")
+            .prefix(".sbt-restore-")
             .tempdir_in(root)?,
         changed: Vec::new(),
         created: Vec::new(),
@@ -580,7 +592,7 @@ pub(super) fn apply(
             let dest = root.join(rel);
             staged.push((stage(&dest, bytes)?, dest, bytes));
         }
-        let canonical = root.join("vodka-launcher.exe");
+        let canonical = root.join(crate::config::LAUNCHER_EXE);
         let mut launchers = Vec::new();
         let mut target = current;
         if let (Some(current), Some(bytes)) = (current, &package.launcher) {
@@ -596,6 +608,11 @@ pub(super) fn apply(
         for (file, dest, bytes) in staged {
             journal.replace(&dest, file, bytes, false)?;
         }
+        // The renamed core replaces any pre-rename copy in the same journal,
+        // so a failed restart restores the previous installation whole.
+        if package.core {
+            journal.retire(&root.join(crate::config::LEGACY_CORE_EXE))?;
+        }
         journal.retire_shaders(root, &package)?;
         for (file, dest, bytes, running) in launchers {
             journal.replace(dest, file, bytes, running)?;
@@ -608,7 +625,7 @@ pub(super) fn apply(
     if let Err(error) = result {
         return Err(journal.restore(error));
     }
-    Ok((package.launcher, package.vodka))
+    Ok((package.launcher, package.core))
 }
 
 #[cfg(test)]
@@ -688,7 +705,7 @@ mod tests {
         fs::write(dir.path().join("vodka-launcher.exe"), stamp).unwrap();
         fs::write(dir.path().join("Uninstall.exe"), b"ignored").unwrap();
         let package = unpack_directory(dir.path(), None).unwrap();
-        assert!(package.vodka && package.launcher.is_some());
+        assert!(package.core && package.launcher.is_some());
         assert_eq!(package.entries.len(), 1);
         fs::write(dir.path().join("settings.ini"), b"must not install").unwrap();
         assert!(unpack_directory(dir.path(), None).is_err());
@@ -716,7 +733,7 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let root = dir.path();
         let current = root.join("portable.exe");
-        let canonical = root.join("vodka-launcher.exe");
+        let canonical = root.join(crate::config::LAUNCHER_EXE);
         let core = root.join("vodka.exe");
         let shaders = root.join("shader-replace");
         fs::write(&current, b"portable").unwrap();
@@ -738,7 +755,7 @@ mod tests {
         let locked = deny_rename(&canonical);
         for _ in 0..2 {
             let err = attempt().unwrap_err();
-            assert!(err.to_string().contains("vodka-launcher.exe"));
+            assert!(err.to_string().contains("SBT-Launcher.exe"));
             assert_eq!(fs::read(&core).unwrap(), b"original");
             assert_eq!(fs::read(&canonical).unwrap(), b"installed");
             assert_eq!(fs::read(&current).unwrap(), b"portable");
@@ -819,7 +836,7 @@ mod tests {
                 entry
                     .file_name()
                     .to_string_lossy()
-                    .starts_with(".vodka-restore-")
+                    .starts_with(".sbt-restore-")
             })
             .unwrap();
         assert!(
@@ -996,7 +1013,7 @@ mod tests {
         let file = File::open(std::env::var_os("VODKA_TEST_RELEASE_ZIP").unwrap()).unwrap();
         let tag = std::env::var("VODKA_TEST_RELEASE_TAG").unwrap();
         let package = unpack(file, Some(&tag)).unwrap();
-        assert!(package.vodka && package.launcher.is_some());
+        assert!(package.core && package.launcher.is_some());
         assert!(
             package
                 .entries
