@@ -75,9 +75,7 @@ fn acquire(path: &Path) -> Result<Held> {
 pub fn lock_install(root: &Path) -> Result<Held> {
     let legacy = acquire(&root.join(LEGACY_LOCK))?;
     match acquire(&root.join(LOCK)) {
-        Ok(current) => Ok(Held::many(
-            legacy.files.into_iter().chain(current.files).collect(),
-        )),
+        Ok(current) => Ok(legacy.merge(current)),
         Err(error) if error.downcast_ref::<InstallBusy>().is_some() => Err(error),
         Err(_) if root.join(LEGACY_LOCK).is_file() => Ok(legacy),
         Err(error) => Err(error),

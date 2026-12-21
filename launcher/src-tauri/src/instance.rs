@@ -34,6 +34,12 @@ impl Held {
     pub(crate) fn many(files: Vec<File>) -> Self {
         Self { files, unlock_on_drop: true }
     }
+
+    pub(crate) fn merge(mut self, mut other: Self) -> Self {
+        self.files.append(&mut other.files);
+        other.unlock_on_drop = false;
+        self
+    }
 }
 
 impl Drop for Held {
