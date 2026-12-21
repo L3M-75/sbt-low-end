@@ -8,6 +8,8 @@ Selected fixes adapted from the upstream v0.9.0 release-candidate line (checked 
 - Streaming: pressure backoff now decays at any level, so texture streaming recovers gradually instead of staying throttled.
 - Input: queued mouse-wheel presses drop when scroll direction reverses, wheel releases survive repeated late polls, and rebinding a key in F10 preserves the on-foot layout.
 - Profiles: in-game Default settings survive profile switches and exports.
+- In-game F9/F10 overlays are Arabic by default with correct shaping and RTL layout (embedded Noto Sans Arabic subset, OFL), with an **English | العربية** switch inside both overlays that changes both together and persists the choice, synced with the launcher language where available.
+- Balanced 2060 Super lightened after a real 23 FPS test (42.9 ms, 1% low 14, CPU 87%, whole PC 100%): draw distance 60% -> 50%, crowd/traffic density 40% -> 30%, to cut CPU load toward a stable 30 FPS. Still needs on-device confirmation.
 - Launcher smoothness: Settings search coalesces fast typing instead of redrawing the whole list per keystroke, off-screen setting rows skip rendering work (`content-visibility`), long localized inspector button labels wrap inside their panel, and dropdowns are themed black-and-red menus with smooth opening, full keyboard navigation (arrows/Home/End/type-to-search/Escape), upward flip near screen edges, and RTL support instead of plain system lists.
 
 ## 0.1.1 - Direct Ko-fi support and S.B.T executable names

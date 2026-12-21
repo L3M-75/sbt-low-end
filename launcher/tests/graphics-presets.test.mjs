@@ -74,7 +74,7 @@ test('all six S.B.T presets set console, resolution and personal-choice keys on 
     for (const [id, console, resolution, mode, texture, draw, density, frameRate, frameGen] of [
       ['ultra-low', 'series-s', '1280x720', 'performance', '2 levels down', '50%', '40%', '30', 'off'],
       ['safe-2060', 'series-s', '1920x1080', 'performance', '1 level down', '50%', '50%', '40', 'off'],
-      ['balanced-2060-super', 'series-s', '1920x1080', 'performance', '1 level down', '60%', '40%', '30', 'off'],
+      ['balanced-2060-super', 'series-s', '1920x1080', 'performance', '1 level down', '50%', '30%', '30', 'off'],
       ['balanced-3060', 'series-s', '1920x1080', 'quality', 'full', '80%', '75%', '60', '2x'],
       ['balanced', 'series-x', 'default', 'quality', 'full', '80%', '75%', '60', '2x'],
       ['quality', 'series-x', 'default', 'ultra quality', 'full', '100%', '100%', 'default', '2x'],
