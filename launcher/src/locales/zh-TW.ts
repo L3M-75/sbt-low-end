@@ -2298,4 +2298,7 @@ export default {
   "Extracting verified S.B.T installer…": "正在解壓縮已驗證的 S.B.T 安裝程式…",
   "The selected S.B.T core is from an older release that does not support --console. Choose the bundled S.B.T core in Settings → Launcher → Folders → S.B.T core.": "所選的 sbt.exe 來自不支援 --console 的舊版。請在「設定 → 啟動器 → 資料夾 → S.B.T 核心」中選取隨附的 sbt.exe。",
   "What's new": "更新內容",
+  "Series S · 1920×1080 · Balanced upscaling · half textures · 70% draw · 50% density · 60 FPS cap with VSync · frame generation off.": "Series S · 1920×1080 · Balanced 超分 · 一半紋理 · 繪製 70% · 密度 50% · 60 FPS 上限 · 幀生成關閉。 VSync.",
+  "Click menus and drag the map with the mouse. In game, F6 locks or unlocks the mouse cursor; the mouse starts captured for aiming.": "用滑鼠點選選單並拖曳地圖。",
+  "Series S · 1920×1080 · Performance upscaling · half textures · 60% draw · 40% density · 30 FPS cap with VSync · frame generation off.": "Series S · 1920×1080 · Performance upscaling · half textures · 60% draw · 40% density · 30 FPS cap with VSync · frame generation off.",
 } satisfies Record<string, string>

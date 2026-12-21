@@ -35,9 +35,9 @@ const profiles = [
     frameRate: '40', frameGen: false, effectsOff: true, perfOverlay: true, vsync: true,
     hint: 'Series S · 1920×1080 · Performance upscaling · half textures · 50% draw · 50% density · 40 FPS cap · frame generation off.' },
   { id: 'balanced-2060-super', label: 'Balanced 2060 Super', console: 'series-s', resolution: '1920x1080',
-    mode: 'balanced', texture: '1 level down', draw: '70%', density: '50%',
-    frameRate: '60', frameGen: false, effectsOff: true, perfOverlay: false, vsync: false,
-    hint: 'Series S · 1920×1080 · Balanced upscaling · half textures · 70% draw · 50% density · 60 FPS cap · frame generation off.' },
+    mode: 'performance', texture: '1 level down', draw: '60%', density: '40%',
+    frameRate: '30', frameGen: false, effectsOff: true, perfOverlay: true, vsync: true,
+    hint: 'Series S · 1920×1080 · Performance upscaling · half textures · 60% draw · 40% density · 30 FPS cap with VSync · frame generation off.' },
   { id: 'balanced-3060', label: 'Balanced 3060', console: 'series-s', resolution: '1920x1080',
     mode: 'quality', texture: 'full', draw: '80%', density: '75%',
     frameRate: '60', frameGen: true, effectsOff: false, perfOverlay: false, vsync: false,
@@ -200,8 +200,10 @@ export function graphicsPresets() {
           asyncCompute: true,
         }
     if (!parity && profile.perfOverlay) launch.perfOverlay = true
-    if (!parity && profile.vsync) {
-      launch.vsync = true
+    if (!parity) {
+      // Deterministic pacing: a preset must not inherit tearing/VSync from
+      // whatever the player had before, or frame times feel unstable.
+      launch.vsync = profile.vsync
       launch.allowTearing = false
     }
     return { ...profile, launch, settings }
@@ -259,6 +261,8 @@ export function recommendedPreset() {
     if (vram > 12.5) return pick('balanced-3060')
     return pick('balanced-2060-super')
   }
+  // Tuned for a stable 30 FPS on this card after real tests showed
+  // 20-26 FPS and drops on the earlier 60 FPS Balanced tuning.
   if (/2060\s*super/.test(name)) return pick('balanced-2060-super')
   if (/2060/.test(name)) return pick(vram > 6.5 ? 'balanced-2060-super' : 'safe-2060')
   if (/3060/.test(name)) return pick(vram > 0 && vram <= 8.5 ? 'balanced-2060-super' : 'balanced-3060')

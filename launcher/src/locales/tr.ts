@@ -2065,4 +2065,7 @@ export default {
   "Extracting verified S.B.T installer…": "Doğrulanmış S.B.T yükleyicisi çıkarılıyor…",
   "The selected S.B.T core is from an older release that does not support --console. Choose the bundled S.B.T core in Settings → Launcher → Folders → S.B.T core.": "Seçili sbt.exe, --console desteklemeyen eski bir sürüme ait. Ayarlar → Başlatıcı → Klasörler → S.B.T çekirdeği bölümünden paketteki sbt.exe dosyasını seçin.",
   "What's new": "Yenilikler",
+  "Series S · 1920×1080 · Balanced upscaling · half textures · 70% draw · 50% density · 60 FPS cap with VSync · frame generation off.": "Series S · 1920×1080 · Balanced yükseltme · yarı dokular · %70 çizim · %50 yoğunluk · 60 FPS sınırı · kare oluşturma kapalı. VSync.",
+  "Click menus and drag the map with the mouse. In game, F6 locks or unlocks the mouse cursor; the mouse starts captured for aiming.": "Fareyle menülere tıklayın ve haritayı sürükleyin.",
+  "Series S · 1920×1080 · Performance upscaling · half textures · 60% draw · 40% density · 30 FPS cap with VSync · frame generation off.": "Series S · 1920×1080 · Performance upscaling · half textures · 60% draw · 40% density · 30 FPS cap with VSync · frame generation off.",
 } satisfies Record<string, string>

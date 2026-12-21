@@ -7,6 +7,8 @@
 - The launcher and support area no longer show upstream names; upstream credits and the GPL licence remain in `CREDITS.md` and `LICENSE`.
 - A new version is offered in the launcher with **Download & install**, **Later**, and **Skip this version**. Updates are never forced: automatic installation stays off unless you turn it on.
 - **What's new** in the version menu lists what each S.B.T release added or fixed, in English and Arabic, without leaving the launcher.
+- Balanced 2060 Super is retuned for a stable 30 FPS target (Performance upscaling, 60% draw, 40% density, 30 FPS cap with VSync, frame generation off), and every preset resets VSync/tearing deterministically instead of inheriting the previous choice.
+- That follows a real RTX 2060 Super test at 20-26 FPS with drops (and a 5 FPS low) on the earlier tuning; reaching a stable 30 still needs F9 confirmation after shader preparation finishes.
 - Settings hover and scrolling are lighter: the inspector updates at most once per frame and only on a real pointer move, VRAM fit results are cached between hovers, and hover no longer repaints with filters or glows.
 
 ## 0.1.0 - S.B.T low-end first release candidate

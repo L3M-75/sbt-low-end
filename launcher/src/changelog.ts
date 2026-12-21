@@ -16,6 +16,8 @@ export const releaseHistory: ReleaseEntry[] = [
       'A new version is offered with Download & install, Later, and Skip this version. Updates are never forced.',
       'Moving the mouse and scrolling in Settings are lighter and smoother.',
       'This update list was added inside the launcher, in English and Arabic.',
+      'Balanced 2060 Super is retuned for a stable 30 FPS target: Performance upscaling, 60% draw, 40% density, 30 FPS cap with VSync, frame generation off. Every preset resets VSync/tearing instead of inheriting it.',
+      'That retune follows a real RTX 2060 Super test at 20-26 FPS with drops on the earlier Balanced tuning; 30 FPS still needs confirmation after shader preparation finishes.',
     ],
     ar: [
       'زر دعم S.B.T يفتح صفحة Ko-fi مباشرة بضغطة واحدة، وأُلغي خيار الدعم بالعملات الرقمية.',
@@ -24,6 +26,8 @@ export const releaseHistory: ReleaseEntry[] = [
       'عند توفر إصدار جديد تختار: تحميل وتثبيت أو لاحقًا أو تجاوز هذا الإصدار. التحديث ليس إجبارياً.',
       'حركة الماوس والتمرير في الإعدادات أخف وأسلس.',
       'أُضيفت قائمة التحديثات هذه داخل اللانشر بالعربية والإنجليزية.',
+      'بريست Balanced 2060 Super أُعيد ضبطه لهدف 30 FPS ثابت: رفع دقة Performance، رسم 60%، كثافة 40%، حد 30 FPS مع VSync، وتوليد الإطارات متوقف. وكل بريست يعيد ضبط VSync والتمزق بدل وراثتهما.',
+      'هذا الضبط بعد تجربة حقيقية على RTX 2060 Super بين 20 و26 FPS مع نزولات على الضبط السابق؛ والوصول إلى 30 يحتاج تأكيداً بعد اكتمال تحضير الشيدرز.',
     ],
   },
   {

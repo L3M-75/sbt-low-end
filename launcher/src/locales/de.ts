@@ -2065,4 +2065,7 @@ export default {
   "Extracting verified S.B.T installer…": "Verifiziertes S.B.T-Installationsprogramm wird entpackt…",
   "The selected S.B.T core is from an older release that does not support --console. Choose the bundled S.B.T core in Settings → Launcher → Folders → S.B.T core.": "Die ausgewählte sbt.exe stammt aus einer älteren Version ohne Unterstützung für --console. Wähle die mitgelieferte sbt.exe unter Einstellungen → Launcher → Ordner → S.B.T Core.",
   "What's new": "Neuigkeiten",
+  "Series S · 1920×1080 · Balanced upscaling · half textures · 70% draw · 50% density · 60 FPS cap with VSync · frame generation off.": "Series S · 1920×1080 · Balanced-Upscaling · halbe Texturen · 70% Sichtweite · 50% Dichte · 60-FPS-Limit · Frame Generation aus. VSync.",
+  "Click menus and drag the map with the mouse. In game, F6 locks or unlocks the mouse cursor; the mouse starts captured for aiming.": "Per Maus durch Menüs klicken und die Karte verschieben.",
+  "Series S · 1920×1080 · Performance upscaling · half textures · 60% draw · 40% density · 30 FPS cap with VSync · frame generation off.": "Series S · 1920×1080 · Performance upscaling · half textures · 60% draw · 40% density · 30 FPS cap with VSync · frame generation off.",
 } satisfies Record<string, string>

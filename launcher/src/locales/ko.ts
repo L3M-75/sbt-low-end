@@ -2273,4 +2273,7 @@ export default {
   "Extracting verified S.B.T installer…": "검증된 S.B.T 설치 프로그램 압축 해제 중…",
   "The selected S.B.T core is from an older release that does not support --console. Choose the bundled S.B.T core in Settings → Launcher → Folders → S.B.T core.": "선택한 sbt.exe는 --console을 지원하지 않는 이전 버전입니다. 설정 → 런처 → 폴더 → S.B.T 코어에서 동봉된 sbt.exe를 선택하세요.",
   "What's new": "새로운 소식",
+  "Series S · 1920×1080 · Balanced upscaling · half textures · 70% draw · 50% density · 60 FPS cap with VSync · frame generation off.": "Series S · 1920×1080 · Balanced 업스케일링 · 텍스처 1/2 · 그리기 70% · 밀도 50% · 60 FPS 제한 · 프레임 생성 끔. VSync.",
+  "Click menus and drag the map with the mouse. In game, F6 locks or unlocks the mouse cursor; the mouse starts captured for aiming.": "마우스로 메뉴를 클릭하고 지도를 드래그할 수 있습니다.",
+  "Series S · 1920×1080 · Performance upscaling · half textures · 60% draw · 40% density · 30 FPS cap with VSync · frame generation off.": "Series S · 1920×1080 · Performance upscaling · half textures · 60% draw · 40% density · 30 FPS cap with VSync · frame generation off.",
 } satisfies Record<string, string>

@@ -162,7 +162,7 @@ export const settingCopy: Record<string, SettingCopy> = {
     description: 'Camera speed in menus and the weapon wheel, and when raw mouse aim is off.',
   },
   invertY: { label: 'Invert Y axis', description: 'Reverses vertical mouse movement.' },
-  menuMouse: { label: 'Mouse cursor in menus', description: 'Click menus and drag the map with the mouse.' },
+  menuMouse: { label: 'Mouse cursor in menus', description: 'Click menus and drag the map with the mouse. In game, F6 locks or unlocks the mouse cursor; the mouse starts captured for aiming.' },
   wheelWeaponSwitch: { label: 'Scroll wheel switches weapons', description: 'Scroll wheel cycles weapons on foot and in the weapon wheel.' },
   keybinds: { label: 'Key bindings', description: 'Change the keyboard and mouse bindings for gameplay actions.' },
   prompts: { label: 'Button icons', description: 'Which button icons the game shows.' },
