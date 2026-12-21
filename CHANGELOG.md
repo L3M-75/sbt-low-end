@@ -1,11 +1,10 @@
 # Changelog
 
-## 0.1.3 - Potato preset and honest support limits
+## 0.1.2
 
 - New **Potato** preset, lighter than Ultra Low, for the weakest supported cards (RTX 20-series / RX 6000-series and up): Series S, 1280x720, Performance upscaling, quarter textures, 40% draw, 20% crowd/traffic density, 30 FPS cap with VSync, frame generation off, effects off. Recommended automatically for low-VRAM and unrecognized GPUs.
 - Honest limits, stated in the launcher in Arabic and English: GTX, RDNA 1 and older AMD, and Intel GPUs have no supported compatibility path in the core, so no preset can make them work; RTX 20-series or RX 6000-series (RDNA 2) or newer is needed. AMD remains experimental.
 
-## 0.1.2 - Upstream performance/input fixes and smoother Settings
 
 Selected fixes adapted from the upstream v0.9.0 release-candidate line (checked 2026-12-21 at `2c103816123d2fb1e4d79acba11674e3e5d9d4dc`; upstream `main` still sits at v0.8.1). The full 367-commit candidate line was not merged wholesale: it is a pre-release, and S.B.T takes its useful, separable fixes one by one. Upstream credits remain in `CREDITS.md`.
 

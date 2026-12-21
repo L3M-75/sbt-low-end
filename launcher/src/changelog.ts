@@ -8,19 +8,10 @@ export interface ReleaseEntry {
 
 export const releaseHistory: ReleaseEntry[] = [
   {
-    version: '0.1.3',
+    version: '0.1.2',
     en: [
       'New Potato preset, lighter than Ultra Low, for the weakest supported cards: 1280×720, Performance upscaling, quarter textures, 40% draw, 20% density, 30 FPS cap, frame generation off.',
       'Honest support limits: GTX, RDNA 1 and older AMD, and Intel cards have no supported compatibility path in this build, and the launcher now says so plainly instead of promising support.',
-    ],
-    ar: [
-      'بريست جديد «وضع البطاطس» أخف من Ultra Low لأضعف الكروت المدعومة: 1280×720، رفع دقة Performance، ربع الخامات، رسم 40%، كثافة 20%، حد 30 إطارًا، وتوليد الإطارات متوقف.',
-      'حدود دعم صريحة: كروت GTX وRDNA 1 والأقدم من AMD وIntel لا تملك مسار توافق مدعوماً في هذا البيلد، واللانشر يقول ذلك بوضوح بدل وعد كاذب.',
-    ],
-  },
-  {
-    version: '0.1.2',
-    en: [
       'Performance and input fixes adapted from the newest upstream testing line: less lock and shadow-scan work on the CPU, streaming pressure that recovers gradually instead of staying stuck, and mouse-wheel presses that no longer queue up when you reverse direction.',
       'Rebinding a key in F10 keeps your on-foot layout, and in-game Default settings survive profile switches and exports.',
       'Settings search and scrolling are smoother: fast typing is coalesced instead of redrawing the whole list per keystroke, and off-screen rows skip rendering work.',
@@ -29,6 +20,8 @@ export const releaseHistory: ReleaseEntry[] = [
       'Balanced 2060 Super is lighter after a real 23 FPS test: draw distance 50% and crowd/traffic density 30% to cut CPU load toward a stable 30 FPS.',
     ],
     ar: [
+      'بريست جديد «وضع البطاطس» أخف من Ultra Low لأضعف الكروت المدعومة: 1280×720، رفع دقة Performance، ربع الخامات، رسم 40%، كثافة 20%، حد 30 إطارًا، وتوليد الإطارات متوقف.',
+      'حدود دعم صريحة: كروت GTX وRDNA 1 والأقدم من AMD وIntel لا تملك مسار توافق مدعوماً في هذا البيلد، واللانشر يقول ذلك بوضوح بدل وعد كاذب.',
       'إصلاحات أداء وإدخال مأخوذة من أحدث خط اختبار عند الأساس: عمل أقل على المعالج في الأقفال ومسح الظلال، وضغط بثّ يتعافى تدريجياً بدل أن يبقى عالقاً، وضغطات عجلة ماوس لا تتراكم عند عكس الاتجاه.',
       'إعادة تعيين زر في F10 تحفظ تخطيط المشي، وإعدادات Default داخل اللعبة تبقى عند تبديل البروفايلات والتصدير.',
       'بحث الإعدادات والتمرير أسلس: الكتابة السريعة تُدمج بدل إعادة رسم القائمة كاملة مع كل حرف، والصفوف خارج الشاشة تتخطى عمل الرسم.',
