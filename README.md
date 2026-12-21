@@ -12,7 +12,7 @@ The green palm-and-swords presentation is an independent S.B.T identity. It
 does not claim to be an official Saudi product or to be endorsed by any
 government, game developer, publisher, Vodka, or larp.
 
-**This repository and its release ZIP contain no game files, game code, game
+**This repository and its installer contain no game files, game code, game
 assets, saves, caches, or proprietary SDK binaries.** Choose your own game
 folder from its existing location in the launcher. S.B.T saves only the path;
 do not copy game files into the S.B.T folder.
@@ -54,7 +54,7 @@ All advanced upstream keys are kept: **F5** on-foot controls, **F6** cursor lock
 
 For a per-user Windows installation, download `S.B.T-Setup.exe` and `SHA256SUMS.txt` from the same release. Compare the installer hash using `Get-FileHash -Algorithm SHA256 .\S.B.T-Setup.exe` before running it. Choose a dedicated S.B.T folder outside your game directory.
 
-For a portable installation, download `sbt-low-end-win64.zip` and `SHA256SUMS.txt` from the same release. Compare the listed hash with the output of `Get-FileHash -Algorithm SHA256 .\sbt-low-end-win64.zip`, then extract the ZIP to a writable folder outside your game directory.
+Each Windows release contains exactly two downloadable assets: `S.B.T-Setup.exe` and `SHA256SUMS.txt`. The in-launcher updater downloads that same installer, verifies its SHA-256, extracts its payload in extract-only mode, and applies only allowlisted program files while preserving settings, saves, mods, and your game folder.
 
 To keep launcher settings beside the executable, create an empty file named `vodka-portable.txt` next to `vodka-launcher.exe` before first launch. Existing saves and settings stay where they are.
 
@@ -342,7 +342,7 @@ The script builds `vodka.exe` with `-C target-cpu=x86-64-v3` and bundles it with
 
 ## License and credits
 
-S.B.T is licensed under **GPL-3.0-or-later**, the same license as Vodka and larp. Third-party source retains its upstream notices. Publish each binary release alongside equivalent access to the complete corresponding source for that exact build at no additional charge, including its build scripts, shader sources, and launcher sources when applicable. See [LICENSE](LICENSE) and [GPLv3 section 6](https://www.gnu.org/licenses/gpl-3.0.html#section6).
+S.B.T is licensed under **GPL-3.0-or-later**, the same license as Vodka and larp. Third-party source retains its upstream notices. The public repository provides the complete corresponding source for each tagged build at no additional charge, including build scripts, shader sources, and launcher sources; GitHub also provides automatic Source code archives for the tag. No separate source ZIP asset is published. See [LICENSE](LICENSE) and [GPLv3 section 6](https://www.gnu.org/licenses/gpl-3.0.html#section6).
 
 - **VIctory**, by Marvisak and contributors, provides the original Xbox Series compatibility layer. [VIctory](https://github.com/Marvisak/VIctory).
 - **XCL**, by ivall and contributors, served as a reference for title behavior. The resulting fixes were written in VIctory's code. [XCL](https://github.com/ivall/xcl).

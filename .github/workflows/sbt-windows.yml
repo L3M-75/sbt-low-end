@@ -1,18 +1,19 @@
 # S.B.T Windows release build.
 #
-# Builds the portable package and installer with the project's own
-# scripts/build-release.ps1 and uploads them as workflow artifacts together
-# with SHA256SUMS.txt and a corresponding-source archive of the exact
-# commit that was built.
+# Builds the installer with the project's own scripts/build-release.ps1 and
+# uploads exactly two workflow artifacts: S.B.T-Setup.exe and SHA256SUMS.txt.
+# The build script still stages its payload internally, but no portable ZIP
+# or source ZIP is uploaded or published.
 #
 # Publishing: pushing a version tag such as v0.2.0 (matching the launcher
-# version) also publishes a GitHub Release with the fixed asset names the
-# in-launcher updater recognizes (sbt-low-end-win64.zip, S.B.T-Setup.exe,
-# SHA256SUMS.txt, sbt-low-end-source.zip) and notes from RELEASE_NOTES.md.
-# That is what makes the update appear for users when they open S.B.T.
-# Running this workflow manually only builds test artifacts; it publishes
-# nothing. The corresponding source is published with every binary release,
-# as required by GPL-3.0-or-later.
+# version) also publishes a GitHub Release with exactly those two fixed
+# assets and notes from RELEASE_NOTES.md. The in-launcher updater downloads
+# S.B.T-Setup.exe, verifies it against SHA256SUMS.txt, extracts its payload
+# in extract-only mode, and applies allowlisted files itself. That is what
+# makes the update appear for users when they open S.B.T. Running this
+# workflow manually only builds test artifacts; it publishes nothing.
+# S.B.T remains GPL-3.0-or-later with a public repository; for a tag, GitHub
+# automatically provides Source code archives of that exact commit.
 #
 # Release/support configuration:
 # - The update repository is this repository (github.repository), passed to
@@ -88,8 +89,9 @@ jobs:
 
       # The official build script: verifies versions against CHANGELOG.md,
       # reads sbt-release.json (environment above overrides it), builds the
-      # core and launcher, and packages dist\sbt-low-end-win64.zip,
-      # dist\S.B.T-Setup.exe and dist\SHA256SUMS.txt. DXC comes from the
+      # core and launcher, and packages the installer payload. Only
+      # dist\S.B.T-Setup.exe and a regenerated dist\SHA256SUMS.txt are
+      # uploaded below. DXC comes from the
       # Windows SDK preinstalled on the runner.
       - name: Build S.B.T release
         run: |
@@ -126,12 +128,15 @@ jobs:
             }
           }
 
-      - name: Archive corresponding source for this commit
+      - name: Keep only published assets and their checksum
         run: |
-          git archive --format=zip -o dist\sbt-low-end-source.zip HEAD
-          if ($LASTEXITCODE -ne 0) { throw 'git archive failed.' }
-          $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath dist\sbt-low-end-source.zip).Hash.ToLowerInvariant()
-          Add-Content -LiteralPath dist\SHA256SUMS.txt -Value "$hash  sbt-low-end-source.zip" -Encoding ascii
+          $setup = 'dist\S.B.T-Setup.exe'
+          if (-not (Test-Path -LiteralPath $setup -PathType Leaf)) { throw 'Missing S.B.T-Setup.exe' }
+          $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath $setup).Hash.ToLowerInvariant()
+          Set-Content -LiteralPath dist\SHA256SUMS.txt -Value "$hash  S.B.T-Setup.exe" -Encoding ascii
+          # Internal build staging is not a published asset.
+          Remove-Item -LiteralPath dist\sbt-low-end-win64.zip -Force -ErrorAction SilentlyContinue
+          Remove-Item -LiteralPath dist\sbt-low-end-source.zip -Force -ErrorAction SilentlyContinue
 
       - name: Verify checksums
         run: |
@@ -150,10 +155,8 @@ jobs:
           if-no-files-found: error
           retention-days: 30
           path: |
-            dist/sbt-low-end-win64.zip
             dist/S.B.T-Setup.exe
             dist/SHA256SUMS.txt
-            dist/sbt-low-end-source.zip
 
   release:
     name: Publish GitHub Release
@@ -181,9 +184,10 @@ jobs:
         run: |
           set -euo pipefail
           cd dist
-          for asset in sbt-low-end-win64.zip S.B.T-Setup.exe SHA256SUMS.txt sbt-low-end-source.zip; do
+          for asset in S.B.T-Setup.exe SHA256SUMS.txt; do
             test -s "$asset" || { echo "Missing release asset: $asset" >&2; exit 1; }
           done
+          test "$(find . -maxdepth 1 -type f | wc -l)" -eq 2 || { echo "Release assets must be exactly S.B.T-Setup.exe and SHA256SUMS.txt" >&2; find . -maxdepth 1 -type f >&2; exit 1; }
           sha256sum --check SHA256SUMS.txt
 
       - name: Prepare editable release notes
@@ -196,7 +200,7 @@ jobs:
       - name: Publish release for S.B.T users
         run: |
           set -euo pipefail
-          assets=(dist/sbt-low-end-win64.zip dist/S.B.T-Setup.exe dist/SHA256SUMS.txt dist/sbt-low-end-source.zip)
+          assets=(dist/S.B.T-Setup.exe dist/SHA256SUMS.txt)
           if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release upload "$GITHUB_REF_NAME" "${assets[@]}" --repo "$GITHUB_REPOSITORY" --clobber
             gh release edit "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \

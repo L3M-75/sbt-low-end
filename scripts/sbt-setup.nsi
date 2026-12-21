@@ -14,6 +14,8 @@
 Unicode True
 
 !include "MUI2.nsh"
+!include "FileFunc.nsh"
+!include "LogicLib.nsh"
 
 !ifndef VERSION
   !error "VERSION must be defined (/DVERSION=x.y.z)"
@@ -63,6 +65,21 @@ ShowUnInstDetails show
 
 !insertmacro MUI_LANGUAGE "English"
 
+; The in-launcher updater downloads this installer, verifies its SHA-256,
+; then runs it with /S /SBTEXTRACT=1 /D=<staging> to extract only the payload.
+; Extract-only mode must not write registry entries, shortcuts or an
+; uninstaller; the launcher journal applies allowlisted files itself.
+Var ExtractOnly
+
+Function .onInit
+  StrCpy $ExtractOnly "0"
+  ${GetOptions} $CMDLINE "/SBTEXTRACT=" $0
+  ${If} $0 == "1"
+    StrCpy $ExtractOnly "1"
+    SetSilent silent
+  ${EndIf}
+FunctionEnd
+
 Section "Install" SecInstall
   SetOutPath "$INSTDIR"
 
@@ -70,6 +87,10 @@ Section "Install" SecInstall
   ; (dlss, fsr, streamline, D3D12, xess, mfg, mods, bindings.ini), settings,
   ; saves or game files on upgrade.
   File /r "${PAYLOAD}\*.*"
+
+  ${If} $ExtractOnly == "1"
+    Return
+  ${EndIf}
 
   ; Save install dir for future upgrades
   WriteRegStr HKCU "${APP_KEY}" "InstallDir" "$INSTDIR"

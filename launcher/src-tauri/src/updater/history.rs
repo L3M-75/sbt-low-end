@@ -90,10 +90,10 @@ fn info(repo: &str, release: GitHubRelease, requested: Option<&str>) -> Result<U
         );
         Ok(file)
     };
-    let zip = asset(ASSET_NAME)?;
+    let installer = asset(ASSET_NAME)?;
     let sums = asset(CHECKSUMS_NAME)?;
     ensure!(
-        (1..=MAX_RELEASE_ZIP).contains(&zip.size) && (1..=65536).contains(&sums.size),
+        (1..=MAX_RELEASE_ASSET).contains(&installer.size) && (1..=65536).contains(&sums.size),
         "Invalid release asset size"
     );
     let latest_version = tag[1..].to_owned();
@@ -107,8 +107,8 @@ fn info(repo: &str, release: GitHubRelease, requested: Option<&str>) -> Result<U
             .unwrap_or_else(|| tag.to_owned()),
         release_url,
         notes: release.body.unwrap_or_default(),
-        asset_url: Some(zip.browser_download_url.clone()),
-        asset_size: Some(zip.size),
+        asset_url: Some(installer.browser_download_url.clone()),
+        asset_size: Some(installer.size),
         checksums_url: Some(sums.browser_download_url.clone()),
         source: "GitHub".to_owned(),
     })
@@ -158,7 +158,7 @@ pub fn previous_releases() -> Result<Vec<UpdateInfo>> {
     Ok(eligible(repo, fetch(repo, "?per_page=100")?))
 }
 
-// The checksum authenticates the ZIP against the release metadata. Check the
+// The checksum authenticates the installer against the release metadata. Check the
 // actual payload as well to catch mislabelled or mixed release artifacts.
 // The stamp format is inherited from upstream and kept for core/launcher
 // pairing compatibility; it is an internal marker, not user-facing identity.

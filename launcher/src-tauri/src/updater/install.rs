@@ -15,7 +15,7 @@ pub(super) fn unpack(archive_file: File, rollback: Option<&str>) -> Result<Packa
     let mut installed_vodka_exe = false;
 
     let mut paths = std::collections::HashSet::new();
-    let mut remaining = MAX_RELEASE_ZIP;
+    let mut remaining = MAX_RELEASE_ASSET;
     for i in 0..archive.len() {
         let mut member = archive.by_index(i).context("Reading ZIP entry")?;
         if member.is_dir() {
@@ -95,6 +95,114 @@ pub(super) fn unpack(archive_file: File, rollback: Option<&str>) -> Result<Packa
         let launcher = launcher_bytes
             .as_deref()
             .context("Rollback requires a launcher")?;
+        history::verify_pair(tag, &entries[0].1, launcher)?;
+    }
+    Ok(Package {
+        entries,
+        launcher: launcher_bytes,
+        vodka: installed_vodka_exe,
+    })
+}
+
+
+/// Build an update package from the payload extracted from the verified
+/// S.B.T-Setup.exe. Only the same allowlisted release files as the former ZIP
+/// path are accepted; settings, saves, mods, runtimes and game files are
+/// never read from or written to the staging payload.
+pub(super) fn unpack_directory(root: &Path, rollback: Option<&str>) -> Result<Package> {
+    let mut found: Vec<(PathBuf, Vec<u8>)> = Vec::new();
+    let mut paths = std::collections::HashSet::new();
+    let mut remaining = MAX_RELEASE_ASSET;
+    let mut stack = vec![root.to_owned()];
+    while let Some(dir) = stack.pop() {
+        for entry in fs::read_dir(&dir)
+            .with_context(|| format!("Reading extracted installer payload {}", dir.display()))?
+        {
+            let entry = entry?;
+            let path = entry.path();
+            let meta = fs::symlink_metadata(&path)?;
+            ensure!(
+                !meta.file_type().is_symlink(),
+                "Refusing linked file in installer payload: {}",
+                path.display()
+            );
+            if meta.is_dir() {
+                stack.push(path);
+                continue;
+            }
+            ensure!(meta.is_file(), "Invalid installer payload entry {}", path.display());
+            let rel = path.strip_prefix(root)?.to_owned();
+            let rel_text = rel.to_string_lossy().replace('\\', "/");
+            // Extract-only mode does not write an uninstaller, but tolerate
+            // one from an older installer without ever installing it.
+            if rel_text.eq_ignore_ascii_case("Uninstall.exe") {
+                continue;
+            }
+            let allowed = allowed_release_entry(&rel_text).with_context(|| {
+                format!("Unsupported file in S.B.T installer payload: {rel_text}")
+            })?;
+            ensure!(
+                paths.insert(allowed.to_string_lossy().to_ascii_lowercase()),
+                "Duplicate release entry {}",
+                allowed.display()
+            );
+            ensure!(
+                meta.len() <= MAX_RELEASE_MEMBER.min(remaining),
+                "Installer payload file {} exceeds size limit",
+                allowed.display()
+            );
+            let bytes = fs::read(&path)
+                .with_context(|| format!("Reading extracted {}", allowed.display()))?;
+            ensure!(
+                bytes.len() as u64 == meta.len(),
+                "Installer payload file {} changed while reading",
+                allowed.display()
+            );
+            remaining -= bytes.len() as u64;
+            found.push((allowed, bytes));
+        }
+    }
+
+    let mut entries: Vec<(PathBuf, Vec<u8>)> = Vec::new();
+    let mut launcher_bytes: Option<Vec<u8>> = None;
+    let mut installed_vodka_exe = false;
+    for (rel, bytes) in found {
+        if rel == Path::new("vodka.exe")
+            || rel == Path::new("larp.exe")
+            || rel == Path::new("vodka-launcher.exe")
+        {
+            ensure!(!bytes.is_empty(), "Empty executable in update: {}", rel.display());
+        }
+        if rel == Path::new("vodka-launcher.exe") {
+            launcher_bytes = Some(bytes);
+        } else {
+            if rel == Path::new("vodka.exe") {
+                installed_vodka_exe = true;
+            }
+            entries.push((rel, bytes));
+        }
+    }
+    ensure!(
+        installed_vodka_exe,
+        "Downloaded S.B.T installer is missing vodka.exe"
+    );
+    ensure!(
+        launcher_bytes.is_some(),
+        "Downloaded S.B.T installer is missing vodka-launcher.exe"
+    );
+    entries.sort_by_key(|(rel, _)| rel != Path::new("vodka.exe"));
+    // The core and launcher must be the same build in every installer update,
+    // not only on rollback. Rollback additionally checks the launcher version.
+    let launcher = launcher_bytes.as_deref().context("Update requires a launcher")?;
+    ensure!(
+        history::build_stamp(&entries[0].1)? == history::build_stamp(launcher)?,
+        "Launcher and runner builds do not match"
+    );
+    if let Some(tag) = rollback {
+        ensure!(
+            !paths.contains("larp.exe"),
+            "This release predates paired S.B.T builds"
+        );
         history::verify_pair(tag, &entries[0].1, launcher)?;
     }
     Ok(Package {
@@ -570,6 +678,20 @@ mod tests {
             assert_eq!(rollback_root(base, &current, &sibling).unwrap(), base);
             assert_eq!(rollback_root(base, &current, Path::new("")).unwrap(), base);
         }
+    }
+
+    #[test]
+    fn installer_payload_directory_only_accepts_allowlisted_files() {
+        let dir = tempfile::tempdir().unwrap();
+        let stamp = b"MZ...VODKA-BUILD-ID:123456789abc-20261212000000;";
+        fs::write(dir.path().join("vodka.exe"), stamp).unwrap();
+        fs::write(dir.path().join("vodka-launcher.exe"), stamp).unwrap();
+        fs::write(dir.path().join("Uninstall.exe"), b"ignored").unwrap();
+        let package = unpack_directory(dir.path(), None).unwrap();
+        assert!(package.vodka && package.launcher.is_some());
+        assert_eq!(package.entries.len(), 1);
+        fs::write(dir.path().join("settings.ini"), b"must not install").unwrap();
+        assert!(unpack_directory(dir.path(), None).is_err());
     }
 
     #[test]

@@ -33,7 +33,7 @@ Settings currently live in the legacy internal path `$XDG_CONFIG_HOME/vodka/laun
 
 ## Terminal quick start with Proton
 
-1. Use the extracted Linux package above or download `sbt-low-end-win64.zip` and `SHA256SUMS.txt` from the same release. Compare `sha256sum sbt-low-end-win64.zip` with the ZIP entry. Extract into a new, writable folder on a Linux filesystem, separate from the game. Open a terminal there.
+1. Use the extracted Linux package above in a new, writable folder on a Linux filesystem, separate from the game. Open a terminal there. Windows releases contain only `S.B.T-Setup.exe` and `SHA256SUMS.txt`; there is no portable Windows ZIP asset.
 2. Install Bash, coreutils, curl, cabextract and umu-launcher through your distribution or trusted upstream packages. Install a recent [GE-Proton](https://github.com/GloriousEggroll/proton-ge-custom) or Proton Experimental. The scripts look in common Steam locations. To pick a specific install, set `PROTONPATH` to its directory, for example `export PROTONPATH="$HOME/.local/share/Steam/steamapps/common/Proton - Experimental"`.
 3. Review the Microsoft Windows SDK license for your use. To download its x64 shader compiler from Microsoft, run the first command below. It verifies the SHA-256 of both the cabinet and DLL, then places `d3dcompiler_47.dll` beside `vodka.exe`. It leaves existing files and links alone. Skip this step if the same verified compiler is already installed in your prefix.
 4. Run the checks and substitute your game path below. The folder can contain `game_scarlett_master.exe` directly or in a `game/` subfolder. An explicit executable path also works.

@@ -78,7 +78,7 @@ pub(crate) fn capabilities(base: &Path, c: &Config) -> Capabilities {
         support_configured: crate::release_config::support_configured(),
         repository_configured,
         crypto_wallets: crate::release_config::crypto_wallets().to_vec(),
-        archive: "sbt-low-end-win64.zip",
+        archive: "S.B.T-Setup.exe",
         profile: true,
         agility: true,
         shortcut: true,

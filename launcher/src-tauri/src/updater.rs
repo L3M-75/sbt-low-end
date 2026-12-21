@@ -53,11 +53,11 @@ pub(crate) fn page_url(repo: &str) -> String {
     format!("https://github.com/{repo}/releases")
 }
 
-pub const ASSET_NAME: &str = "sbt-low-end-win64.zip";
+pub const ASSET_NAME: &str = "S.B.T-Setup.exe";
 pub const CHECKSUMS_NAME: &str = "SHA256SUMS.txt";
 pub const CURRENT_VERSION: &str = env!("CARGO_PKG_VERSION");
 
-const MAX_RELEASE_ZIP: u64 = 256 * 1024 * 1024;
+const MAX_RELEASE_ASSET: u64 = 256 * 1024 * 1024;
 const MAX_RELEASE_MEMBER: u64 = 128 * 1024 * 1024;
 
 /// Set by the launcher's Cancel download button. Checked before and during
@@ -424,12 +424,12 @@ fn retry_interrupted_get_with<T, E: std::error::Error + 'static>(
     }
 }
 
-fn download_verified_zip(
+fn download_verified_installer(
     app: &AppHandle,
     client: &Client,
     info: &UpdateInfo,
     dir: &Path,
-) -> Result<NamedTempFile> {
+) -> Result<(tempfile::TempDir, PathBuf)> {
     ensure_not_cancelled()?;
     let asset_url = info
         .asset_url
@@ -485,12 +485,22 @@ fn download_verified_zip(
     ensure!(allowed_response_url(response.url()), "Unexpected download host");
     let total = response.content_length().or(info.asset_size);
     if let Some(len) = total {
-        ensure!(len <= MAX_RELEASE_ZIP, "Update archive exceeds size limit");
+        ensure!(len <= MAX_RELEASE_ASSET, "Update installer exceeds size limit");
     }
 
-    let mut temp = NamedTempFile::new_in(dir)
-        .or_else(|_| NamedTempFile::new())
-        .context("Creating temporary download file")?;
+    // Keep the verified installer in a private temporary directory with its
+    // real .exe name so Windows can execute the extract-only mode below.
+    let download_dir = tempfile::Builder::new()
+        .prefix(".sbt-update-")
+        .tempdir_in(dir)
+        .or_else(|_| tempfile::Builder::new().prefix(".sbt-update-").tempdir())
+        .context("Creating temporary download directory")?;
+    let installer_path = download_dir.path().join(ASSET_NAME);
+    let mut temp = fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .open(&installer_path)
+        .context("Creating temporary installer file")?;
     let mut hasher = Sha256::new();
     let mut buffer = [0u8; 64 * 1024];
     let mut downloaded = 0u64;
@@ -499,18 +509,18 @@ fn download_verified_zip(
         ensure_not_cancelled()?;
         let n = response
             .read(&mut buffer)
-            .context("Reading update archive")?;
+            .context("Reading update installer")?;
         if n == 0 {
             break;
         }
         downloaded += n as u64;
         ensure!(
-            downloaded <= MAX_RELEASE_ZIP,
-            "Update archive exceeded size limit"
+            downloaded <= MAX_RELEASE_ASSET,
+            "Update installer exceeded size limit"
         );
         hasher.update(&buffer[..n]);
         temp.write_all(&buffer[..n])
-            .context("Writing update archive")?;
+            .context("Writing update installer")?;
         if last_emit.elapsed() >= Duration::from_millis(100) {
             emit_progress(
                 app,
@@ -525,8 +535,9 @@ fn download_verified_zip(
     if let Some(expected) = info.asset_size {
         ensure!(downloaded == expected, "Release size differs from the published metadata");
     }
-    temp.flush().context("Flushing update archive")?;
-    temp.as_file_mut().seek(SeekFrom::Start(0))?;
+    temp.flush().context("Flushing update installer")?;
+    temp.sync_all().context("Syncing update installer")?;
+    drop(temp);
 
     emit_progress(
         app,
@@ -537,7 +548,51 @@ fn download_verified_zip(
     );
     ensure_not_cancelled()?;
     verify_checksum(hasher, &expected_hash)?;
-    Ok(temp)
+    let mut header = [0u8; 2];
+    File::open(&installer_path)
+        .and_then(|mut file| file.read_exact(&mut header))
+        .context("Reading verified update installer")?;
+    ensure!(header == *b"MZ", "Downloaded update is not a Windows installer");
+    Ok((download_dir, installer_path))
+}
+
+/// Arguments for the installer's extract-only mode. NSIS requires `/D=` to
+/// be the final argument and unquoted; the updater passes it as one argv
+/// entry so install paths containing spaces stay intact.
+fn installer_extract_args(staging: &Path) -> Vec<std::ffi::OsString> {
+    vec![
+        "/S".into(),
+        "/SBTEXTRACT=1".into(),
+        format!("/D={}", staging.display()).into(),
+    ]
+}
+
+/// Extract the checksum-verified installer payload into a fresh staging
+/// directory. Extract-only mode writes no registry entries, shortcuts or
+/// uninstaller; the existing journal then applies only allowlisted files to
+/// the real installation, preserving settings, saves, mods and game files.
+fn extract_installer_payload(
+    installer: &Path,
+    dir: &Path,
+) -> Result<(tempfile::TempDir, PathBuf)> {
+    ensure_not_cancelled()?;
+    let staging = tempfile::Builder::new()
+        .prefix(".sbt-update-payload-")
+        .tempdir_in(dir)
+        .or_else(|_| tempfile::Builder::new().prefix(".sbt-update-payload-").tempdir())
+        .context("Creating update staging directory")?;
+    let payload = staging.path().join("payload");
+    fs::create_dir(&payload).context("Creating update payload directory")?;
+    let status = std::process::Command::new(installer)
+        .args(installer_extract_args(&payload))
+        .status()
+        .context("Running verified S.B.T installer in extract-only mode")?;
+    ensure!(
+        status.success(),
+        "S.B.T installer extract-only mode failed with {status}"
+    );
+    ensure_not_cancelled()?;
+    Ok((staging, payload))
 }
 
 fn verify_checksum(hasher: Sha256, expected_hash: &str) -> Result<()> {
@@ -652,6 +707,43 @@ fn shader_inventory(file: File) -> Result<BTreeSet<PathBuf>> {
         let rel = path.strip_prefix("shader-replace")?;
         ensure!(member.size() != 0 && name == name.to_ascii_lowercase(), "Invalid shader file {name}");
         names.insert(rel.to_owned());
+    }
+    ensure!(!names.is_empty(), "Release is missing shader-replace");
+    for name in &names {
+        let dxil = Path::new(name.file_name().context("Missing shader name")?).with_extension("dxil");
+        ensure!(names.contains(&dxil), "Orphaned shader file {}", name.display());
+    }
+    Ok(names)
+}
+
+fn shader_inventory_dir(root: &Path) -> Result<BTreeSet<PathBuf>> {
+    let dir = root.join("shader-replace");
+    let mut names = BTreeSet::new();
+    let mut stack = vec![dir.clone()];
+    while let Some(current) = stack.pop() {
+        for entry in fs::read_dir(&current)
+            .with_context(|| format!("Reading extracted shader pack {}", current.display()))?
+        {
+            let entry = entry?;
+            let path = entry.path();
+            let meta = fs::symlink_metadata(&path)?;
+            ensure!(!meta.file_type().is_symlink(), "Linked shader file {}", path.display());
+            if meta.is_dir() {
+                stack.push(path);
+                continue;
+            }
+            ensure!(meta.is_file(), "Invalid shader file {}", path.display());
+            let rel = path.strip_prefix(root)?.to_owned();
+            let rel_text = rel.to_string_lossy().replace('\\', "/");
+            let allowed = allowed_release_entry(&rel_text)
+                .with_context(|| format!("Unsupported shader file {rel_text}. Install the complete release manually."))?;
+            let shader_rel = allowed.strip_prefix("shader-replace")?.to_owned();
+            ensure!(
+                meta.len() != 0 && rel_text == rel_text.to_ascii_lowercase(),
+                "Invalid shader file {rel_text}"
+            );
+            names.insert(shader_rel);
+        }
     }
     ensure!(!names.is_empty(), "Release is missing shader-replace");
     for name in &names {
@@ -941,10 +1033,18 @@ pub fn install_and_restart(app: &AppHandle, base: &Path, core_exe: &Path, versio
 
     let client = http_client(Duration::from_secs(300))?;
     let download = |info: &UpdateInfo| -> Result<(install::Package, BTreeSet<PathBuf>)> {
-        let temp = download_verified_zip(app, &client, info, &install_dir)?;
-        let shaders = shader_inventory(temp.reopen()?)?;
-        let archive = temp.reopen().context("Reopening downloaded update archive")?;
-        Ok((install::unpack(archive, version)?, shaders))
+        let (_download_dir, installer) =
+            download_verified_installer(app, &client, info, &install_dir)?;
+        emit_progress(
+            app,
+            "verifying",
+            "Extracting verified S.B.T installer…",
+            info.asset_size.unwrap_or_default(),
+            info.asset_size,
+        );
+        let (_staging_dir, payload) = extract_installer_payload(&installer, &install_dir)?;
+        let shaders = shader_inventory_dir(&payload)?;
+        Ok((install::unpack_directory(&payload, version)?, shaders))
     };
     let (package, shaders) = download(&info)?;
     ensure_not_cancelled()?;
@@ -1707,7 +1807,7 @@ mod tests {
             "https://api.github.com/repos/owner/sbt-low-end/releases/tags/v0.2.0",
             "https://github.com/owner/sbt-low-end/releases",
             "https://github.com/owner/sbt-low-end/releases/tag/v0.2.0",
-            "https://github.com/owner/sbt-low-end/releases/download/v0.2.0/sbt-low-end-win64.zip",
+            "https://github.com/owner/sbt-low-end/releases/download/v0.2.0/S.B.T-Setup.exe",
             "https://github.com/Owner/SBT-Low-End/releases/download/v0.2.0/SHA256SUMS.txt",
         ] {
             assert!(allowed_update_url_for(&url(good), REPO), "{good}");
@@ -1719,8 +1819,8 @@ mod tests {
             "https://git.gtahub.st/skuza/vodka/releases/download/v0.8.1/vodka-win64.zip",
             "https://lucia.st/git/skuza/vodka/v0.8.1/1/vodka-win64.zip",
             // Other repositories, other paths, and lookalike hosts.
-            "https://github.com/other/sbt-low-end/releases/download/v0.2.0/sbt-low-end-win64.zip",
-            "https://github.com/owner/other/releases/download/v0.2.0/sbt-low-end-win64.zip",
+            "https://github.com/other/sbt-low-end/releases/download/v0.2.0/S.B.T-Setup.exe",
+            "https://github.com/owner/other/releases/download/v0.2.0/S.B.T-Setup.exe",
             "https://github.com/owner/sbt-low-end/issues",
             "https://github.com/owner/sbt-low-end.evil.example/releases",
             "https://api.github.com/repos/owner/sbt-low-end/issues",
@@ -1728,7 +1828,7 @@ mod tests {
             "http://github.com/owner/sbt-low-end/releases",
             "https://user:pass@github.com/owner/sbt-low-end/releases",
             "https://github.com:8443/owner/sbt-low-end/releases",
-            "https://evil.example.com/sbt-low-end-win64.zip",
+            "https://evil.example.com/S.B.T-Setup.exe",
             "https://objects.githubusercontent.com.evil.example/asset",
         ] {
             assert!(!allowed_update_url_for(&url(bad), REPO), "{bad}");
@@ -1741,7 +1841,7 @@ mod tests {
             return;
         }
         assert!(!allowed_update_url(
-            "https://github.com/owner/sbt-low-end/releases/download/v0.2.0/sbt-low-end-win64.zip"
+            "https://github.com/owner/sbt-low-end/releases/download/v0.2.0/S.B.T-Setup.exe"
         ));
         assert!(repository().is_err());
         assert!(check().is_err());
@@ -1750,7 +1850,7 @@ mod tests {
     #[test]
     fn github_redirects_must_start_at_the_repository_and_stop_at_ten() {
         let github =
-            url("https://github.com/owner/sbt-low-end/releases/download/v0.2.0/sbt-low-end-win64.zip");
+            url("https://github.com/owner/sbt-low-end/releases/download/v0.2.0/S.B.T-Setup.exe");
         let cdn = url("https://release-assets.githubusercontent.com/asset?sig=test");
         assert!(allowed_redirect_for(std::slice::from_ref(&github), &cdn, REPO));
         assert!(allowed_redirect_for(&vec![github.clone(); 10], &cdn, REPO));
@@ -1784,6 +1884,16 @@ mod tests {
         let error = verify_checksum(hasher, &wrong).unwrap_err().to_string();
         assert!(error.contains("SHA-256 mismatch"), "{error}");
         assert_eq!(parse_checksum(&format!("{wrong}  other.zip"), ASSET_NAME), None);
+    }
+
+    #[test]
+    fn installer_extract_args_put_nsis_destination_last() {
+        let staging = Path::new("C:/S.B.T update/payload");
+        let args = installer_extract_args(staging);
+        assert_eq!(args[0], "/S");
+        assert_eq!(args[1], "/SBTEXTRACT=1");
+        assert_eq!(args[2], "/D=C:/S.B.T update/payload");
+        assert_eq!(ASSET_NAME, "S.B.T-Setup.exe");
     }
 
     #[test]
