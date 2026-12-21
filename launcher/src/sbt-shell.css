@@ -1,4 +1,4 @@
-/* S.B.T layout: a green Saudi sidebar shell instead of the upstream top bar.
+/* S.B.T layout: a calm black-and-red sidebar shell instead of the upstream top bar.
  * Loaded last; every colour still follows the theme tokens so Palette Studio
  * and the light presets keep working. Logical properties keep RTL mirrored. */
 
@@ -473,15 +473,15 @@
   }
 }
 
-/* Calm S.B.T identity: neutral charcoal-green surfaces, Saudi green reserved
- * for actions and active states, and a restrained sand accent. */
+/* Calm S.B.T identity: near-black surfaces, red reserved for actions and
+ * active states, and a clean S brand mark. */
 :root[data-theme='ember'] {
-  --sbt-gold: #c9a45c;
-  --slab: linear-gradient(180deg, #1b8a56, #126b42 62%);
+  --sbt-red: #e0525a;
+  --slab: linear-gradient(180deg, #c92b36, #9e1b27 62%);
 }
 
 :root[data-theme='ember'] .brand-text small {
-  color: var(--sbt-gold);
+  color: var(--sbt-red);
 }
 
 .sbt-rail,

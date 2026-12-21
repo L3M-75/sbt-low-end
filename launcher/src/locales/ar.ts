@@ -1830,7 +1830,7 @@ export default {
   "Mods are off": "التعديلات متوقفة",
   "Add a mod": "إضافة تعديل",
   "Open mods folder": "فتح مجلد التعديلات",
-  "Saudi green · palm and swords": "أخضر سعودي · نخلة وسيفان",
+  "Black & red · S mark": "أسود وأحمر · شعار S",
   "Choose the folder where your game already is. S.B.T only saves this path; your game files stay where they are and are never copied or bundled.": "اختر المجلد الموجودة فيه لعبتك أصلًا. يحفظ S.B.T هذا المسار فقط؛ تبقى ملفات لعبتك مكانها ولا تُنسخ أو تُضمّن أبدًا.",
   "Path to the S.B.T core (vodka.exe) from your installation.": "مسار نواة S.B.T ‏(vodka.exe) من تثبيتك.",
   "Where S.B.T keeps your saves and settings.ini.": "حيث يحفظ S.B.T ملفات الحفظ وsettings.ini.",

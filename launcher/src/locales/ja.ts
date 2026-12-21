@@ -1986,7 +1986,7 @@ export default {
   "Mods are off": "MOD はオフです",
   "Add a mod": "MOD を追加",
   "Open mods folder": "MOD フォルダーを開く",
-  "Saudi green · palm and swords": "サウジグリーン · ヤシと剣",
+  "Black & red · S mark": "黒と赤 · Sマーク",
   "Choose the folder where your game already is. S.B.T only saves this path; your game files stay where they are and are never copied or bundled.": "ゲームがすでにあるフォルダーを選んでください。S.B.Tはこのパスだけを保存します。ゲームファイルはそのまま残り、コピーも同梱もされません。",
   "Path to the S.B.T core (vodka.exe) from your installation.": "インストール内のS.B.Tコア（vodka.exe）へのパス。",
   "Where S.B.T keeps your saves and settings.ini.": "S.B.Tがセーブとsettings.iniを保存する場所。",

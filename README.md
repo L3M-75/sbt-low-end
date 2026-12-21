@@ -1,6 +1,6 @@
 # S.B.T
 
-**Low-End Performance · Saudi green identity · English / [العربية](README_AR.md)**
+**Low-End Performance · black-and-red S identity · English / [العربية](README_AR.md)**
 
 S.B.T is a low-end-focused, open-source Windows x64 fork based on **Vodka
 v0.8.1**, itself a fork of `larp`, an Xbox Series compatibility layer. It
@@ -8,9 +8,9 @@ keeps the advanced in-game features, redesigned launcher and F9/F10 overlays,
 and adds conservative presets, Safe Mode, clearer explanations, and a local
 benchmark report for weaker PCs.
 
-The green palm-and-swords presentation is an independent S.B.T identity. It
-does not claim to be an official Saudi product or to be endorsed by any
-government, game developer, publisher, Vodka, or larp.
+The black-and-red S presentation is an independent S.B.T identity. It
+does not claim to be endorsed by any government, game developer, publisher,
+Vodka, or larp.
 
 **This repository and its installer contain no game files, game code, game
 assets, saves, caches, or proprietary SDK binaries.** Choose your own game

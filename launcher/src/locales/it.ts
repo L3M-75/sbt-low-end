@@ -1830,7 +1830,7 @@ export default {
   "Mods are off": "Le mod sono disattivate",
   "Add a mod": "Aggiungi una mod",
   "Open mods folder": "Apri cartella delle mod",
-  "Saudi green · palm and swords": "Verde saudita · palma e spade",
+  "Black & red · S mark": "Nero e rosso · marchio S",
   "Choose the folder where your game already is. S.B.T only saves this path; your game files stay where they are and are never copied or bundled.": "Scegli la cartella dove si trova già il tuo gioco. S.B.T salva solo questo percorso; i file del gioco restano dove sono e non vengono mai copiati o inclusi.",
   "Path to the S.B.T core (vodka.exe) from your installation.": "Percorso del nucleo S.B.T (vodka.exe) della tua installazione.",
   "Where S.B.T keeps your saves and settings.ini.": "Dove S.B.T conserva salvataggi e settings.ini.",

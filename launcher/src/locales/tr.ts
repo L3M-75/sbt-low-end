@@ -1830,7 +1830,7 @@ export default {
   "Mods are off": "Modlar kapalı",
   "Add a mod": "Mod ekle",
   "Open mods folder": "Mod klasörünü aç",
-  "Saudi green · palm and swords": "Suudi yeşili · hurma ve kılıçlar",
+  "Black & red · S mark": "Siyah ve kırmızı · S işareti",
   "Choose the folder where your game already is. S.B.T only saves this path; your game files stay where they are and are never copied or bundled.": "Oyununuzun zaten olduğu klasörü seçin. S.B.T yalnızca bu yolu kaydeder; oyun dosyalarınız yerinde kalır, asla kopyalanmaz veya paketlenmez.",
   "Path to the S.B.T core (vodka.exe) from your installation.": "Kurulumunuzdaki S.B.T çekirdeğinin (vodka.exe) yolu.",
   "Where S.B.T keeps your saves and settings.ini.": "S.B.T'nin kayıtlarınızı ve settings.ini dosyasını tuttuğu yer.",

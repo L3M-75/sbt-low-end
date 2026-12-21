@@ -2059,7 +2059,7 @@ export default {
   "Mods are off": "模組已關閉",
   "Add a mod": "新增模組",
   "Open mods folder": "開啟模組資料夾",
-  "Saudi green · palm and swords": "沙烏地綠 · 棕櫚與雙劍",
+  "Black & red · S mark": "黑與紅 · S 標誌",
   "Choose the folder where your game already is. S.B.T only saves this path; your game files stay where they are and are never copied or bundled.": "選擇遊戲已經所在的資料夾。S.B.T 只保存此路徑；遊戲檔案留在原處，永不複製或打包。",
   "Path to the S.B.T core (vodka.exe) from your installation.": "安裝中 S.B.T 核心（vodka.exe）的路徑。",
   "Where S.B.T keeps your saves and settings.ini.": "S.B.T 保存存檔和 settings.ini 的位置。",

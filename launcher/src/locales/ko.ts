@@ -2034,7 +2034,7 @@ export default {
   "Mods are off": "모드가 꺼져 있습니다",
   "Add a mod": "모드 추가",
   "Open mods folder": "모드 폴더 열기",
-  "Saudi green · palm and swords": "사우디 그린 · 야자수와 검",
+  "Black & red · S mark": "검정과 빨강 · S 마크",
   "Choose the folder where your game already is. S.B.T only saves this path; your game files stay where they are and are never copied or bundled.": "게임이 이미 있는 폴더를 선택하세요. S.B.T는 이 경로만 저장합니다. 게임 파일은 그대로 남으며 복사되거나 포함되지 않습니다.",
   "Path to the S.B.T core (vodka.exe) from your installation.": "설치 내 S.B.T 코어(vodka.exe) 경로입니다.",
   "Where S.B.T keeps your saves and settings.ini.": "S.B.T가 세이브와 settings.ini를 보관하는 곳입니다.",

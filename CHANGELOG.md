@@ -5,8 +5,8 @@
 Based on Vodka `v0.8.1` (`da4549a766325faecbd58d7c0b830b1614d2b44b`), itself a fork of `larp`. S.B.T is GPL-3.0-or-later and keeps upstream credits in `CREDITS.md`. This release contains no game files; users choose their own game folder from its existing location.
 
 ### S.B.T identity and launcher
-- New Saudi-green palm-and-swords identity, redesigned launcher layout/navigation, English by default, clear Arabic switch with RTL, and an explanation under launcher options.
-- Calmer black-and-Saudi-green palette with Saudi green reserved for actions/active states and a restrained sand accent. Small windows now stack the inspector and settings categories, wrap Arabic/English text as whole words, and stack large controls instead of squeezing labels.
+- New black-and-red S identity, redesigned launcher layout/navigation, English by default, clear Arabic switch with RTL, and an explanation under launcher options.
+- Calm near-black palette with red reserved for actions/active states and important borders. Small windows now stack the inspector and settings categories, wrap Arabic/English text as whole words, and stack large controls instead of squeezing labels.
 - Clear game-folder selection that saves only the path and does not copy or include game files.
 - **Support S.B.T** section: Ko-fi primary (one-time or monthly) and crypto secondary. The button opens the owner's public Ko-fi page, https://ko-fi.com/l3m75.
 - Updates come only from the official S.B.T GitHub repository, [L3M-75/sbt-low-end](https://github.com/L3M-75/sbt-low-end), and fail closed if that setting is blank or invalid; S.B.T must not update into an upstream Vodka release.

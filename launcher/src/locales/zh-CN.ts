@@ -2019,7 +2019,7 @@ export default {
   "Mods are off": "模组已关闭",
   "Add a mod": "添加模组",
   "Open mods folder": "打开模组文件夹",
-  "Saudi green · palm and swords": "沙特绿 · 棕榈与双剑",
+  "Black & red · S mark": "黑与红 · S 标志",
   "Choose the folder where your game already is. S.B.T only saves this path; your game files stay where they are and are never copied or bundled.": "选择游戏已经所在的文件夹。S.B.T 只保存此路径；游戏文件留在原处，永不复制或打包。",
   "Path to the S.B.T core (vodka.exe) from your installation.": "安装中 S.B.T 核心（vodka.exe）的路径。",
   "Where S.B.T keeps your saves and settings.ini.": "S.B.T 保存存档和 settings.ini 的位置。",
