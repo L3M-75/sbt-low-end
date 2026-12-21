@@ -22,6 +22,17 @@ mod history;
 mod install;
 pub use history::previous_releases;
 
+/// The build ID stamped into an installed core/launcher executable, if it
+/// carries exactly one well-formed stamp. `None` for a missing, unreadable,
+/// unstamped or conflicting-stamp file: callers treat that as "unknown
+/// build", never as a match.
+pub fn installed_build_id(path: &Path) -> Option<String> {
+    let bytes = fs::read(path).ok()?;
+    let stamp = history::build_stamp(&bytes).ok()?;
+    let id = stamp.strip_suffix(b";")?;
+    String::from_utf8(id.to_vec()).ok()
+}
+
 /// The configured S.B.T GitHub repository (`owner/repo`), compiled in from
 /// `sbt-release.json` / CI variables via `release_config`. Updates are
 /// GitHub-only and only ever from this repository: there is no upstream
@@ -331,7 +342,8 @@ fn http_client(timeout: Duration) -> Result<Client> {
             }
         }))
         .connect_timeout(Duration::from_secs(15))
-        .read_timeout(Duration::from_secs(60))
+        // reqwest 0.12's blocking builder has no read_timeout; the overall
+        // timeout below bounds each request (20s check, 300s download).
         .timeout(timeout)
         .user_agent(format!("S.B.T-Launcher/{CURRENT_VERSION}"))
         .build()
