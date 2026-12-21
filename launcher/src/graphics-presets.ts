@@ -26,6 +26,10 @@ const profiles = [
   { id: 'performance', label: 'Performance', mode: 'balanced', texture: 'full', draw: '70%', density: '50%',
     frameGen: true, vodkaParity: true,
     hint: 'Smooth FPS with clean visuals.' },
+  { id: 'potato', label: 'Potato', console: 'series-s', resolution: '1280x720',
+    mode: 'performance', texture: '2 levels down', draw: '40%', density: '20%',
+    frameRate: '30', frameGen: false, effectsOff: true, perfOverlay: true, vsync: true,
+    hint: 'Weakest supported cards: Series S · 1280×720 · Performance upscaling · quarter textures · 40% draw · 20% density · 30 FPS cap · frame generation off.' },
   { id: 'ultra-low', label: 'Ultra Low', console: 'series-s', resolution: '1280x720',
     mode: 'performance', texture: '2 levels down', draw: '50%', density: '40%',
     frameRate: '30', frameGen: false, effectsOff: true, perfOverlay: true, vsync: true,
@@ -232,6 +236,12 @@ export function gpuWarnings(): string[] {
     warnings.push('RTX 3060 8 GB: this variant has less VRAM than the 12 GB model, so Balanced 3060 is not recommended.')
   }
   const maker = vendor(state.hardware)
+  if (/gtx|geforce (9|10)\d\d/.test(name)) {
+    warnings.push('GTX cards have no supported compatibility path in this build. Potato cannot fix that; an RTX 20-series or newer card is needed.')
+  }
+  if (/rx\s*5[0-9]{3}|radeon vii|vega/.test(name)) {
+    warnings.push('RDNA 1 and older AMD cards have no supported compatibility path in this build. Potato cannot fix that; an RX 6000-series (RDNA 2) or newer card is needed.')
+  }
   if (maker === 'amd') {
     warnings.push('AMD support is experimental in this build. Start with the recommended preset and include a benchmark report if it crashes.')
   } else if (maker === 'intel') {
@@ -254,10 +264,10 @@ export function recommendedPreset() {
   const name = gpuName()
   const vram = vramGb()
   const maker = vendor(state.hardware)
-  if (maker === 'intel' || maker === 'unknown') return pick('ultra-low')
+  if (maker === 'intel' || maker === 'unknown') return pick('potato')
   if (maker === 'amd') {
     // AMD is experimental: never recommend Quality/Series X automatically.
-    if (vram > 0 && vram <= 8.5) return pick('ultra-low')
+    if (vram > 0 && vram <= 8.5) return pick('potato')
     if (vram > 12.5) return pick('balanced-3060')
     return pick('balanced-2060-super')
   }
@@ -266,10 +276,10 @@ export function recommendedPreset() {
   if (/2060\s*super/.test(name)) return pick('balanced-2060-super')
   if (/2060/.test(name)) return pick(vram > 6.5 ? 'balanced-2060-super' : 'safe-2060')
   if (/3060/.test(name)) return pick(vram > 0 && vram <= 8.5 ? 'balanced-2060-super' : 'balanced-3060')
-  if (/3050|1660|1650|1060|1070|1080/.test(name)) return pick(vram >= 7.5 ? 'safe-2060' : 'ultra-low')
+  if (/3050|1660|1650|1060|1070|1080/.test(name)) return pick(vram >= 7.5 ? 'safe-2060' : 'potato')
   if (/4060/.test(name)) return pick('balanced-3060')
   if (/4070|4080|4090|5070|5080|5090|3080|3090/.test(name)) return pick(vram >= 11.5 ? 'quality' : 'balanced')
-  if (vram > 0 && vram <= 6.5) return pick('ultra-low')
+  if (vram > 0 && vram <= 6.5) return pick('potato')
   if (vram > 0 && vram <= 8.5) return pick('safe-2060')
   if (vram > 12.5) return pick('quality')
   return pick('balanced')

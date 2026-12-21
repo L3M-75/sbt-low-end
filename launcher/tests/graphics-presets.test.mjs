@@ -70,8 +70,9 @@ test('all six S.B.T presets set console, resolution and personal-choice keys on 
       assert.ok(choices.includes('c("' + value + '",'), key + '=' + value)
     }
     assert.equal(Array.from(app.graphicsPresets(), preset => preset.id).join(','),
-      'max-fps,performance,ultra-low,safe-2060,balanced-2060-super,balanced-3060,balanced,quality')
+      'max-fps,performance,potato,ultra-low,safe-2060,balanced-2060-super,balanced-3060,balanced,quality')
     for (const [id, console, resolution, mode, texture, draw, density, frameRate, frameGen] of [
+      ['potato', 'series-s', '1280x720', 'performance', '2 levels down', '40%', '20%', '30', 'off'],
       ['ultra-low', 'series-s', '1280x720', 'performance', '2 levels down', '50%', '40%', '30', 'off'],
       ['safe-2060', 'series-s', '1920x1080', 'performance', '1 level down', '50%', '50%', '40', 'off'],
       ['balanced-2060-super', 'series-s', '1920x1080', 'performance', '1 level down', '50%', '30%', '30', 'off'],
@@ -109,7 +110,7 @@ test('all six S.B.T presets set console, resolution and personal-choice keys on 
       assert.equal(app.values.panel_scale, '75%', id)
       assert.equal(app.graphicsPresets().find(app.matchesPreset).id, id)
     }
-    assert.equal(app.writes.length, 7)
+    assert.equal(app.writes.length, 8)
     // Console switch away from Quality breaks the match; Undo restores it.
     app.applyConsoleProfile('series-s')
     assert.equal(app.graphicsPresets().find(app.matchesPreset), undefined)
@@ -406,9 +407,9 @@ test('recommendedPreset and gpuWarnings follow vendor, model and VRAM', () => {
     [{ gpu: 'NVIDIA GeForce RTX 2060 SUPER', vendorId: 0x10de, vramBytes: 8 * 2 ** 30 }, 'balanced-2060-super', null],
     [{ gpu: 'NVIDIA GeForce RTX 3060', vendorId: 0x10de, vramBytes: 8 * 2 ** 30 }, 'balanced-2060-super', /RTX 3060 8 GB/],
     [{ gpu: 'NVIDIA GeForce RTX 3060', vendorId: 0x10de, vramBytes: 12 * 2 ** 30 }, 'balanced-3060', null],
-    [{ gpu: 'AMD Radeon RX 6600', vendorId: 0x1002, vramBytes: 8 * 2 ** 30 }, 'ultra-low', /AMD support is experimental/],
-    [{ gpu: 'Intel Arc A770', vendorId: 0x8086, vramBytes: 16 * 2 ** 30 }, 'ultra-low', /Intel GPUs are unsupported and untested/],
-    [{ gpu: 'Mystery GPU', vramBytes: 4 * 2 ** 30 }, 'ultra-low', /not recognized and is unsupported/],
+    [{ gpu: 'AMD Radeon RX 6600', vendorId: 0x1002, vramBytes: 8 * 2 ** 30 }, 'potato', /AMD support is experimental/],
+    [{ gpu: 'Intel Arc A770', vendorId: 0x8086, vramBytes: 16 * 2 ** 30 }, 'potato', /Intel GPUs are unsupported and untested/],
+    [{ gpu: 'Mystery GPU', vramBytes: 4 * 2 ** 30 }, 'potato', /not recognized and is unsupported/],
   ]
   for (const [hardware, id, warning] of cases) {
     const app = fixture()

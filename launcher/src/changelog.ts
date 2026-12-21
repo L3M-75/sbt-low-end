@@ -8,6 +8,17 @@ export interface ReleaseEntry {
 
 export const releaseHistory: ReleaseEntry[] = [
   {
+    version: '0.1.3',
+    en: [
+      'New Potato preset, lighter than Ultra Low, for the weakest supported cards: 1280×720, Performance upscaling, quarter textures, 40% draw, 20% density, 30 FPS cap, frame generation off.',
+      'Honest support limits: GTX, RDNA 1 and older AMD, and Intel cards have no supported compatibility path in this build, and the launcher now says so plainly instead of promising support.',
+    ],
+    ar: [
+      'بريست جديد «وضع البطاطس» أخف من Ultra Low لأضعف الكروت المدعومة: 1280×720، رفع دقة Performance، ربع الخامات، رسم 40%، كثافة 20%، حد 30 إطارًا، وتوليد الإطارات متوقف.',
+      'حدود دعم صريحة: كروت GTX وRDNA 1 والأقدم من AMD وIntel لا تملك مسار توافق مدعوماً في هذا البيلد، واللانشر يقول ذلك بوضوح بدل وعد كاذب.',
+    ],
+  },
+  {
     version: '0.1.2',
     en: [
       'Performance and input fixes adapted from the newest upstream testing line: less lock and shadow-scan work on the CPU, streaming pressure that recovers gradually instead of staying stuck, and mouse-wheel presses that no longer queue up when you reverse direction.',
