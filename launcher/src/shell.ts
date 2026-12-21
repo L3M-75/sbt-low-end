@@ -1,3 +1,4 @@
+import { closeDropdown, dropdownTarget, syncDropdowns } from './dropdown'
 import { parents } from './pages/settings/sections'
 import { requiredSetupFailure, syncRunnerControls } from './runner-settings'
 import { actionbar, requestPlayAfterFocus, updateActionbar, updateTopbarLiveChip } from './actionbar'
@@ -533,7 +534,11 @@ function renderPane(): void {
   const { page } = pages[state.tab]
   const html = page.render()
   if (page.restoreFocus) replaceContent(pane, html)
-  else pane.innerHTML = html
+  else {
+    closeDropdown(pane)
+    pane.innerHTML = html
+    syncDropdowns(pane)
+  }
   page.mounted?.()
 
   updateChrome()
@@ -660,6 +665,14 @@ export function redrawFilteredSettings(): void {
   }
 }
 
+let searchRedrawTimer: ReturnType<typeof setTimeout> | undefined
+
+/** Coalesce fast typing so search stays responsive on long lists. */
+export function scheduleFilteredSettings(): void {
+  clearTimeout(searchRedrawTimer)
+  searchRedrawTimer = setTimeout(redrawFilteredSettings, 80)
+}
+
 let closing = false
 let closeFlushFailed = false
 let closeListener: Promise<() => void> | undefined
@@ -744,7 +757,7 @@ async function runAction(name: string, triggerBtn?: HTMLButtonElement): Promise<
   if (name === 'manage-profiles') {
     selectTab('Settings')
     el('settings-profile-bar')?.showPopover()
-    el('settings-profile')?.focus()
+    dropdownTarget(el('settings-profile'))?.focus()
     return
   }
   if (name.startsWith('profile-')) return runProfileAction(name)
@@ -1030,6 +1043,7 @@ function mountShell(): void {
   const gameDir = state.config.paths.gameDir
   const gameName = gameDir ? gameDir.replace(/[\\/]+$/, '').split(/[\\/]/).pop() : ''
   const language = getLanguage()
+  closeDropdown(app)
   app.innerHTML = `
     <div class="app-frame sbt-shell" id="app-frame">
       <div class="titlebar" data-tauri-drag-region>
@@ -1153,7 +1167,7 @@ async function changeLanguage(value: string): Promise<void> {
   void syncWindowMaxState()
   const canvas = el('canvas')
   if (canvas) canvas.scrollTop = scroll
-  const languageFocus = el('launcher-language')
+  const languageFocus = dropdownTarget(el('launcher-language'))
     ?? document.querySelector<HTMLElement>('[data-action="set-language"][aria-pressed="true"]')
   languageFocus?.focus({ preventScroll: true })
   void saveConfig().catch(() => { /* saveConfig already reports errors. */ })

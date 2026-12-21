@@ -8,6 +8,21 @@ export interface ReleaseEntry {
 
 export const releaseHistory: ReleaseEntry[] = [
   {
+    version: '0.1.2',
+    en: [
+      'Performance and input fixes adapted from the newest upstream testing line: less lock and shadow-scan work on the CPU, streaming pressure that recovers gradually instead of staying stuck, and mouse-wheel presses that no longer queue up when you reverse direction.',
+      'Rebinding a key in F10 keeps your on-foot layout, and in-game Default settings survive profile switches and exports.',
+      'Settings search and scrolling are smoother: fast typing is coalesced instead of redrawing the whole list per keystroke, and off-screen rows skip rendering work.',
+      'Dropdowns are now themed black-and-red menus with smooth opening, full keyboard navigation, and type-to-search, instead of plain system lists. Long localized inspector button labels wrap inside their panel.',
+    ],
+    ar: [
+      'إصلاحات أداء وإدخال مأخوذة من أحدث خط اختبار عند الأساس: عمل أقل على المعالج في الأقفال ومسح الظلال، وضغط بثّ يتعافى تدريجياً بدل أن يبقى عالقاً، وضغطات عجلة ماوس لا تتراكم عند عكس الاتجاه.',
+      'إعادة تعيين زر في F10 تحفظ تخطيط المشي، وإعدادات Default داخل اللعبة تبقى عند تبديل البروفايلات والتصدير.',
+      'بحث الإعدادات والتمرير أسلس: الكتابة السريعة تُدمج بدل إعادة رسم القائمة كاملة مع كل حرف، والصفوف خارج الشاشة تتخطى عمل الرسم.',
+      'القوائم المنسدلة صارت قوائم سوداء وحمراء بهوية S.B.T تفتح بسلاسة، مع تنقل كامل بالكيبورد وبحث بالحروف، بدل قوائم النظام العادية. وأزرار اللوحة الجانبية الطويلة تلتف داخل لوحتها.',
+    ],
+  },
+  {
     version: '0.1.1',
     en: [
       'Support S.B.T now opens the Ko-fi page directly with one click. The crypto support option was removed.',

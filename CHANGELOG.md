@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.2 - Upstream performance/input fixes and smoother Settings
+
+Selected fixes adapted from the upstream v0.9.0 release-candidate line (checked 2026-12-21 at `2c103816123d2fb1e4d79acba11674e3e5d9d4dc`; upstream `main` still sits at v0.8.1). The full 367-commit candidate line was not merged wholesale: it is a pre-release, and S.B.T takes its useful, separable fixes one by one. Upstream credits remain in `CREDITS.md`.
+
+- CPU: skip the global private-data lock when empty and remove entries by range on COM release; reduce shadow-memory scan work with AVX2; yield briefly on contested descriptor reads instead of spinning.
+- Streaming: pressure backoff now decays at any level, so texture streaming recovers gradually instead of staying throttled.
+- Input: queued mouse-wheel presses drop when scroll direction reverses, wheel releases survive repeated late polls, and rebinding a key in F10 preserves the on-foot layout.
+- Profiles: in-game Default settings survive profile switches and exports.
+- Launcher smoothness: Settings search coalesces fast typing instead of redrawing the whole list per keystroke, off-screen setting rows skip rendering work (`content-visibility`), long localized inspector button labels wrap inside their panel, and dropdowns are themed black-and-red menus with smooth opening, full keyboard navigation (arrows/Home/End/type-to-search/Escape), upward flip near screen edges, and RTL support instead of plain system lists.
+
 ## 0.1.1 - Direct Ko-fi support and S.B.T executable names
 
 - **Support S.B.T / دعم S.B.T** now opens https://ko-fi.com/l3m75 directly in your browser with one click. The crypto support option was removed from the launcher, translations, and docs.

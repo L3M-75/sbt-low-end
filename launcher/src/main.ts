@@ -2,6 +2,7 @@ import { editRunner, resolvePendingImport, runRunnerAction } from './runner-acti
 import type { DiagnosticLogLine, DiagnosticStatus } from './api/diagnostics'
 import { listenForProcessStatus } from './api/launcherShell'
 import { fovSetting, hdrSliderFields, percentageKeys, titleSwitchOff } from './controls'
+import { dropdownTarget, installDropdowns } from './dropdown'
 import { setNotice } from './feedback'
 import { setLanguage, t } from './i18n'
 import { type ModChange } from './mods'
@@ -73,6 +74,7 @@ import {
   playBrandIntro,
   redrawFilteredSettings,
   renderPane,
+  scheduleFilteredSettings,
   runAction,
   selectTab, navigate, selectSub,
   setPaletteOpen,
@@ -329,7 +331,7 @@ function wireEvents(): void {
       state.cacheEdit = { value: target.value }
     } else if (target.id === 'setting-search') {
       state.search = target.value
-      redrawFilteredSettings()
+      scheduleFilteredSettings()
     } else if (target.dataset.slider) {
       const key = target.dataset.slider
       const idx = Number.parseInt(target.value, 10)
@@ -412,7 +414,7 @@ function wireEvents(): void {
       if (event.key === 'Escape' && profileForm && !profileForm.hidden) {
         event.preventDefault()
         profileForm.hidden = true
-        el('settings-profile')?.focus()
+        dropdownTarget(el('settings-profile'))?.focus()
         return
       }
       if (navigate(event)) return
@@ -599,6 +601,7 @@ async function main(): Promise<void> {
   ])
 
   applyThemeToDocument(state.config.theme)
+  installDropdowns(app, () => !!state.capturingBind)
   wireEvents()
   renderPane()
   void syncWindowMaxState()

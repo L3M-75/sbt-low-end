@@ -797,6 +797,8 @@
 }
 #settings-content .setting-row {
   transition: none;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 72px;
 }
 .settings-scroll,
 .inspector,

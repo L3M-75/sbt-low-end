@@ -245,6 +245,13 @@ impl Wheel {
         if delta != 0 && self.rest != 0 && (delta < 0) != (self.rest < 0) {
             self.rest = 0;
         }
+        // Reversing also drops the presses of the direction just left.
+        if delta != 0 {
+            let dir = if delta > 0 { WHEEL_UP } else { WHEEL_DOWN };
+            if self.queue.front().is_some_and(|&queued| queued != dir) {
+                self.queue.clear();
+            }
+        }
         self.rest = self.rest.saturating_add(delta);
         let key = if self.rest > 0 { WHEEL_UP } else { WHEEL_DOWN };
         let n = (self.rest / WHEEL_DELTA).unsigned_abs() as usize;
@@ -263,7 +270,9 @@ impl Wheel {
                 return Some(key);
             }
             self.now = None;
-            self.free_at = until + WHEEL_GAP_MS;
+            // A late poll sees the release itself: the next notch waits for
+            // a later poll, or it would merge into this press.
+            self.free_at = (until + WHEEL_GAP_MS).max(ms + 1);
         }
         if ms >= self.free_at
             && let Some(key) = self.queue.pop_front()
@@ -278,6 +287,11 @@ impl Wheel {
 fn wheel() -> MutexGuard<'static, Wheel> {
     static WHEEL: OnceLock<Mutex<Wheel>> = OnceLock::new();
     WHEEL.get_or_init(Default::default).lock().unwrap_or_else(|e| e.into_inner())
+}
+
+fn clear_wheel_inputs() {
+    *wheel() = Wheel::default();
+    crate::native_actions::clear_wheel();
 }
 
 /// A `WM_MOUSEWHEEL` delta from the window procedure: counted while mouse
@@ -1952,18 +1966,31 @@ pub(crate) fn format_binding(control_key: &str) -> String {
     "(unknown)".to_owned()
 }
 
+fn save_binding(key: &str, aliases: &[&str], value: &str) -> Result<PathBuf, String> {
+    save_edit(|text| {
+        let auto = parse_bindings(text, true)?.auto_pad_layout;
+        let edited = upsert_ini_key(text, key, aliases, value);
+        // Legacy files infer the layout from the entire key map. Record the
+        // current mode only if changing one key would flip that inference.
+        if parse_bindings(&edited, true)?.auto_pad_layout != auto {
+            return Ok(upsert_ini_key(&edited, "AutoPadLayout", &[], if auto { "1" } else { "0" }));
+        }
+        Ok(edited)
+    })
+}
+
 pub(crate) fn set_binding(control_key: &str, vk: Option<u8>) -> Result<PathBuf, String> {
     let aliases = CONTROLS
         .iter()
         .find(|m| m.key.eq_ignore_ascii_case(control_key))
         .map_or(&[][..], |m| m.aliases);
     let val = vk.map_or_else(|| "none".to_owned(), vk_name);
-    mutate_key(control_key, aliases, &val)
+    save_binding(control_key, aliases, &val)
 }
 
 /// Puts one control back to its default keys, which may be several.
 pub(crate) fn reset_binding(meta: &ControlMeta) -> Result<PathBuf, String> {
-    mutate_key(meta.key, meta.aliases, meta.default_text)
+    save_binding(meta.key, meta.aliases, meta.default_text)
 }
 
 pub(crate) fn reset_defaults() -> Result<PathBuf, String> {
@@ -2591,8 +2618,7 @@ pub(super) fn sample(keys: &[KeyState], taps: &mut Taps) -> Option<Sample> {
             super::menumouse::cancel();
         }
         *m = Mouse::default();
-        *wheel() = Wheel::default();
-        crate::native_actions::clear_wheel();
+        clear_wheel_inputs();
         forget_buttons();
         return Some(Sample { pad: PadState::default(), retain_taps: false });
     }
@@ -2607,8 +2633,7 @@ pub(super) fn sample(keys: &[KeyState], taps: &mut Taps) -> Option<Sample> {
     let was_ui = UI_WAS_ON.swap(ui != UiMode::None, Relaxed);
     if ui != UiMode::None && !was_ui {
         forget_buttons();
-        *wheel() = Wheel::default();
-        crate::native_actions::clear_wheel();
+        clear_wheel_inputs();
     } else if ui == UiMode::None && was_ui {
         SWALLOWED.store(held_buttons, Relaxed);
         forget_buttons();
@@ -3278,7 +3303,7 @@ pub(crate) fn window_message(hwnd: *mut std::ffi::c_void, message: u32, wparam: 
         super::menumouse::cancel();
         LATCHED.lose_focus();
         crate::mouselook::clear_motion();
-        crate::native_actions::clear_wheel();
+        clear_wheel_inputs();
     }
     if message == wm::WM_MOUSEACTIVATE && menu_open() {
         pointer::cancel();
@@ -3425,6 +3450,34 @@ mod tests {
                 assert_eq!(buttons.poll_pad(0, TAP_KEEP_US + 3), 0);
             }
         }
+    }
+
+    /// Every key `poll` starts pressing, in order, over a monotonic clock.
+    fn presses(w: &mut Wheel) -> Vec<u8> {
+        let mut keys = Vec::new();
+        let mut held = None;
+        for ms in (0..1000).step_by(10) {
+            let next = w.poll(ms);
+            if let Some(key) = next.filter(|&key| held != Some(key)) {
+                keys.push(key);
+            }
+            held = next;
+        }
+        keys
+    }
+
+    #[test]
+    fn reversing_drops_queued_presses_from_the_previous_direction() {
+        let mut w = Wheel::default();
+        w.scroll(3 * WHEEL_DELTA);
+        w.scroll(-WHEEL_DELTA);
+        let keys = presses(&mut w);
+        assert_eq!(keys, [WHEEL_DOWN]);
+
+        let mut w = Wheel::default();
+        w.scroll(WHEEL_DELTA);
+        w.scroll(WHEEL_DELTA);
+        assert_eq!(presses(&mut w), [WHEEL_UP, WHEEL_UP]);
     }
 
     #[test]
@@ -3584,6 +3637,55 @@ mod tests {
         assert_eq!(aim_sensitivity(), 0.0014);
         assert_eq!(crate::mouselook::sensitivity(), 0.0014);
         assert_eq!(std::fs::read_to_string(&path).unwrap(), saved);
+
+        check_legacy_rebind(&path);
+    }
+
+    fn check_legacy_rebind(path: &Path) {
+        // A single F10 edit must not change how a legacy file routes unrelated keys.
+        let legacy = DEFAULT_BINDINGS_INI.replace("AutoPadLayout = 1\n", "");
+        let horn = CONTROLS.iter().find(|m| m.key == "Horn").unwrap();
+        save_atomic(path, &legacy).unwrap();
+        set_binding(horn.key, Some(b'M')).unwrap();
+        let b = load_bindings().unwrap();
+        assert_eq!(b.horn, b'M');
+        let standard = PadLayout::with_routes(&[(6, 10), (10, 5), (7, 6), (5, 7)]);
+        let layout = on_foot_layout(&b, standard);
+        let press = |vk| {
+            let keys = [ks(vk)];
+            eval_pad(
+                &b, |vk| key_held(&keys, vk), &keys, Seat::None, false, false,
+                UiMode::None, PadState::default(), 0, [0.0; 2], GameplayControls { layout, ..Default::default() },
+            ).buttons
+        };
+        assert_eq!(press(0xa0), LEFT_STICK); // Shift still sprints.
+        assert_eq!(press(0x20), A); // Space still jumps.
+        assert_eq!(foot_caps(layout).foot_label(10), Some(6));
+        assert_eq!(foot_caps(layout).foot_label(6), Some(7));
+        assert!(parse(&std::fs::read_to_string(path).unwrap()).unwrap().auto_pad_layout);
+
+        // Resetting the last custom key must not turn automatic routing back on.
+        save_atomic(path, &legacy.replace("Horn = N", "Horn = M")).unwrap();
+        reset_binding(horn).unwrap();
+        assert_eq!(load_bindings().unwrap().horn, b'N');
+        assert!(!auto_pad_layout_enabled());
+        assert!(!parse(&std::fs::read_to_string(path).unwrap()).unwrap().auto_pad_layout);
+
+        // A custom map stays custom. Leave an absent setting absent and an
+        // explicit alias intact, even when it overrides the inferred mode.
+        for (setting, auto) in [("", false), ("auto_pad_layout = 1\r\n", true)] {
+            save_atomic(path, &format!("{setting}MoveUp = W\r\n")).unwrap();
+            set_binding("MoveUp", Some(b'Z')).unwrap();
+            assert_eq!(auto_pad_layout_enabled(), auto);
+            assert_eq!(std::fs::read_to_string(path).unwrap(), format!("{setting}MoveUp = Z\r\n"));
+        }
+
+        // Replacing a malformed assignment must not hide an incomplete external edit.
+        let invalid = "MoveUp = bogus\n";
+        save_atomic(path, invalid).unwrap();
+        assert!(set_binding("MoveUp", Some(b'W')).is_err());
+        assert_eq!(std::fs::read_to_string(path).unwrap(), invalid);
+        assert_eq!(load_bindings().unwrap().axes[5], [b'Z']);
     }
 
     fn ks(vk: u8) -> KeyState {
@@ -5788,5 +5890,32 @@ mod tests {
             wm::DestroyWindow(parent_hwnd);
             MENU_CHILD.set(std::ptr::null_mut());
         }
+    }
+
+    #[test]
+    fn a_late_poll_keeps_two_wheel_notches_apart() {
+        let mut w = Wheel::default();
+        w.scroll(2 * WHEEL_DELTA);
+        assert_eq!(w.poll(0), Some(WHEEL_UP));
+        // The poll thread stalls past both the press and its gap.
+        let late = WHEEL_PULSE_MS + WHEEL_GAP_MS;
+        assert_eq!(w.poll(late), None);
+        assert_eq!(w.poll(late + 1), Some(WHEEL_UP));
+        assert_eq!(w.poll(late + 1 + WHEEL_PULSE_MS), None);
+    }
+
+    #[test]
+    fn a_repeated_late_poll_still_shows_release_before_the_next_notch() {
+        let mut w = Wheel::default();
+        w.scroll(2 * WHEEL_DELTA);
+        assert_eq!(w.poll(0), Some(WHEEL_UP));
+        let late = WHEEL_PULSE_MS + WHEEL_GAP_MS;
+        // Two reads at the same late stamp both see the release.
+        assert_eq!(w.poll(late), None);
+        assert_eq!(w.poll(late), None);
+        // One millisecond on, exactly one queued notch appears.
+        assert_eq!(w.poll(late + 1), Some(WHEEL_UP));
+        assert_eq!(w.poll(late + 1 + WHEEL_PULSE_MS), None);
+        assert_eq!(w.poll(late + 1 + WHEEL_PULSE_MS + WHEEL_GAP_MS + 1), None);
     }
 }
