@@ -472,3 +472,371 @@
     grid-template-columns: 150px minmax(0, 1fr);
   }
 }
+
+/* Calm S.B.T identity: neutral charcoal-green surfaces, Saudi green reserved
+ * for actions and active states, and a restrained sand accent. */
+:root[data-theme='ember'] {
+  --sbt-gold: #c9a45c;
+  --slab: linear-gradient(180deg, #1b8a56, #126b42 62%);
+}
+
+:root[data-theme='ember'] .brand-text small {
+  color: var(--sbt-gold);
+}
+
+.sbt-rail,
+.shell-main .actionbar {
+  background: var(--bg-elevated);
+}
+
+.rail-nav .nv[aria-selected='true'],
+.settings-shell .tab[aria-selected='true'] {
+  color: var(--fg);
+  background: color-mix(in srgb, var(--accent) 24%, var(--surface));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, var(--border));
+}
+
+.rail-nav .nv[aria-selected='true'] svg,
+.settings-shell .tab[aria-selected='true'] {
+  color: var(--fg);
+}
+
+.rail-game,
+.support-card,
+.support-wallet {
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+
+.game-folder-row {
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 55%, var(--border));
+}
+
+/* Responsive safeguards. Arabic words must wrap as words, never as a narrow
+ * vertical column of letters, and controls must shrink or stack instead of
+ * squeezing their labels. */
+.shell-body,
+.shell-main,
+#canvas,
+#canvas .canvas-inner,
+#pane,
+.settings-shell,
+.settings-scroll,
+.settings-layout,
+#settings-content,
+.inspector {
+  min-width: 0;
+}
+
+#settings-content .setting-info,
+.setting-info,
+.rail-game-path,
+.profile-note {
+  overflow-wrap: break-word;
+  word-break: normal;
+  hyphens: none;
+}
+
+#settings-content .setting-label,
+#settings-content .setting-desc,
+.setting-label,
+.setting-desc,
+.rail-nav .nv span,
+.settings-shell .tab,
+.btn,
+.sub-link {
+  overflow-wrap: break-word;
+  word-break: normal;
+  hyphens: none;
+}
+
+#settings-content .setting-row {
+  grid-template-columns: minmax(180px, 1fr) minmax(0, auto);
+  gap: 14px 20px;
+}
+
+#settings-content .setting-control-cell {
+  max-width: min(440px, 100%);
+  flex-wrap: wrap;
+  row-gap: 8px;
+}
+
+#settings-content .setting-control-cell > *,
+#settings-content .picker,
+#settings-content .segmented,
+#settings-content .preset-segmented,
+#settings-content .console-choice,
+#settings-content .slider-input {
+  max-width: 100%;
+  min-width: 0;
+}
+
+#settings-content .segmented,
+#settings-content .preset-segmented,
+#settings-content .console-choice,
+.theme-presets-inline {
+  flex-wrap: wrap;
+}
+
+#settings-content .seg-btn,
+#row-console .seg-btn {
+  height: auto;
+  min-height: 36px;
+  white-space: normal;
+  line-height: 1.25;
+}
+
+.looks {
+  grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+}
+
+.support-wallets,
+.hotkey-list {
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+}
+
+.shell-main .actionbar {
+  flex-wrap: wrap;
+  height: auto;
+  min-height: 70px;
+  padding-block: 8px;
+  row-gap: 6px;
+}
+
+.actionbar .foot-status {
+  flex: 1 1 180px;
+}
+
+.actionbar .launch-group {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+/* The inspector is useful, but at ordinary launcher widths it must not steal
+ * a fixed column from the settings rows. It becomes a compact card row. */
+@media (max-width: 1320px) {
+  #canvas .settings-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  #canvas .settings-layout .inspector {
+    order: -1;
+    position: static;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+    gap: 12px;
+    align-items: start;
+  }
+
+  #canvas .settings-layout .inspector > * {
+    min-width: 0;
+  }
+}
+
+@media (max-width: 1180px) {
+  .sbt-rail {
+    width: 208px;
+    padding-inline: 12px;
+  }
+
+  .shell-main #canvas .canvas-inner,
+  .shell-main .tabs,
+  .shell-main .settings-scroll,
+  .shell-main .actionbar {
+    padding-inline: clamp(14px, 2.4vw, 28px);
+  }
+
+  /* Categories move above the rows before they can squeeze Arabic labels. */
+  .settings-shell {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .settings-shell > .tabs {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 14px clamp(14px, 2.4vw, 28px) 10px;
+    border-inline-end: 0;
+    border-bottom: 1px solid var(--border);
+    overflow: visible;
+  }
+
+  .settings-shell .tab-track {
+    flex: 1 1 100%;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 4px;
+    overflow: visible;
+  }
+
+  .settings-shell .tab {
+    flex: 0 1 auto;
+    justify-content: center;
+    padding: 8px 11px;
+    white-space: normal;
+  }
+
+  .settings-shell .search-wrap {
+    flex: 1 1 220px;
+    width: auto;
+    min-width: 0;
+  }
+
+  .settings-shell .pf {
+    flex: 0 1 auto;
+    width: auto;
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 980px) {
+  .sbt-rail {
+    width: 80px;
+    padding-inline: 9px;
+  }
+
+  .brand-text,
+  .rail-nav .nv span,
+  .rail-game-desc,
+  .rail-game-path,
+  .sbt-rail .rail-link-text {
+    display: none;
+  }
+
+  .sbt-rail .brand,
+  .rail-nav .nv,
+  .rail-game-label {
+    justify-content: center;
+  }
+
+  .rail-game {
+    padding: 9px 6px;
+  }
+
+  .rail-game .btn {
+    padding-inline: 6px;
+    font-size: 12px;
+  }
+
+  .language-toggle {
+    grid-template-columns: 1fr;
+  }
+
+  #settings-content .setting-row {
+    grid-template-columns: minmax(160px, 1fr) minmax(0, auto);
+    gap: 12px 16px;
+  }
+}
+
+@media (max-width: 760px) {
+  .sbt-rail {
+    width: 68px;
+    padding-inline: 7px;
+  }
+
+  .sbt-rail .brand-mark {
+    width: 38px;
+    height: 38px;
+  }
+
+  .shell-main #canvas .canvas-inner,
+  .shell-main .settings-scroll,
+  .shell-main .actionbar {
+    padding-inline: 12px;
+  }
+
+  .settings-shell > .tabs {
+    padding-inline: 12px;
+  }
+
+  #settings-content .setting-row,
+  #settings-content .setting-row.is-path-row {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 8px;
+    padding-inline: 10px;
+  }
+
+  /* A compact switch can remain beside its label; larger controls stack. */
+  #settings-content .setting-row:has(.switch):not(:has(.btn.primary)) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+
+  #settings-content .setting-control-cell {
+    justify-content: flex-start;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  #settings-content .setting-control-cell.wide,
+  #settings-content .setting-control-cell.wide:has(.revert-btn),
+  #settings-content .picker {
+    width: 100%;
+  }
+
+  #settings-content .slider-input {
+    flex: 1 1 180px;
+    width: auto;
+  }
+
+  .actionbar .foot-status {
+    flex-basis: 150px;
+  }
+
+  #topbar-launch {
+    min-width: 132px;
+    padding-inline: 14px;
+    font-size: 19px;
+  }
+
+  .key-hints {
+    display: none;
+  }
+}
+
+@media (max-width: 560px) {
+  .settings-shell .tab {
+    flex: 1 1 42%;
+  }
+
+  .settings-shell .search-wrap,
+  .settings-shell .pf {
+    flex-basis: 100%;
+  }
+
+  .actionbar .rail-update-btn {
+    padding-inline: 9px;
+  }
+
+  #topbar-launch {
+    min-width: 112px;
+  }
+}
+
+@media (max-width: 1180px) {
+  .page-cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .page-cols > .side-card {
+    position: static;
+  }
+}
+
+@media (max-width: 760px) {
+  .system-hardware {
+    grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+    overflow-wrap: break-word;
+  }
+
+  .runtime-row,
+  .mod-row,
+  .mod-folder {
+    flex-wrap: wrap;
+  }
+}
