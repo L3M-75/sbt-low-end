@@ -18,6 +18,8 @@ import type { LaunchOptions, SettingsTab } from '../types'
 import { esc } from '../ui'
 import { type Page, views } from '../views'
 import { drawGraphicsTop, showPreset } from './settings/graphics-top'
+
+export { showPreset }
 import { renderDlssRuntimeCallouts } from './settings/presets'
 import { renderSection } from './settings/rows'
 import { filterRow, highlighted, searchTerms } from './settings/search'

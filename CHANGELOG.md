@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.3
+
+Launcher calm-layout pass from the owner's v0.1.2 video review, plus separable fixes adapted from upstream **Vodka v0.9.0** (stable, published 2026-12-22, `e71f45ab581e2a6e4562e3dd4413ee72a29add5b`). The full upstream line is still not merged wholesale; useful fixes are taken one by one and rebranded to S.B.T. Upstream credits remain in `CREDITS.md`.
+
+- Hover glitch root cause fixed: at ordinary window widths the settings inspector sat in flow above the rows, so every hover rebuilt it at a new height and shoved the list under the cursor. It now keeps a stable side column (or a fixed-height card on narrow windows) and scrolls internally. Removed `content-visibility` row skipping and the bottom fade mask that made scrolling jump and clip; hover changes colour only (no lifts, skews, glows, or thumb scaling). The invisible titlebar strip no longer eats clicks over scrolled content.
+- Preset cards: fixed a CSS specificity bug that rendered Arabic hints as 20px italic 900 with anywhere word breaks; cards are roomier, the selected card is a deep red tint with readable text, numbers/resolutions keep their direction, and the **Custom** card is a real button describing the player's own mix (it was a dead span that did not respond to clicks).
+- Settings rows keep label and control close in one aligned column; console choices wrap without skew; footer and game-folder card text is larger and wraps instead of clipping.
+- Upstream v0.9.0 fixes adapted: plain-zlib decoded-result disk store off by default (opt-in `LARP_DSTORAGE_STORE_ZLIB=1`; upstream #4993 multi-second driving freezes, including 32 GiB hosts), raw mouse input reclaimed after a foreign overlay lets go (#4069), Trim to fit turns heavy extras off before lowering the preset (#5226), overlay position/scale/opacity changes no longer invalidate the warm pipeline manifest (#5057), retired shader files are no longer treated as foreign files (#5059), heap-pass waits skip when the stamp already completed (#5121), and a null queue handle is rejected in `XTaskQueueGetPort` (#5061).
+- Not taken yet: smooth frame pacing and the rest of the v0.9.0 frame/presentation line (needs a careful port with before/after measurement on the owner's RTX 2060 Super), texture sharpness/16x AF/full-detail reflections, built-in benchmark tab, maximized-window taskbar clamp. No FPS superiority is claimed without like-for-like measurement.
+
 ## 0.1.2
 
 - New **Potato** preset, lighter than Ultra Low, for the weakest supported cards (RTX 20-series / RX 6000-series and up): Series S, 1280x720, Performance upscaling, quarter textures, 40% draw, 20% crowd/traffic density, 30 FPS cap with VSync, frame generation off, effects off. Recommended automatically for low-VRAM and unrecognized GPUs.

@@ -42,9 +42,9 @@ export function renderGraphicsTop(fit: ConfigFit): string {
         tabindex="${item === entry ? 0 : -1}"${pending ? ' disabled' : ''}>
         <span class="look-label">${tx(item.label)}${item.id === recommended?.id ? `<small class="look-badge">${tx('Recommended for your GPU')}</small>` : ''}</span>
         <span class="look-hint">${tx(item.hint)}</span></button>`).join('')}
-      <span class="look custom" role="radio" data-profile="custom" aria-disabled="true"
-        aria-checked="${!current && !pending}"><span class="look-label">${tx('Custom')}</span>
-        <span class="look-hint">${tx(customHint)}</span></span>
+      <button type="button" class="look custom" role="radio" data-action="graphics-preset" data-profile="custom"
+        aria-checked="${!current && !pending}" tabindex="-1"${pending ? ' disabled' : ''}><span class="look-label">${tx('Custom')}</span>
+        <span class="look-hint">${tx(customHint)}</span></button>
     </div>`
 }
 

@@ -27,6 +27,7 @@ import {
   selectSettingsSection,
   syncSettingsCounts,
   settingsPage,
+  showPreset,
   toggleVramDetails,
 } from './pages/settings'
 import {
@@ -870,6 +871,12 @@ async function runAction(name: string, triggerBtn?: HTMLButtonElement): Promise<
       handleFitAction(name)
       break
     case 'graphics-preset':
+      if (triggerBtn?.dataset.profile === 'custom') {
+        // Custom is the player's own mix: selecting the card describes it
+        // in the side panel instead of silently doing nothing.
+        showPreset('custom')
+        break
+      }
       clearTrimUndo()
       applyGraphicsPreset(triggerBtn?.dataset.profile ?? '')
       break

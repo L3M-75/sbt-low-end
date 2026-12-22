@@ -8,6 +8,23 @@ export interface ReleaseEntry {
 
 export const releaseHistory: ReleaseEntry[] = [
   {
+    version: '0.1.3',
+    en: [
+      'Launcher calm-layout pass from the owner video review: preset cards are roomier with readable text, the selected card is a deep red tint instead of a bright slab, and the Custom card is now a real button that describes your own mix instead of doing nothing.',
+      'Fixed the visual glitch when moving the mouse over options: the explanation panel no longer resizes the page on every hover, scrolling no longer jumps or clips cards, and hover changes colour only.',
+      'Settings rows keep labels and controls close in one aligned column; the footer and game-folder card are larger and wrap instead of clipping.',
+      'Adapted from upstream v0.9.0: a disk cache that caused multi-second driving freezes is off by default, raw mouse input is reclaimed after an overlay (such as NVIDIA) lets go, Trim to fit turns heavy extras off before lowering your preset, changing overlay position/scale/opacity no longer invalidates the warm shader cache, and retired shader files are no longer treated as foreign files.',
+      'Still needs your test: mouse smoothness in menus and in game, and FPS / 1% low on your RTX 2060 Super. No FPS number is claimed before that measurement.',
+    ],
+    ar: [
+      'إصلاح تخطيط اللانشر من مراجعة فيديو التجربة: بطاقات البريستات أوسع ونصها مقروء، والبطاقة المختارة حمراء غامقة هادئة بدل الأحمر الفاقع، وبطاقة «مخصص» صارت زراً حقيقياً يشرح خلطتك بدل أن لا تفعل شيئاً.',
+      'أُصلح الغلتش البصري عند مرور الماوس فوق الخيارات: لوحة الشرح لم تعد تغيّر حجم الصفحة مع كل مرور، والتمرير لم يعد يقفز أو يقص البطاقات، والمرور يغيّر اللون فقط.',
+      'صفوف الإعدادات صارت عناوينها وتحكماتها قريبة ومتحاذية في عمود واحد، والشريط السفلي وبطاقة مجلد اللعبة أكبر ويلتفان بدل أن يُقصّا.',
+      'من إصدار الأساس v0.9.0: كاش قرص كان يسبب تجميداً لثوانٍ أثناء القيادة صار متوقفاً افتراضياً، وإدخال الماوس الخام يُستعاد بعد أن يتركه أوفرلاي مثل NVIDIA، و«Trim to fit» يطفئ الإضافات الثقيلة قبل تخفيض بريستك، وتغيير موضع/حجم/شفافية الأوفرلاي لم يعد يبطل كاش الشيدرز الدافئ، وملفات الشيدرز المتقاعدة لم تعد تُعامل كملفات غريبة.',
+      'يحتاج تجربتك: سلاسة الماوس في القوائم وداخل اللعبة، وFPS و1% low على RTX 2060 Super عندك. لا رقم FPS يُدّعى قبل قياسك.',
+    ],
+  },
+  {
     version: '0.1.2',
     en: [
       'New Potato preset, lighter than Ultra Low, for the weakest supported cards: 1280×720, Performance upscaling, quarter textures, 40% draw, 20% density, 30 FPS cap, frame generation off.',

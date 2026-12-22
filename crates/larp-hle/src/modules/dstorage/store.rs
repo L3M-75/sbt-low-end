@@ -1,5 +1,7 @@
 //! The decoded-result store keeps file-backed BCPack and large plain zlib
-//! results across runs. Set `LARP_DSTORAGE_STORE_ZLIB=0` for BCPack only.
+//! results across runs. Plain zlib results are opt-in with `LARP_DSTORAGE_STORE_ZLIB=1`: writing
+//! inflated records during play caused multi-second driving freezes upstream
+//! (#4993), including on 32 GiB hosts, so the store is off by default.
 //!
 //! An entry is keyed by what decides its bytes: the file as the title
 //! opened it (its path, size and modification time), the source offset and
@@ -264,7 +266,16 @@ fn current_store() -> Option<&'static Store> {
 
 fn store_zlib_enabled() -> bool {
     static ENABLED: OnceLock<bool> = OnceLock::new();
-    *ENABLED.get_or_init(|| std::env::var("LARP_DSTORAGE_STORE_ZLIB").as_deref() != Ok("0"))
+    *ENABLED.get_or_init(|| {
+        matches!(
+            std::env::var("LARP_DSTORAGE_STORE_ZLIB")
+                .unwrap_or_default()
+                .trim()
+                .to_ascii_lowercase()
+                .as_str(),
+            "1" | "on" | "true" | "yes"
+        )
+    })
 }
 
 fn parse_cap_bytes(raw: Option<&str>) -> u64 {

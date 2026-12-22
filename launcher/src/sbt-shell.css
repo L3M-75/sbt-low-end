@@ -812,3 +812,284 @@
 html[dir="rtl"] * {
   letter-spacing: normal !important;
 }
+
+/* ---- 0.1.3 calm-layout pass (owner video review) ----
+ * Root causes fixed here: the inspector sat in flow above the rows at
+ * ordinary widths, so every hover rebuilt it at a new height and shoved
+ * the whole list (the visual glitch on every option); content-visibility
+ * with a guessed intrinsic size made scrolling jump and clip; a bottom
+ * fade mask clipped the last visible cards/rows. Hover now changes
+ * colour only, never geometry. */
+.settings-scroll {
+  mask-image: none;
+  scroll-padding-block: 16px;
+}
+#settings-content .setting-row {
+  content-visibility: visible;
+  contain-intrinsic-size: none;
+  transition: background-color 120ms ease;
+}
+#settings-content .setting-row:hover {
+  background: color-mix(in srgb, var(--surface) 55%, transparent);
+}
+#settings-content .setting-row.focused {
+  background: var(--panel);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, var(--border));
+}
+.looks .look,
+.btn,
+.rail-nav .nv,
+.settings-shell .tab,
+.seg-btn {
+  transition: background-color 120ms ease, color 120ms ease;
+}
+.looks .look:hover:enabled {
+  background: var(--surface-hover);
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+}
+.looks .look:active:enabled {
+  background: color-mix(in srgb, var(--accent) 28%, var(--surface));
+}
+/* Selected preset: deep red tint, readable white text, clear outline. */
+.looks .look[aria-checked='true'],
+.looks button.look[aria-checked='true']:hover:enabled {
+  background: color-mix(in srgb, var(--accent) 34%, #171114);
+  color: #fff;
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.look[aria-checked='true'] .look-hint {
+  color: #f3d9dc;
+}
+.look[aria-checked='true'] .look-badge {
+  background: var(--accent);
+  color: #fff;
+}
+/* Roomier preset cards; numbers/resolutions keep their own direction. */
+.looks {
+  grid-template-columns: repeat(auto-fit, minmax(min(248px, 100%), 1fr));
+  gap: 12px;
+  margin-bottom: 22px;
+}
+.looks .look {
+  gap: 7px;
+  padding: 16px 18px;
+  cursor: pointer;
+  min-height: 118px;
+  justify-content: flex-start;
+}
+.looks .look:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+.look-label {
+  font-size: 17px;
+  line-height: 1.35;
+}
+.look-hint {
+  font-size: 13.5px;
+  line-height: 1.6;
+  unicode-bidi: plaintext;
+}
+.verdict {
+  gap: 4px 14px;
+  margin-bottom: 16px;
+}
+.verdict h1 {
+  font-size: clamp(20px, 2.2vw, 26px);
+  line-height: 1.35;
+  unicode-bidi: plaintext;
+}
+/* Inspector keeps a stable box: side column while there is room, then a
+ * fixed-height card above the rows. Hover text scrolls inside it instead
+ * of resizing the page. */
+@media (max-width: 1320px) and (min-width: 901px) {
+  #canvas .settings-layout {
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: 20px;
+  }
+  #canvas .settings-layout .inspector {
+    order: 0;
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100vh - 190px);
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+}
+@media (max-width: 900px) {
+  #canvas .settings-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  #canvas .settings-layout .inspector {
+    order: -1;
+    position: static;
+    display: flex;
+    flex-direction: column;
+    height: 196px;
+    max-height: 196px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+}
+.inspector #row-info {
+  flex: none;
+}
+#row-info p,
+.side-card p {
+  font-size: 14.5px;
+  line-height: 1.55;
+}
+/* Settings rows: label and control stay close, controls share one column. */
+#settings-content .setting-row {
+  grid-template-columns: minmax(200px, 1fr) minmax(230px, 400px);
+  gap: 12px 28px;
+  min-height: 58px;
+  padding-block: 9px;
+  padding-inline: 16px 14px;
+}
+#settings-content .setting-control-cell {
+  justify-self: stretch;
+  justify-content: flex-end;
+  align-items: center;
+  width: 100%;
+  max-width: 400px;
+}
+#settings-content .setting-label {
+  font-size: 15.5px;
+  line-height: 1.45;
+}
+#settings-content .picker,
+#settings-content .dropdown-trigger,
+#settings-content .segmented {
+  min-height: 40px;
+}
+#settings-content .slider-input {
+  flex: 1 1 160px;
+  min-width: 140px;
+}
+@media (max-width: 760px) {
+  #settings-content .setting-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #settings-content .setting-control-cell {
+    justify-content: flex-start;
+    max-width: 100%;
+  }
+}
+/* Readable footer and game-folder card. */
+.actionbar .foot-status,
+.foot-status .rail-status-text {
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+.rail-game {
+  padding: 14px;
+  gap: 8px;
+}
+.rail-game-label {
+  font-size: 14px;
+}
+.rail-game-path {
+  font-size: 13.5px;
+  line-height: 1.5;
+  direction: ltr;
+  unicode-bidi: isolate;
+  text-align: start;
+}
+.rail-game-desc {
+  font-size: 13px;
+  line-height: 1.55;
+}
+.settings-shell .tab {
+  font-size: 15px;
+  padding: 11px 13px;
+}
+
+/* Specificity fixes: .look span (redesign) outranked the card text rules,
+ * rendering Arabic hints as 20px italic 900 with anywhere breaks. */
+.looks .look .look-label {
+  font: 800 16.5px/1.35 var(--font-sans);
+  font-style: normal;
+  font-stretch: normal;
+  overflow-wrap: break-word;
+  transform: none;
+}
+.looks .look .look-hint {
+  font: 500 13.5px/1.6 var(--font-sans);
+  font-style: normal;
+  font-stretch: normal;
+  overflow-wrap: break-word;
+  transform: none;
+}
+.looks {
+  grid-template-columns: repeat(auto-fit, minmax(min(232px, 100%), 1fr));
+}
+.looks .look {
+  min-height: 0;
+}
+/* The invisible 28px titlebar strip ate clicks/hover over scrolled
+ * content. Only the window controls take pointer events now. */
+.app-frame .titlebar {
+  pointer-events: none;
+}
+.app-frame .titlebar .win-controls,
+.app-frame .titlebar button {
+  pointer-events: auto;
+}
+/* Hover changes colour only — no lifts, skews, glows or thumb scaling. */
+.dropdown-trigger:enabled:hover,
+.top .rail-link:hover,
+.btn.primary:hover:not(:disabled) {
+  transform: none;
+  filter: none;
+  box-shadow: none;
+}
+#settings-content .slider-input::-webkit-slider-thumb:hover {
+  transform: none;
+}
+/* Inspector never grows past the viewport at any width. */
+.inspector {
+  max-height: calc(100dvh - 150px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+@media (max-width: 900px) {
+  #canvas .settings-layout .inspector {
+    max-height: 196px;
+  }
+}
+.settings-scroll {
+  overflow-anchor: auto;
+}
+/* Controls share one column edge; console choices wrap without skew. */
+#settings-content .picker {
+  width: 100%;
+}
+#row-console .seg-btn,
+#settings-content .console-choice .seg-btn {
+  transform: none;
+  white-space: normal;
+}
+#settings-content .segmented {
+  width: 100%;
+}
+/* Footer text wraps instead of clipping; status text selector fixed. */
+.actionbar .foot-status > *,
+#rail-status-text {
+  white-space: normal;
+  text-overflow: clip;
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+@media (max-width: 1100px) {
+  .actionbar .key-hints {
+    display: none;
+  }
+}
+.costs dd {
+  white-space: normal;
+  unicode-bidi: plaintext;
+}
