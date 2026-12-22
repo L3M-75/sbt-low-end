@@ -7,6 +7,7 @@
 - Invalid saved launcher settings are repaired on load instead of blocking every save and the Play button (adapted from upstream #4893): unknown console/resolution/DLSS/prepare/theme values and out-of-range budgets reset to safe defaults, valid choices are untouched.
 - A bad line in the bindings file no longer disables keyboard and mouse (adapted from upstream #5182).
 - Still remaining from upstream v0.9.0, documented for later cycles: full presentation line, built-in benchmark tab, maximized-window taskbar clamp, unreadable-config preservation (conflicts with the settings repair above), texture sharpness/16x AF.
+- No "standard lighting" (no ray tracing) toggle was added for GTX 16-series cards, after checking the core: the title's lighting is built on hardware ray tracing (RTGI/reflections), and the core's existing `LARP_RT=off` path only traces against an empty TLAS, which upstream documented as broken indoor lighting and blown-out bloom — it is not a standard-lighting fallback. It also cannot help GTX 16-series cards, which lack the D3D12 ray-tracing tier 1.1 inline ray queries the translated programs require, so those cards stay labelled **Unsupported or experimental** rather than getting a toggle that promises what it cannot do.
 
 ## 0.1.3
 
