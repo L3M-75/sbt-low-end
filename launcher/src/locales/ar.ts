@@ -2073,4 +2073,8 @@ export default {
   "Series S · 1920×1080 · Balanced upscaling · half textures · 70% draw · 50% density · 60 FPS cap with VSync · frame generation off.": "Series S · 1920×1080 · رفع دقة Balanced · نصف الخامات · رسم 70% · كثافة 50% · حد 60 إطارًا مع VSync · توليد الإطارات متوقف.",
   "Click menus and drag the map with the mouse. In game, F6 locks or unlocks the mouse cursor; the mouse starts captured for aiming.": "استخدم الماوس للنقر في القوائم وسحب الخريطة. داخل اللعبة، F6 يقفل مؤشر الماوس أو يحرره؛ والماوس يبدأ مقفلاً للتصويب.",
   "Series S · 1920×1080 · Performance upscaling · half textures · 50% draw · 30% density · 30 FPS cap with VSync · frame generation off.": "Series S · 1920×1080 · رفع دقة Performance · نصف الخامات · رسم 50% · كثافة 30% · حد 30 إطارًا مع VSync · توليد الإطارات متوقف.",
+  "Default settings by GPU": "الإعدادات الافتراضية حسب الكرت",
+  "Your GPU": "كرتك",
+  "Unsupported or experimental": "غير مدعوم أو تجريبي",
+  "Every card from strongest to weakest with its recommended starting preset. Your detected card is highlighted and its preset is marked Recommended above. Applying a preset is your choice, and every option stays adjustable by hand afterwards. Cards labelled Unsupported or experimental have no proven compatibility path in this build, so no preset can promise they will run.": "كل الكروت من الأقوى إلى الأضعف مع البريست الموصى به لكل كرت كنقطة بداية. كرتك المكتشف مميز، وبريسته معلّم بـ«موصى به» في الأعلى. تطبيق أي بريست اختيارك، وكل خيار يبقى قابلاً للتعديل يدوياً بعدها. الكروت المكتوب تحتها «غير مدعوم أو تجريبي» لا تملك مسار توافق مثبتاً في هذا البيلد، فلا بريست يعد بأنها ستعمل.",
 } satisfies Record<string, string>

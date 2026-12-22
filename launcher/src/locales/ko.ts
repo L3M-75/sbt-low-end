@@ -2280,4 +2280,8 @@ export default {
   "Series S · 1920×1080 · Balanced upscaling · half textures · 70% draw · 50% density · 60 FPS cap with VSync · frame generation off.": "Series S · 1920×1080 · Balanced 업스케일링 · 텍스처 1/2 · 그리기 70% · 밀도 50% · 60 FPS 제한 · 프레임 생성 끔. VSync.",
   "Click menus and drag the map with the mouse. In game, F6 locks or unlocks the mouse cursor; the mouse starts captured for aiming.": "마우스로 메뉴를 클릭하고 지도를 드래그할 수 있습니다.",
   "Series S · 1920×1080 · Performance upscaling · half textures · 50% draw · 30% density · 30 FPS cap with VSync · frame generation off.": "Series S · 1920×1080 · Performance upscaling · half textures · 50% draw · 30% density · 30 FPS cap with VSync · frame generation off.",
+  "Default settings by GPU": "Default settings by GPU",
+  "Your GPU": "Your GPU",
+  "Unsupported or experimental": "Unsupported or experimental",
+  "Every card from strongest to weakest with its recommended starting preset. Your detected card is highlighted and its preset is marked Recommended above. Applying a preset is your choice, and every option stays adjustable by hand afterwards. Cards labelled Unsupported or experimental have no proven compatibility path in this build, so no preset can promise they will run.": "Every card from strongest to weakest with its recommended starting preset. Your detected card is highlighted and its preset is marked Recommended above. Applying a preset is your choice, and every option stays adjustable by hand afterwards. Cards labelled Unsupported or experimental have no proven compatibility path in this build, so no preset can promise they will run.",
 } satisfies Record<string, string>

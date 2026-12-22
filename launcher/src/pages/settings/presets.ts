@@ -1,4 +1,5 @@
 import { icons, launchFields } from '../../controls'
+import { catalogEntryFor, gpuCatalog } from '../../gpu-catalog'
 import { activeConsoleProfile, gpuWarnings, needsMoreVram, graphicsPresets, matchesPreset, presetHistory, recommendedPreset } from '../../graphics-presets'
 import { settingCopy } from './copy'
 import { t } from '../../i18n'
@@ -83,5 +84,30 @@ export function renderPresetRow(): string {
       ${history?.undo ? `<button type="button" class="link-btn" data-action="undo-preset">${tx('Undo')}</button>` : ''}
       <button class="revert-btn" data-action="graphics-preset" data-profile="balanced"${pending ? ' disabled' : ''}>${tx('Default')}</button>
       <div class="segmented preset-segmented" role="radiogroup" aria-label="${tx('Quality preset')}">${buttons}</div>
-    </div></div>`
+    </div></div>${renderGpuCatalog(presets, pending)}`
+}
+
+/**
+ * Default settings by GPU: every card from strongest to weakest with its
+ * recommended preset, so "does my card run it?" is answered inside the
+ * launcher. The detected card is highlighted; cards without a proven
+ * compatibility path say so under their name.
+ */
+function renderGpuCatalog(presets: ReturnType<typeof graphicsPresets>, pending: boolean): string {
+  const detected = state.hardwarePending ? undefined : catalogEntryFor(state.hardware?.gpu ?? '')
+  const rows = gpuCatalog.map(entry => {
+    const preset = presets.find(item => item.id === entry.preset)
+    const mine = entry === detected
+    return `<div class="gpu-catalog-row${mine ? ' gpu-catalog-mine' : ''}">
+      <div class="gpu-catalog-name"><span dir="ltr">${esc(entry.name)}</span>${mine ? ` <span class="gpu-catalog-badge">${tx('Your GPU')}</span>` : ''}
+        ${entry.support === 'unproven' ? `<span class="gpu-catalog-status">${tx('Unsupported or experimental')}</span>` : ''}</div>
+      <div class="gpu-catalog-preset">${preset ? tx(preset.label) : ''}</div>
+      <button type="button" class="btn sm" data-action="graphics-preset" data-profile="${entry.preset}"${pending ? ' disabled' : ''}>${tx('Apply')}</button>
+    </div>`
+  }).join('')
+  return `<details class="gpu-catalog" data-row-key="gpu-catalog">
+    <summary>${tx('Default settings by GPU')}</summary>
+    <p class="setting-desc">${tx('Every card from strongest to weakest with its recommended starting preset. Your detected card is highlighted and its preset is marked Recommended above. Applying a preset is your choice, and every option stays adjustable by hand afterwards. Cards labelled Unsupported or experimental have no proven compatibility path in this build, so no preset can promise they will run.')}</p>
+    <div class="gpu-catalog-list">${rows}</div>
+  </details>`
 }

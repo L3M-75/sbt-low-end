@@ -8,6 +8,21 @@ export interface ReleaseEntry {
 
 export const releaseHistory: ReleaseEntry[] = [
   {
+    version: '0.1.4',
+    en: [
+      'New Default settings by GPU list in Settings: every card from strongest to weakest with its recommended starting preset, your detected card highlighted. Applying is your choice and every option stays adjustable by hand.',
+      'Cards without a proven compatibility path in this build, including GTX 1080, are labelled Unsupported or experimental under their name instead of being promised as working.',
+      'Smooth frame pacing from the upstream v0.9.0 line is now in: the frame flip wait adapts to measured frame times for steadier presentation. It still needs measurement on your PC before any smoothness claim.',
+      'Invalid saved settings are repaired on load instead of blocking saves and the Play button, and one bad bindings line no longer disables keyboard and mouse.',
+    ],
+    ar: [
+      'قائمة جديدة «الإعدادات الافتراضية حسب الكرت» في الإعدادات: كل الكروت من الأقوى إلى الأضعف مع البريست الموصى به لكل كرت، وكرتك المكتشف مميز. التطبيق اختيارك وكل خيار يبقى قابلاً للتعديل يدوياً.',
+      'الكروت التي لا تملك مسار توافق مثبتاً في هذا البيلد، ومنها GTX 1080، مكتوب تحتها «غير مدعوم أو تجريبي» بدل الوعد بأنها تعمل.',
+      'سلاسة الإطارات من خط الأساس v0.9.0 صارت موجودة: انتظار قلب الإطار يتكيف مع أزمنة الإطارات المقاسة لعرض أثبت. وتحتاج قياساً على جهازك قبل أي ادعاء سلاسة.',
+      'الإعدادات المحفوظة غير الصالحة تُصلح عند التحميل بدل أن تمنع الحفظ وزر اللعب، وسطر واحد خاطئ في ملف الأزرار لم يعد يعطّل الكيبورد والماوس.',
+    ],
+  },
+  {
     version: '0.1.3',
     en: [
       'Launcher calm-layout pass from the owner video review: preset cards are roomier with readable text, the selected card is a deep red tint instead of a bright slab, and the Custom card is now a real button that describes your own mix instead of doing nothing.',

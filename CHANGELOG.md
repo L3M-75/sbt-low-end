@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.4 (prepared 2026-12-22, publishing at the scheduled check)
+
+- New **Default settings by GPU** list in Settings: every card from strongest to weakest (RTX 5090 down to GTX 1050 Ti / RX 5500 XT / Intel Arc A380) with its recommended starting preset. The detected card is highlighted, its preset stays marked Recommended, applying is the player's choice, and every option remains manually adjustable. Cards without a proven compatibility path in this build (AMD RDNA 2+ untested here, GTX including GTX 1080, RDNA 1 and older, Intel) are labelled **Unsupported or experimental** under their name instead of being promised as working.
+- Smooth frame pacing core adapted from upstream Vodka v0.9.0 (adaptive blocking-flip pacing, on by default, `LARP_FRAME_PACING=0` disables): the flip wait adapts to measured frame times for steadier presentation. The later upstream pacing refinements (VSync divisor holds, suspending pacing during effective Frame Generation, triple back buffers) depend on presentation modules this build does not have yet and are documented as remaining, not silently dropped. No FPS or smoothness claim before measurement on the owner's RTX 2060 Super.
+- Invalid saved launcher settings are repaired on load instead of blocking every save and the Play button (adapted from upstream #4893): unknown console/resolution/DLSS/prepare/theme values and out-of-range budgets reset to safe defaults, valid choices are untouched.
+- A bad line in the bindings file no longer disables keyboard and mouse (adapted from upstream #5182).
+- Still remaining from upstream v0.9.0, documented for later cycles: full presentation line, built-in benchmark tab, maximized-window taskbar clamp, unreadable-config preservation (conflicts with the settings repair above), texture sharpness/16x AF.
+
 ## 0.1.3
 
 Launcher calm-layout pass from the owner's v0.1.2 video review, plus separable fixes adapted from upstream **Vodka v0.9.0** (stable, published 2026-12-22, `e71f45ab581e2a6e4562e3dd4413ee72a29add5b`). The full upstream line is still not merged wholesale; useful fixes are taken one by one and rebranded to S.B.T. Upstream credits remain in `CREDITS.md`.

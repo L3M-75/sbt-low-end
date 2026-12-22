@@ -2324,4 +2324,8 @@ export default {
   "Series S · 1920×1080 · Balanced upscaling · half textures · 70% draw · 50% density · 60 FPS cap with VSync · frame generation off.": "Series S · 1920×1080 · Апскейлинг Balanced · половина текстур · отрисовка 70% · плотность 50% · лимит 60 FPS · генерация кадров выключена. VSync.",
   "Click menus and drag the map with the mouse. In game, F6 locks or unlocks the mouse cursor; the mouse starts captured for aiming.": "Выбирайте пункты меню и перетаскивайте карту мышью.",
   "Series S · 1920×1080 · Performance upscaling · half textures · 50% draw · 30% density · 30 FPS cap with VSync · frame generation off.": "Series S · 1920×1080 · Performance upscaling · half textures · 50% draw · 30% density · 30 FPS cap with VSync · frame generation off.",
+  "Default settings by GPU": "Default settings by GPU",
+  "Your GPU": "Your GPU",
+  "Unsupported or experimental": "Unsupported or experimental",
+  "Every card from strongest to weakest with its recommended starting preset. Your detected card is highlighted and its preset is marked Recommended above. Applying a preset is your choice, and every option stays adjustable by hand afterwards. Cards labelled Unsupported or experimental have no proven compatibility path in this build, so no preset can promise they will run.": "Every card from strongest to weakest with its recommended starting preset. Your detected card is highlighted and its preset is marked Recommended above. Applying a preset is your choice, and every option stays adjustable by hand afterwards. Cards labelled Unsupported or experimental have no proven compatibility path in this build, so no preset can promise they will run.",
 } satisfies Record<string, string>
