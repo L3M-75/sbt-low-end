@@ -577,6 +577,26 @@ fn download_verified_installer(
     Ok((download_dir, installer_path))
 }
 
+/// Strip a Windows verbatim (`\\?\`) prefix for paths handed to external
+/// programs. `UpdateTarget::root()` canonicalizes the install directory,
+/// which on Windows yields a verbatim path; the staging tempdir inherits
+/// it. NSIS does not understand verbatim prefixes in `/D=`: it can extract
+/// to a wrong location (or nowhere) while still exiting successfully in
+/// silent mode, leaving the payload without `shader-replace/` and surfacing
+/// as a raw "os error 3" (seen with the official v0.1.1-era installer).
+/// Internal comparisons keep the canonical path; only the external
+/// installer's view is de-verbatimized. UNC verbatim paths
+/// (`\\?\UNC\server\share\...`) become plain UNC paths (`\\server\share\...`).
+fn strip_verbatim_prefix(path: &str) -> String {
+    if let Some(rest) = path.strip_prefix(r"\\?\UNC\") {
+        format!(r"\\{rest}")
+    } else if let Some(rest) = path.strip_prefix(r"\\?\") {
+        rest.to_owned()
+    } else {
+        path.to_owned()
+    }
+}
+
 /// Arguments for the installer's extract-only mode. NSIS requires `/D=` to
 /// be the final argument and unquoted; the updater passes it as one argv
 /// entry so install paths containing spaces stay intact.
@@ -584,8 +604,64 @@ fn installer_extract_args(staging: &Path) -> Vec<std::ffi::OsString> {
     vec![
         "/S".into(),
         "/SBTEXTRACT=1".into(),
-        format!("/D={}", staging.display()).into(),
+        format!("/D={}", strip_verbatim_prefix(&staging.to_string_lossy())).into(),
     ]
+}
+
+/// Top-level entry names of an extracted payload, for diagnostics. Names
+/// only, never full paths, so the listing is safe to log and show.
+fn payload_listing(payload: &Path) -> String {
+    let mut names: Vec<String> = match fs::read_dir(payload) {
+        Ok(entries) => entries
+            .filter_map(|entry| entry.ok())
+            .map(|entry| entry.file_name().to_string_lossy().into_owned())
+            .collect(),
+        Err(_) => return "(payload directory unreadable)".to_owned(),
+    };
+    names.sort();
+    if names.is_empty() {
+        "(payload directory empty)".to_owned()
+    } else {
+        names.join(", ")
+    }
+}
+
+/// Friendly bilingual failure for an incomplete extracted payload. The old
+/// behaviour surfaced a raw English OS error with a private local path in
+/// the Arabic UI; this says what happened and how to recover instead. The
+/// manual-download note matters because a launcher whose own updater is
+/// broken cannot deliver this fix to itself.
+fn incomplete_payload_error(payload: &Path) -> anyhow::Error {
+    anyhow!(
+        "تعذّر إكمال التحديث: حزمة التثبيت المستخرجة ناقصة (لا يوجد مجلد حزمة الشيدرات). \
+         لم يتغيّر شيء في تثبيتك الحالي. حمّل S.B.T-Setup.exe يدوياً من صفحة الإصدارات \
+         في مستودع S.B.T على GitHub وثبّته مرة واحدة، وبعدها تعمل التحديثات من داخل \
+         اللانشر مجدداً. / Update could not finish: the extracted installer payload is \
+         incomplete (shader pack folder missing). Nothing in your current install was \
+         changed. Download S.B.T-Setup.exe manually from the S.B.T GitHub releases page \
+         and install it once; in-launcher updates will work again afterwards. \
+         Payload contents: {}",
+        payload_listing(payload)
+    )
+}
+
+/// Verify the extract-only payload actually contains a non-empty shader
+/// pack before the inventory/journal steps consume it. NSIS silent mode can
+/// report success while extracting nothing (see `strip_verbatim_prefix`),
+/// so a zero exit status alone is not proof of a usable payload.
+fn validate_extracted_payload(payload: &Path) -> Result<()> {
+    let pack = payload.join("shader-replace");
+    let has_files = fs::read_dir(&pack)
+        .map(|mut entries| entries.next().is_some())
+        .unwrap_or(false);
+    if !pack.is_dir() || !has_files {
+        eprintln!(
+            "S.B.T updater: extracted payload incomplete; contents: {}",
+            payload_listing(payload)
+        );
+        return Err(incomplete_payload_error(payload));
+    }
+    Ok(())
 }
 
 /// Extract the checksum-verified installer payload into a fresh staging
@@ -604,7 +680,7 @@ fn extract_installer_payload(
         .context("Creating update staging directory")?;
     let payload = staging.path().join("payload");
     fs::create_dir(&payload).context("Creating update payload directory")?;
-    let status = std::process::Command::new(installer)
+    let status = std::process::Command::new(strip_verbatim_prefix(&installer.to_string_lossy()))
         .args(installer_extract_args(&payload))
         .status()
         .context("Running verified S.B.T installer in extract-only mode")?;
@@ -613,6 +689,7 @@ fn extract_installer_payload(
         "S.B.T installer extract-only mode failed with {status}"
     );
     ensure_not_cancelled()?;
+    validate_extracted_payload(&payload)?;
     Ok((staging, payload))
 }
 
@@ -740,6 +817,13 @@ fn shader_inventory(file: File) -> Result<BTreeSet<PathBuf>> {
 
 fn shader_inventory_dir(root: &Path) -> Result<BTreeSet<PathBuf>> {
     let dir = root.join("shader-replace");
+    if !dir.is_dir() {
+        eprintln!(
+            "S.B.T updater: shader pack missing from payload; contents: {}",
+            payload_listing(root)
+        );
+        return Err(incomplete_payload_error(root));
+    }
     let mut names = BTreeSet::new();
     let mut stack = vec![dir.clone()];
     while let Some(current) = stack.pop() {
@@ -767,7 +851,9 @@ fn shader_inventory_dir(root: &Path) -> Result<BTreeSet<PathBuf>> {
             names.insert(shader_rel);
         }
     }
-    ensure!(!names.is_empty(), "Release is missing shader-replace");
+    if names.is_empty() {
+        return Err(incomplete_payload_error(root));
+    }
     for name in &names {
         let dxil = Path::new(name.file_name().context("Missing shader name")?).with_extension("dxil");
         ensure!(names.contains(&dxil), "Orphaned shader file {}", name.display());
@@ -1927,6 +2013,56 @@ mod tests {
         assert_eq!(args[1], "/SBTEXTRACT=1");
         assert_eq!(args[2], "/D=C:/S.B.T update/payload");
         assert_eq!(ASSET_NAME, "S.B.T-Setup.exe");
+    }
+
+    #[test]
+    fn verbatim_paths_are_stripped_for_the_external_installer() {
+        // Regression: canonicalize() yields \\?\ paths on Windows, and NSIS
+        // silently extracts nowhere for a verbatim /D= destination, which
+        // surfaced as "Reading extracted shader pack ... os error 3".
+        assert_eq!(
+            strip_verbatim_prefix(r"\\?\C:\Users\ad\AppData\Local\S.B.T\payload"),
+            r"C:\Users\ad\AppData\Local\S.B.T\payload"
+        );
+        assert_eq!(
+            strip_verbatim_prefix(r"\\?\UNC\server\share\S.B.T\payload"),
+            r"\\server\share\S.B.T\payload"
+        );
+        assert_eq!(strip_verbatim_prefix(r"C:\S.B.T\payload"), r"C:\S.B.T\payload");
+        assert_eq!(strip_verbatim_prefix(r"\\server\share"), r"\\server\share");
+        let args = installer_extract_args(Path::new(r"\\?\C:\S.B.T update\payload"));
+        assert_eq!(args[2], r"/D=C:\S.B.T update\payload");
+        let args = installer_extract_args(Path::new(r"\\?\UNC\server\share\payload"));
+        assert_eq!(args[2], r"/D=\\server\share\payload");
+    }
+
+    #[test]
+    fn missing_or_empty_shader_pack_fails_with_friendly_bilingual_error() {
+        let payload = tempfile::tempdir().unwrap();
+        fs::write(payload.path().join("SBT-Launcher.exe"), b"exe").unwrap();
+        for setup in ["missing", "empty"] {
+            if setup == "empty" {
+                fs::create_dir(payload.path().join("shader-replace")).unwrap();
+            }
+            let error = validate_extracted_payload(payload.path())
+                .unwrap_err()
+                .to_string();
+            assert!(error.contains("S.B.T-Setup.exe"), "{error}");
+            assert!(error.contains("يدوياً"), "{error}");
+            assert!(error.contains("manually"), "{error}");
+            assert!(error.contains("SBT-Launcher.exe"), "{error}");
+            assert!(!error.contains("os error 3"), "{error}");
+            let error = shader_inventory_dir(payload.path()).unwrap_err().to_string();
+            assert!(error.contains("manually"), "{error}");
+            assert!(!error.contains("os error 3"), "{error}");
+        }
+        // A payload with a shader pack validates.
+        fs::write(
+            payload.path().join("shader-replace").join("a.pixel.dxil"),
+            b"dxil",
+        )
+        .unwrap();
+        assert!(validate_extracted_payload(payload.path()).is_ok());
     }
 
     #[test]

@@ -13,7 +13,7 @@ fn existing_lock_prefers_write_access_and_can_fall_back_to_read_only() {
     let path = dir.path().join(LOCK);
     fs::write(&path, b"existing").unwrap();
     let writable = lock_install(dir.path()).unwrap();
-    (&writable.file).write_all(b"verified").unwrap();
+    (&writable.files[0]).write_all(b"verified").unwrap();
     drop(writable);
     assert_eq!(fs::read(&path).unwrap(), b"verified");
 

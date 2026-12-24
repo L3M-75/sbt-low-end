@@ -8,14 +8,14 @@ import { defaultUpscalerMode, launchFields, outputSize, segmentedTitleControls }
 import { settingCopy } from '../src/pages/settings/copy.ts'
 
 const source = modules.find(m => m.fileName === 'graphics-presets.ts')
-const names = ['runtimeInstallStatus', 'runtimePercent', 'drawRuntimeProgress', 'frameGenProvider', 'warnNeuralRendering', 'launchHook', 'selectedLaunchHook', 'unlockerRelevant', 'selectedFrameGenProvider', 'neuralRenderingWarning', 'settingValue', 'dlssFgStackState', 'renderPresetRow', 'renderGpuCatalog', 'catalogEntryFor', 'graphicsSummary',
+const names = ['runtimeInstallStatus', 'runtimePercent', 'drawRuntimeProgress', 'frameGenProvider', 'warnNeuralRendering', 'launchHook', 'selectedLaunchHook', 'unlockerRelevant', 'selectedFrameGenProvider', 'neuralRenderingWarning', 'settingValue', 'dlssFgStackState', 'renderPresetRow', 'graphicsSummary',
   'applySetupFix', 'recommendedSetupPreset', 'frameGenerationOptions', 'frameGeneratorNotes', 'selectedRuntimes', 'runtimePlan', 'vendor', 'isTitleModified',
   'renderConsoleProfileControl', 'renderChoices', 'renderSegmentedHtml', 'renderLaunchFieldRow', 'fields',
   'displayChoice', 'renderPlayProfiles', 'renderDlssRuntimeCallouts', 'defaultResolutionLabel', 'formatChoiceLabel']
 const nodes = [
   ...source.statements.filter(node => !ts.isImportDeclaration(node)),
   ...statements.filter(node => ts.isFunctionDeclaration(node) && names.includes(node.name?.text) ||
-    ts.isVariableStatement(node) && ['TITLE_CASE', 'gpuCatalog', 'rtx', 'amd', 'old'].includes(node.declarationList.declarations[0].name.getText())),
+    ts.isVariableStatement(node) && node.declarationList.declarations[0].name.getText() === 'TITLE_CASE'),
 ]
 const script = launcherScript(nodes.map(node => node.getText().replace(/^export /, '')).join('\n'))
 const title = readFileSync(new URL('../../crates/larp-game/src/settings.rs', import.meta.url), 'utf8')

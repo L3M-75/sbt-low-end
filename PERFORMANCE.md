@@ -40,8 +40,8 @@ rules are:
 - Series S console profile for low-end presets.
 - DLSS on NVIDIA; FSR on AMD and other non-NVIDIA paths that reach the
   upscaler. XeSS is only selected where the existing runtime path supports it.
-- Frame generation and the MFG unlocker off in Ultra Low, Safe 2060, and
-  Balanced 2060 Super, so those measured frame rates are native rendered
+- Frame generation and the MFG unlocker off in Potato, Ultra Low, Safe 2060,
+  and Balanced 2060 Super, so those measured frame rates are native rendered
   frames and VRAM is not spent on generated frames. Balanced 3060, Balanced,
   and Quality use smart 2× frame generation only when the existing runtime
   stack reports it ready; benchmark comparisons must state this explicitly.
@@ -49,9 +49,9 @@ rules are:
   presets.
 - Full shader preparation and lazy pipelines off, trading a longer first
   preparation for fewer first-visit compilation hitches.
-- Async compute on and a conservative frame cap for frame pacing. Ultra Low
-  and Safe 2060 also enable VSync and the performance overlay; higher presets
-  leave VSync off.
+- Async compute on and a conservative frame cap for frame pacing. Potato,
+  Ultra Low, Safe 2060, and Balanced 2060 Super also enable VSync and the
+  performance overlay; higher presets leave VSync off.
 - Texture detail, draw scale, crowd density, traffic density, resolution,
   and upscaler mode reduced together instead of relying on one aggressive
   setting.
@@ -63,19 +63,25 @@ Preset intent:
 
 | Preset | Exact starting values |
 | --- | --- |
-| **Ultra Low** | Series S · 1280×720 · Performance upscaling · textures 2 levels down · 50% draw · 40% crowd/traffic · 30 FPS cap · frame generation off · effects off · VSync + overlay on. |
-| **Safe 2060** | Series S · 1920×1080 · Performance upscaling · textures 1 level down · 50% draw · 50% crowd/traffic · 40 FPS cap · frame generation off · effects off · VSync + overlay on. |
-| **Balanced 2060 Super** | Series S · 1920×1080 · Balanced upscaling · textures 1 level down · 70% draw · 50% crowd/traffic · 60 FPS cap · frame generation off · effects off. |
+| **Max FPS** | Upscaling-only parity preset: Performance upscaling · textures 1 level down · 50% draw · 40% crowd/traffic · smart frame generation. Console profile, resolution, frame cap, and effects unchanged. |
+| **Performance** | Upscaling-only parity preset: Balanced upscaling · full textures · 70% draw · 50% crowd/traffic · smart frame generation. Console profile, resolution, frame cap, and effects unchanged. |
+| **Potato** | Series S · 1280×720 · Performance upscaling · textures 2 levels down (quarter) · 40% draw · 20% crowd/traffic · 30 FPS cap · frame generation off · effects off · VSync + overlay on. |
+| **Ultra Low** | Series S · 1280×720 · Performance upscaling · textures 2 levels down (quarter) · 50% draw · 40% crowd/traffic · 30 FPS cap · frame generation off · effects off · VSync + overlay on. |
+| **Safe 2060** | Series S · 1920×1080 · Performance upscaling · textures 1 level down (half) · 50% draw · 50% crowd/traffic · 40 FPS cap · frame generation off · effects off · VSync + overlay on. |
+| **Balanced 2060 Super** | Series S · 1920×1080 · Performance upscaling · textures 1 level down (half) · 50% draw · 30% crowd/traffic · 30 FPS cap · frame generation off · effects off · VSync + overlay on. Retuned in 0.1.1/0.1.2 after real RTX 2060 Super tests (20–26 FPS, then 23 FPS); stable 30 still needs on-device confirmation. |
 | **Balanced 3060** | Series S · 1920×1080 · Quality upscaling · full textures · 80% draw · 75% crowd/traffic · 60 FPS cap · smart 2× frame generation. RTX 3060 8 GB should start at Balanced 2060 Super instead. |
 | **Balanced** | Series X · Auto resolution · Quality upscaling · full textures · 80% draw · 75% crowd/traffic · 60 FPS cap · smart 2× frame generation. This is not a low-end preset. |
 | **Quality** | Series X · Auto resolution · Ultra Quality upscaling · full textures · 100% draw/density · no frame cap · smart 2× frame generation. Ray Reconstruction/Neural Rendering/Frame Warp are left as the user chose them. |
 
-All presets use full shader preparation, lazy pipelines off, async compute
-on, and default LOD scale. Except for Quality, Ray Reconstruction, Neural
-Rendering, and Frame Warp are forced off. AMD recommendations stay
-conservative because AMD is experimental: Ultra Low at 8 GB-class VRAM,
-Balanced 2060 Super values at 12 GB-class, and Balanced 3060 values above
-that; Quality is never auto-recommended for AMD.
+The full presets (Potato through Quality) use full shader preparation, lazy
+pipelines off, async compute on, and default LOD scale; Max FPS and
+Performance are upscaling-only parity presets and change none of those.
+Except for Quality, Ray Reconstruction, Neural Rendering, and Frame Warp are
+forced off. Per-card starting presets live in the launcher's Default
+settings by GPU list (`launcher/src/gpu-catalog.ts`); AMD entries stay
+conservative because AMD is experimental — Potato for RX 6400/6500 XT class,
+Balanced 2060 Super values for RX 6600/7600 class, Balanced 3060 or Balanced
+values above that, and Quality is never auto-recommended for AMD.
 
 ## Safe Mode and recovery
 

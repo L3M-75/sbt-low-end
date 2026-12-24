@@ -1,13 +1,13 @@
 # Changelog
 
-## 0.1.4 (prepared 2026-12-22, publishing at the scheduled check)
+## 0.1.4
 
-- New **Default settings by GPU** list in Settings: every card from strongest to weakest (RTX 5090 down to GTX 1050 Ti / RX 5500 XT / Intel Arc A380) with its recommended starting preset. The detected card is highlighted, its preset stays marked Recommended, applying is the player's choice, and every option remains manually adjustable. Cards without a proven compatibility path in this build (AMD RDNA 2+ untested here, GTX including GTX 1080, RDNA 1 and older, Intel) are labelled **Unsupported or experimental** under their name instead of being promised as working.
-- Smooth frame pacing core adapted from upstream Vodka v0.9.0 (adaptive blocking-flip pacing, on by default, `LARP_FRAME_PACING=0` disables): the flip wait adapts to measured frame times for steadier presentation. The later upstream pacing refinements (VSync divisor holds, suspending pacing during effective Frame Generation, triple back buffers) depend on presentation modules this build does not have yet and are documented as remaining, not silently dropped. No FPS or smoothness claim before measurement on the owner's RTX 2060 Super.
-- Invalid saved launcher settings are repaired on load instead of blocking every save and the Play button (adapted from upstream #4893): unknown console/resolution/DLSS/prepare/theme values and out-of-range budgets reset to safe defaults, valid choices are untouched.
-- A bad line in the bindings file no longer disables keyboard and mouse (adapted from upstream #5182).
-- Still remaining from upstream v0.9.0, documented for later cycles: full presentation line, built-in benchmark tab, maximized-window taskbar clamp, unreadable-config preservation (conflicts with the settings repair above), texture sharpness/16x AF.
-- No "standard lighting" (no ray tracing) toggle was added for GTX 16-series cards, after checking the core: the title's lighting is built on hardware ray tracing (RTGI/reflections), and the core's existing `LARP_RT=off` path only traces against an empty TLAS, which upstream documented as broken indoor lighting and blown-out bloom — it is not a standard-lighting fallback. It also cannot help GTX 16-series cards, which lack the D3D12 ray-tracing tier 1.1 inline ray queries the translated programs require, so those cards stay labelled **Unsupported or experimental** rather than getting a toggle that promises what it cannot do.
+Fresh update built on the 0.1.3 base. The problem updates published after 0.1.3 were withdrawn, and this release restarts the line cleanly from 0.1.3.
+
+- Fixed the in-launcher updater failing with `shader-replace ... os error 3`: Windows verbatim paths are now stripped before handing the extract folder to the installer, the extracted payload is validated (a non-empty `shader-replace` folder is required), and an incomplete payload now shows a clear Arabic/English message with manual-download recovery instead of a raw OS error. The same fix repairs rollback installs, which share the extract path.
+- **Roll back to an older version** is now an explicit entry in the Updates section and version menu (Arabic: الرجوع إلى إصدار أقدم). It lists older S.B.T releases, downloads and SHA-256-verifies the chosen installer, and preserves settings, saves, mods, shader cache, and game files. The confirmation warns that older versions may ignore newer settings, the shader cache may need re-preparation, and rolling back to 0.1.3 or older brings back the old updater bug. The version rolled back from is marked skipped so the older launcher does not immediately re-offer it.
+- `PERFORMANCE.md` preset table corrected to match the launcher presets.
+- No FPS change is claimed in this release; performance work continues with like-for-like measurement.
 
 ## 0.1.3
 

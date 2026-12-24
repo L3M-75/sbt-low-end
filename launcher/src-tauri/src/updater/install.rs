@@ -643,7 +643,7 @@ mod tests {
                 ),
             ],
             launcher: Some(b"new launcher".to_vec()),
-            vodka: true,
+            core: true,
         }
     }
 

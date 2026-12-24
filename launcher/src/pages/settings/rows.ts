@@ -155,7 +155,7 @@ export function renderSection(section: Section, filtering: boolean): string {
             : `<p class="setting-desc" role="status">${tx('Coming soon')}</p>`
           : `<button class="btn" data-action="check-update">${icons.refresh}${tx('Check for updates')}</button>
             ${state.updateInfo?.updateAvailable ? `<button class="btn primary" data-action="review-update">${icons.download}${tx('Download & install v{0}', state.updateInfo.latestVersion)}</button>` : ''}
-            <button class="btn" data-action="previous-versions">${icons.revert}${tx('Other versions')}</button>`
+            <button class="btn" data-action="previous-versions">${icons.revert}${tx('Roll back to an older version')}</button>`
       const autoCheck = state.config.autoCheckUpdates !== false
       return `<div class="version-view">
         <h2>${tx('Installed v{0}', state.boot.appVersion)}</h2>

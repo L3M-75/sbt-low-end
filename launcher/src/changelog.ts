@@ -10,16 +10,16 @@ export const releaseHistory: ReleaseEntry[] = [
   {
     version: '0.1.4',
     en: [
-      'New Default settings by GPU list in Settings: every card from strongest to weakest with its recommended starting preset, your detected card highlighted. Applying is your choice and every option stays adjustable by hand.',
-      'Cards without a proven compatibility path in this build, including GTX 1080, are labelled Unsupported or experimental under their name instead of being promised as working.',
-      'Smooth frame pacing from the upstream v0.9.0 line is now in: the frame flip wait adapts to measured frame times for steadier presentation. It still needs measurement on your PC before any smoothness claim.',
-      'Invalid saved settings are repaired on load instead of blocking saves and the Play button, and one bad bindings line no longer disables keyboard and mouse.',
+      'Fresh update built on the 0.1.3 base: the problem updates after 0.1.3 were withdrawn and the line restarts cleanly from here.',
+      'Fixed the updater error that stopped in-launcher updates with a shader-replace path message (os error 3). The extracted update is now checked before installing, and if anything is missing you get a clear message with a manual-download option instead of a raw system error.',
+      'New clear option in Updates: Roll back to an older version. Pick an older S.B.T release and it installs from inside the launcher, keeping your settings, saves, mods and game files. The shader cache may need re-preparation, so the first launch after rolling back can be slower.',
+      'No FPS change is claimed in this release.',
     ],
     ar: [
-      'قائمة جديدة «الإعدادات الافتراضية حسب الكرت» في الإعدادات: كل الكروت من الأقوى إلى الأضعف مع البريست الموصى به لكل كرت، وكرتك المكتشف مميز. التطبيق اختيارك وكل خيار يبقى قابلاً للتعديل يدوياً.',
-      'الكروت التي لا تملك مسار توافق مثبتاً في هذا البيلد، ومنها GTX 1080، مكتوب تحتها «غير مدعوم أو تجريبي» بدل الوعد بأنها تعمل.',
-      'سلاسة الإطارات من خط الأساس v0.9.0 صارت موجودة: انتظار قلب الإطار يتكيف مع أزمنة الإطارات المقاسة لعرض أثبت. وتحتاج قياساً على جهازك قبل أي ادعاء سلاسة.',
-      'الإعدادات المحفوظة غير الصالحة تُصلح عند التحميل بدل أن تمنع الحفظ وزر اللعب، وسطر واحد خاطئ في ملف الأزرار لم يعد يعطّل الكيبورد والماوس.',
+      'تحديث جديد مبني على أساس 0.1.3: سُحبت التحديثات التي بعد 0.1.3 وكانت فيها مشاكل، والخط يبدأ نظيفًا من هنا.',
+      'أُصلح خطأ المحدّث الذي كان يوقف التحديث من داخل المشغّل برسالة مسار shader-replace ‏(os error 3). الآن يُفحص التحديث المستخرج قبل التثبيت، وإذا نقص شيء تظهر رسالة واضحة مع خيار التحميل اليدوي بدل خطأ نظام خام.',
+      'خيار واضح جديد في التحديثات: الرجوع إلى إصدار أقدم. اختر إصدار S.B.T أقدم فيُثبّت من داخل المشغّل، مع حفظ إعداداتك وحفظك وموداتك وملفات اللعبة. قد يحتاج كاش الشيدر إلى إعادة تجهيز، فيكون أول تشغيل بعد الرجوع أبطأ.',
+      'لا يُدّعى أي تغيير في FPS في هذا الإصدار.',
     ],
   },
   {

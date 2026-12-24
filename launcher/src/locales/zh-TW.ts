@@ -2305,8 +2305,6 @@ export default {
   "Series S · 1920×1080 · Balanced upscaling · half textures · 70% draw · 50% density · 60 FPS cap with VSync · frame generation off.": "Series S · 1920×1080 · Balanced 超分 · 一半紋理 · 繪製 70% · 密度 50% · 60 FPS 上限 · 幀生成關閉。 VSync.",
   "Click menus and drag the map with the mouse. In game, F6 locks or unlocks the mouse cursor; the mouse starts captured for aiming.": "用滑鼠點選選單並拖曳地圖。",
   "Series S · 1920×1080 · Performance upscaling · half textures · 50% draw · 30% density · 30 FPS cap with VSync · frame generation off.": "Series S · 1920×1080 · Performance upscaling · half textures · 50% draw · 30% density · 30 FPS cap with VSync · frame generation off.",
-  "Default settings by GPU": "Default settings by GPU",
-  "Your GPU": "Your GPU",
-  "Unsupported or experimental": "Unsupported or experimental",
-  "Every card from strongest to weakest with its recommended starting preset. Your detected card is highlighted and its preset is marked Recommended above. Applying a preset is your choice, and every option stays adjustable by hand afterwards. Cards labelled Unsupported or experimental have no proven compatibility path in this build, so no preset can promise they will run.": "Every card from strongest to weakest with its recommended starting preset. Your detected card is highlighted and its preset is marked Recommended above. Applying a preset is your choice, and every option stays adjustable by hand afterwards. Cards labelled Unsupported or experimental have no proven compatibility path in this build, so no preset can promise they will run.",
+  "Roll back to an older version": "回復到舊版本",
+  "This replaces S.B.T and its launcher. Your settings, saves, mods and game files stay in place. Older versions may ignore newer settings, and the shader cache may need re-preparation, so the first launch can be slower. Rolling back to 0.1.3 or older also brings back the old updater bug, so updating again afterwards may need the manual installer once.": "這將取代 S.B.T 及其啟動器。您的設定、存檔、模組和遊戲檔案將保留。舊版本可能會忽略較新的設定，著色器快取可能需要重新準備，因此首次啟動可能會較慢。回復到 0.1.3 或更早版本還會帶回舊的更新程式錯誤，因此之後再次更新可能需要手動安裝程式一次。",
 } satisfies Record<string, string>

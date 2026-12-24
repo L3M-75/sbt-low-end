@@ -97,7 +97,7 @@ function updateMenu(): string {
         <span>${tx('Automatic updates')}</span>
       </label>
       <p>${tx('When on, S.B.T downloads, verifies and installs a new version by itself when the launcher opens, then restarts. Skipped versions are still skipped.')}</p>
-      <button type="button" data-action="previous-versions" id="menu-versions">${icons.revert}${tx('Other versions')}</button>
+      <button type="button" data-action="previous-versions" id="menu-versions">${icons.revert}${tx('Roll back to an older version')}</button>
       <p role="status" id="update-result" hidden></p>`}
     </div>`
 }
@@ -333,7 +333,7 @@ async function showPreviousVersions(): Promise<void> {
   dialog.className = 'version-picker'
   dialog.setAttribute('aria-labelledby', 'version-title')
   dialog.innerHTML = `
-    <h2 id="version-title">${tx('Previous versions')}</h2>
+    <h2 id="version-title">${tx('Roll back to an older version')}</h2>
     <p role="status">${tx('Loading versions…')}</p>
     <div class="select-wrap" hidden>
       <select class="select-native" aria-label="${tx('Choose a version')}"></select>
@@ -378,7 +378,7 @@ async function showPreviousVersions(): Promise<void> {
       const version = picker.value
       if (!versions.some(v => v.latestVersion === version)) return
       title.textContent = t('Install S.B.T v{0}?', version)
-      status.textContent = t('This replaces S.B.T and its launcher. Your game and saves stay in place. Older versions may ignore newer settings.')
+      status.textContent = t('This replaces S.B.T and its launcher. Your settings, saves, mods and game files stay in place. Older versions may ignore newer settings, and the shader cache may need re-preparation, so the first launch can be slower. Rolling back to 0.1.3 or older also brings back the old updater bug, so updating again afterwards may need the manual installer once.')
       closeDropdown(dialog)
       picker.parentElement!.hidden = true
       next.textContent = t('Install and restart')
@@ -430,6 +430,12 @@ async function installUpdate(version?: string): Promise<void> {
   views.updateChrome()
   try {
     if (state.runtimeAuto?.active) await state.runtimeAuto.stop()
+    // Rolling back: mark the version being left as skipped, so the older
+    // launcher does not immediately re-offer it. A manual check still finds it.
+    if (version && state.boot.appVersion) {
+      state.skippedVersion = state.boot.appVersion
+      await saveConfig(undefined, { key: 'skippedUpdateVersion', value: state.boot.appVersion })
+    }
     await flushPendingWrites()
     await invoke<UpdateInfo>('install_update', { larpExe: state.config.paths.larpExe, version: version ?? null })
   } catch (error) {

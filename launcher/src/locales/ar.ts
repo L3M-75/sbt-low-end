@@ -1670,6 +1670,8 @@ export default {
   "Motion blur and depth of field {0}": "ضبابية الحركة وعمق المجال: {0}",
   "Native": "الدقة الأصلية",
   "Other versions": "إصدارات أخرى",
+  "Roll back to an older version": "الرجوع إلى إصدار أقدم",
+  "This replaces S.B.T and its launcher. Your settings, saves, mods and game files stay in place. Older versions may ignore newer settings, and the shader cache may need re-preparation, so the first launch can be slower. Rolling back to 0.1.3 or older also brings back the old updater bug, so updating again afterwards may need the manual installer once.": "سيتم استبدال S.B.T والمشغّل. ستبقى إعداداتك وملفات الحفظ والمودات وملفات اللعبة في مكانها. قد تتجاهل الإصدارات القديمة بعض الإعدادات الجديدة، وقد يحتاج كاش الشيدر إلى إعادة تجهيز، فيكون أول تشغيل أبطأ. الرجوع إلى 0.1.3 أو أقدم يعيد أيضًا خطأ المحدّث القديم، فقد تحتاج التحديث بعده بالمثبّت اليدوي مرة واحدة.",
   "Play now (may stutter)": "العب الآن (قد يحدث تقطّع)",
   "Play when done": "اللعب بعد التجهيز",
   "Prepare & play": "تجهيز المظللات واللعب",
@@ -2073,8 +2075,4 @@ export default {
   "Series S · 1920×1080 · Balanced upscaling · half textures · 70% draw · 50% density · 60 FPS cap with VSync · frame generation off.": "Series S · 1920×1080 · رفع دقة Balanced · نصف الخامات · رسم 70% · كثافة 50% · حد 60 إطارًا مع VSync · توليد الإطارات متوقف.",
   "Click menus and drag the map with the mouse. In game, F6 locks or unlocks the mouse cursor; the mouse starts captured for aiming.": "استخدم الماوس للنقر في القوائم وسحب الخريطة. داخل اللعبة، F6 يقفل مؤشر الماوس أو يحرره؛ والماوس يبدأ مقفلاً للتصويب.",
   "Series S · 1920×1080 · Performance upscaling · half textures · 50% draw · 30% density · 30 FPS cap with VSync · frame generation off.": "Series S · 1920×1080 · رفع دقة Performance · نصف الخامات · رسم 50% · كثافة 30% · حد 30 إطارًا مع VSync · توليد الإطارات متوقف.",
-  "Default settings by GPU": "الإعدادات الافتراضية حسب الكرت",
-  "Your GPU": "كرتك",
-  "Unsupported or experimental": "غير مدعوم أو تجريبي",
-  "Every card from strongest to weakest with its recommended starting preset. Your detected card is highlighted and its preset is marked Recommended above. Applying a preset is your choice, and every option stays adjustable by hand afterwards. Cards labelled Unsupported or experimental have no proven compatibility path in this build, so no preset can promise they will run.": "كل الكروت من الأقوى إلى الأضعف مع البريست الموصى به لكل كرت كنقطة بداية. كرتك المكتشف مميز، وبريسته معلّم بـ«موصى به» في الأعلى. تطبيق أي بريست اختيارك، وكل خيار يبقى قابلاً للتعديل يدوياً بعدها. الكروت المكتوب تحتها «غير مدعوم أو تجريبي» لا تملك مسار توافق مثبتاً في هذا البيلد، فلا بريست يعد بأنها ستعمل.",
 } satisfies Record<string, string>
