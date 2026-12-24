@@ -2,14 +2,15 @@
 
 ## العربية
 
-تحديث جديد مبني على أساس **0.1.3** النظيف. التحديثات التي نُشرت بعد 0.1.3 وكانت فيها مشاكل سُحبت، وهذا الإصدار يبدأ الخط من جديد من 0.1.3.
+دفعة ثبات. فُحص الأساس Vodka بتاريخ 2026-12-24 وآخر إصدار عنده ما زال v0.9.2؛ أُخذت منه الحمايات القابلة للفصل مع حفظ الحقوق، وأُجّلت بنود بث الخامات وإيقاع الإطارات وإصلاحات الشيدر البصرية لدفعات مقاسة على جهاز المالك.
 
 ### ما الجديد؟
 
-- **إصلاح خطأ المحدّث:** كان التحديث من داخل المشغّل يفشل أحيانًا برسالة `shader-replace ... os error 3`. سببها مسارات ويندوز الخاصة التي كانت تصل للمثبّت كما هي. الآن تُنظّف المسارات قبل الاستخراج، ويُفحص التحديث المستخرج قبل التثبيت، وإذا نقص شيء تظهر رسالة واضحة بالعربية والإنجليزية مع خيار التحميل اليدوي بدل خطأ نظام خام.
-- **الرجوع إلى إصدار أقدم:** خيار واضح جديد في قسم التحديثات وقائمة الإصدار. اختر إصدار S.B.T أقدم فيُنزّل ويُتحقق منه بـ SHA-256 ويُثبّت من داخل المشغّل، مع حفظ إعداداتك ومسار مجلد اللعبة واللغة والبريستات والحفظ والمودات والاختصارات. قد يحتاج كاش الشيدر إلى إعادة تجهيز، فيكون أول تشغيل بعد الرجوع أبطأ. والرجوع إلى 0.1.3 أو أقدم يعيد خطأ المحدّث القديم، فقد تحتاج التحديث بعده بالمثبّت اليدوي مرة واحدة.
-- إذا كنت على نسخة فيها خطأ المحدّث وفشل التحديث من داخل المشغّل، ثبّت هذا الإصدار يدويًا من رابط التحميل المباشر فوق مجلدك الحالي كما هو؛ لا تحذف شيئًا ولا تمسّ ملفات اللعبة. بعد تثبيت 0.1.4 تعود التحديثات من داخل المشغّل طبيعية.
-- لا يُدّعى أي تغيير في FPS في هذا الإصدار؛ عمل الأداء مستمر بالقياس قبل/بعد على نفس الظروف.
+- **بدء أسرع للشيدرز عند تغيير الإعدادات:** تغيير توليد الإطارات أو وضع اليد أو لغة الأوفرلاي أو مجلدات التشغيل والكاش واللعبة لم يعد يبطل قائمة بدء التشغيل الدافئة، فلا تُعاد قائمة الأنابيب عند الفتح بعد كل تغيير صغير. إعدادات البريستات الافتراضية كما هي حتى يكتمل قياس A/B: بريستات الأجهزة الضعيفة تجهّز كاملة لتقليل التقطيع داخل اللعب مقابل ثوانٍ عند الفتح.
+- **حماية كاش شيدر NVIDIA عند الفتح:** خيار جديد `LARP_DRIVER_CACHE_WARM=0|1|auto` والافتراضي `auto`. عند قلة الذاكرة الحرة يُتخطى فحص الكاش القسري عند بدء التشغيل، فلا تدفع الأجهزة الضعيفة ثمن مسح كاش مُعطِّل عند الفتح.
+- **تقوية التحديث والرجوع:** الرجوع لإصدار أقدم بدون مسار نواة محفوظ يجد الآن `vodka.exe` القديم بجانب المشغّل بدل أن يفشل، واختبارات المحدّث السبع المتعثرة صارت تؤكد سلوك التثبيت الرسمي بأسماء S.B.T.
+- **تقرير قياس أكمل:** ملاحظات القياس اليدوية تطلب الآن 0.1% low FPS وتباين زمن الإطار ووقت تحميل الشيدرز عند الفتح الدافئ وأول فتح بعد التحديث.
+- إعداداتك وحفظك وموداتك وكاش الشيدرز وملفات اللعبة محفوظة. أول تشغيل بعد التحديث يحدّث قائمة بدء التشغيل مرة واحدة. لا يُدّعى أي تغيير في FPS.
 
 ### التحميل
 
@@ -22,14 +23,15 @@
 
 ## English
 
-A fresh update built on the clean **0.1.3** base. The problem updates published after 0.1.3 were withdrawn, and this release restarts the line from 0.1.3.
+A stability batch. Upstream Vodka was checked on 2026-12-24 and its latest is still v0.9.2; separable safeguards were adapted with credits kept, while texture streaming, frame pacing, and the visual shader fixes are deferred to batches measured on the owner's PC.
 
 ### What's new?
 
-- **Updater fix:** in-launcher updates could fail with `shader-replace ... os error 3`, caused by Windows verbatim paths reaching the installer unchanged. Paths are now cleaned before extraction, the extracted update is validated before installing, and if anything is missing you get a clear Arabic/English message with a manual-download option instead of a raw system error.
-- **Roll back to an older version:** a new explicit option in the Updates section and version menu. Pick an older S.B.T release and it downloads, SHA-256-verifies, and installs from inside the launcher, preserving your settings, game-folder path, language, presets, saves, mods, and shortcuts. The shader cache may need re-preparation, so the first launch after rolling back can be slower. Rolling back to 0.1.3 or older brings back the old updater bug, so updating again afterwards may need the manual installer once.
-- If you are on a version with the updater bug and the in-launcher update fails, install this release manually from the direct download over your current folder as-is; do not delete anything and do not touch your game files. After 0.1.4 is installed, in-launcher updates work normally again.
-- No FPS change is claimed in this release; performance work continues with before/after measurement under identical conditions.
+- **Faster shader startup after settings changes:** changing frame generation, controller mode, overlay language, or runtime/cache/game folders no longer invalidates the warm startup pipeline list, so small changes stop replaying it at launch. Preset defaults are unchanged pending A/B measurement: low-end presets still prepare fully, trading startup seconds for fewer in-game hitches.
+- **NVIDIA driver shader-cache safeguard:** new `LARP_DRIVER_CACHE_WARM=0|1|auto`, default `auto`. With low free-memory headroom the forced startup cache probe is skipped, so weak PCs do not pay a blocking cache walk at launch.
+- **Updater/rollback hardening:** rolling back with no saved core path now finds a pre-rename `vodka.exe` beside the launcher instead of failing, and the seven long-failing updater tests now assert the canonical S.B.T install semantics.
+- **Fuller benchmark report:** manual notes now ask for 0.1% low FPS, frame-time variance/p99, and warm vs first-after-update startup shader-load seconds.
+- Your settings, saves, mods, shader cache, and game files are preserved. The first launch after updating still refreshes the startup pipeline list once. No FPS change is claimed.
 
 ### Download
 

@@ -527,9 +527,21 @@ impl<'a> Journal<'a> {
 // on install. With a custom runner name they
 // would leave the configured runtime unchanged and downgrade only the launcher.
 // Read the saved path without Config::load, which may migrate and rewrite it.
+/// The core beside the running launcher: the canonical name once the
+/// rename has landed, the legacy name on a pre-rename install that has not
+/// updated yet. Canonical wins when both exist.
+fn adjacent_core(current: &Path) -> PathBuf {
+    let canonical = current.with_file_name(crate::config::CORE_EXE);
+    if canonical.is_file() {
+        return canonical;
+    }
+    let legacy = current.with_file_name(crate::config::LEGACY_CORE_EXE);
+    if legacy.is_file() { legacy } else { canonical }
+}
+
 pub(super) fn rollback_root(base: &Path, current: &Path, selected: &Path) -> Result<PathBuf> {
     let core = if selected.as_os_str().is_empty() {
-        current.with_file_name(crate::config::CORE_EXE)
+        adjacent_core(current)
     } else {
         selected.to_owned()
     };
@@ -559,7 +571,7 @@ pub(super) fn rollback_root(base: &Path, current: &Path, selected: &Path) -> Res
     // With no saved path only the adjacent runner is implied. In particular,
     // losing a previously verified external selection must cancel the install.
     let expected = if saved.as_os_str().is_empty() {
-        current.with_file_name(crate::config::CORE_EXE)
+        adjacent_core(current)
     } else {
         saved
     };
@@ -633,9 +645,11 @@ mod tests {
     use super::*;
 
     fn package() -> Package {
+        // Post-unpack form: legacy payload names are already canonicalized
+        // to the S.B.T names by `unpack`.
         Package {
             entries: vec![
-                ("vodka.exe".into(), b"new core".to_vec()),
+                ("sbt.exe".into(), b"new core".to_vec()),
                 ("scripts/get-runtimes.ps1".into(), b"new script".to_vec()),
                 (
                     "shader-replace/0123456789abcdef.pixel.dxil".into(),
@@ -734,7 +748,7 @@ mod tests {
         let root = dir.path();
         let current = root.join("portable.exe");
         let canonical = root.join(crate::config::LAUNCHER_EXE);
-        let core = root.join("vodka.exe");
+        let core = root.join("sbt.exe");
         let shaders = root.join("shader-replace");
         fs::write(&current, b"portable").unwrap();
         fs::write(&canonical, b"installed").unwrap();
@@ -748,7 +762,7 @@ mod tests {
         assert!(error.to_string().contains("Not a directory"));
         assert_eq!(fs::read(&shaders).unwrap(), b"obstruction");
         fs::remove_file(&shaders).unwrap();
-        assert!(attempt().unwrap_err().to_string().contains("vodka.exe"));
+        assert!(attempt().unwrap_err().to_string().contains("sbt.exe"));
         assert_eq!(fs::read(&core).unwrap(), b"original");
         drop(locked);
 
@@ -859,7 +873,7 @@ mod tests {
         let current = root.join("vodka-launcher.exe");
         fs::write(&current, b"old").unwrap();
         let err = apply(package(), root, Some(&current), |_| {
-            fs::remove_file(root.join("vodka.exe"))?;
+            fs::remove_file(root.join("sbt.exe"))?;
             bail!("launch failed")
         })
         .unwrap_err();
@@ -881,7 +895,7 @@ mod tests {
     fn check_blocked_restore(separate: bool, lock_original: bool) {
         let dir = tempfile::tempdir().unwrap();
         let root = dir.path();
-        let core = root.join("vodka.exe");
+        let core = root.join("sbt.exe");
         let portable = tempfile::tempdir().unwrap();
         let launcher_dir = if separate { portable.path() } else { root };
         let current = launcher_dir.join("vodka-launcher.exe");
@@ -992,12 +1006,19 @@ mod tests {
             fs::create_dir_all(path.parent().unwrap()).unwrap();
             fs::write(path, name).unwrap();
         }
+        // The pre-rename launcher hands over to the canonical name, and
+        // both copies carry the new launcher.
         apply(package(), root, Some(&current), |path| {
-            assert_eq!(path, current);
+            assert_eq!(path, root.join(crate::config::LAUNCHER_EXE));
             Ok(())
         })
         .unwrap();
         assert_eq!(fs::read(&current).unwrap(), b"new launcher");
+        assert_eq!(
+            fs::read(root.join(crate::config::LAUNCHER_EXE)).unwrap(),
+            b"new launcher"
+        );
+        assert_eq!(fs::read(root.join("sbt.exe")).unwrap(), b"new core");
         assert_eq!(
             fs::read(append_suffix(&current, ".old")).unwrap(),
             b"old launcher"
@@ -1026,13 +1047,16 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let root = dir.path();
         let current = root.join("vodka-launcher.exe");
-        let core = root.join("vodka.exe");
+        let core = root.join("sbt.exe");
         fs::write(&current, b"previous launcher").unwrap();
         fs::write(&core, b"previous runtime").unwrap();
         let config = root.join("launcher-config.json");
         fs::write(&config, b"preserve me").unwrap();
         apply(package, root, Some(&current), |target| {
-            ensure!(target == current, "Wrong restart path");
+            ensure!(
+                target == root.join(crate::config::LAUNCHER_EXE),
+                "Wrong restart path"
+            );
             history::verify_pair(&tag, &fs::read(&core)?, &fs::read(target)?)
         })
         .unwrap();

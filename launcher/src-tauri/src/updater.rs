@@ -1474,8 +1474,13 @@ mod tests {
                 assert_eq!(fs::read(exe).unwrap(), b"replacement");
                 Ok(())
             }).unwrap();
-            assert_eq!(fs::read(base.join("vodka.exe")).unwrap(), b"replacement");
-            assert_eq!(fs::read(base.join("vodka-launcher.exe")).unwrap(), b"replacement");
+            assert_eq!(fs::read(base.join("sbt.exe")).unwrap(), b"replacement");
+            assert_eq!(
+                fs::read(base.join(crate::config::LAUNCHER_EXE)).unwrap(),
+                b"replacement"
+            );
+            // The pre-rename core is retired, not left beside the new one.
+            assert!(!base.join("vodka.exe").exists());
             assert!(!base.join("launcher-config.json").exists());
         }
     }
@@ -1488,12 +1493,13 @@ mod tests {
             let current = base.join("portable.exe");
             let config = base.join("launcher-config.json");
             let runner = base.join("separate/larp.exe");
-            let core = runner.with_file_name("vodka.exe");
-            let launcher = runner.with_file_name("vodka-launcher.exe");
+            let core = runner.with_file_name("sbt.exe");
+            let launcher = runner.with_file_name(crate::config::LAUNCHER_EXE);
             fs::create_dir(base.join("separate")).unwrap();
             fs::write(&runner, b"legacy").unwrap();
             fs::write(&current, b"portable").unwrap();
             fs::write(&launcher, b"old launcher").unwrap();
+            fs::write(runner.with_file_name("vodka.exe"), b"old core").unwrap();
             let mut before = b"\xef\xbb\xbf".to_vec();
             serde_json::to_writer(&mut before, &serde_json::json!({
                 "paths": {"larpExe": runner}, "futureSetting": true
@@ -1666,13 +1672,26 @@ mod tests {
 
     #[test]
     fn legacy_core_archive_still_installs() {
+        // A core-only archive is incomplete and rejected; a paired legacy
+        // archive installs under the canonical S.B.T names.
         let dir = tempfile::tempdir().unwrap();
         let mut writer = zip::ZipWriter::new(tempfile::tempfile().unwrap());
         writer.start_file("larp.exe", SimpleFileOptions::default()).unwrap();
         writer.write_all(b"legacy").unwrap();
+        assert!(apply_archive(writer.finish().unwrap(), dir.path()).is_err());
+        assert!(!dir.path().join("sbt.exe").exists());
+
+        let mut writer = zip::ZipWriter::new(tempfile::tempfile().unwrap());
+        writer.start_file("larp.exe", SimpleFileOptions::default()).unwrap();
+        writer.write_all(b"legacy").unwrap();
+        writer
+            .start_file("vodka-launcher.exe", SimpleFileOptions::default())
+            .unwrap();
+        writer.write_all(b"launcher").unwrap();
         let (launcher, migrated) = apply_archive(writer.finish().unwrap(), dir.path()).unwrap();
-        assert!(launcher.is_none() && !migrated);
-        assert_eq!(fs::read(dir.path().join("larp.exe")).unwrap(), b"legacy");
+        assert_eq!(launcher.as_deref(), Some(b"launcher".as_slice()));
+        assert!(migrated);
+        assert_eq!(fs::read(dir.path().join("sbt.exe")).unwrap(), b"legacy");
     }
 
     #[test]
@@ -1896,7 +1915,8 @@ mod tests {
             apply_archive(File::open(&zip_path).unwrap(), dir.path()).unwrap();
         assert!(installed_vodka);
         assert_eq!(launcher.as_deref(), Some(b"NEW-LAUNCHER".as_slice()));
-        assert_eq!(fs::read(dir.path().join("vodka.exe")).unwrap(), b"NEW-VODKA-CORE");
+        assert_eq!(fs::read(dir.path().join("sbt.exe")).unwrap(), b"NEW-VODKA-CORE");
+        assert!(!dir.path().join("vodka.exe").exists());
         assert_eq!(
             fs::read(dir.path().join("shader-replace/0123456789abcdef.pixel.dxil")).unwrap(),
             b"SHADER"

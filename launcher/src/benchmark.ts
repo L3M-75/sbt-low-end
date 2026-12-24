@@ -101,7 +101,11 @@ export function buildBenchmarkReport(snapshot: BenchmarkSnapshot): string {
     'Measurement minutes:',
     'Median FPS:',
     '1% low FPS:',
+    '0.1% low FPS:',
+    'Frame-time variance / p99 frame time:',
     'Long-frame / hitch count:',
+    'Startup shader-load seconds (warm, 2nd launch):',
+    'Startup shader-load seconds (first launch after update):',
     'Crash or visual problem:',
   )
   return lines.join('\n')

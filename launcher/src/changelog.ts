@@ -8,6 +8,21 @@ export interface ReleaseEntry {
 
 export const releaseHistory: ReleaseEntry[] = [
   {
+    version: '0.1.5',
+    en: [
+      'Stability batch. Changing frame generation, controller mode, overlay language or runtime folders no longer replays the startup shader list, so small settings changes stop slowing the next launch.',
+      'On low-memory PCs the NVIDIA driver shader-cache check at startup is now skipped instead of blocking the launch (LARP_DRIVER_CACHE_WARM=0|1|auto).',
+      'Rolling back to an older version now also works on pre-rename installs that still have the old core name beside the launcher.',
+      'Settings, saves, mods and shader cache are preserved. First launch after updating still refreshes the startup list once. No FPS change is claimed.',
+    ],
+    ar: [
+      'دفعة ثبات. تغيير توليد الإطارات أو وضع اليد أو لغة الأوفرلاي أو مجلدات التشغيل لم يعد يعيد قائمة شيدرز بدء التشغيل، فالتغييرات الصغيرة لا تبطئ الفتح التالي.',
+      'على الأجهزة قليلة الذاكرة يُتخطى فحص كاش شيدر NVIDIA عند بدء التشغيل بدل أن يعطّل الفتح ‏(LARP_DRIVER_CACHE_WARM=0|1|auto).',
+      'الرجوع إلى إصدار أقدم صار يعمل أيضًا على التثبيتات القديمة التي ما زال فيها اسم النواة السابق بجانب المشغّل.',
+      'الإعدادات والحفظ والمودات وكاش الشيدرز محفوظة. أول تشغيل بعد التحديث يحدّث قائمة بدء التشغيل مرة واحدة. لا يُدّعى أي تغيير في FPS.',
+    ],
+  },
+  {
     version: '0.1.4',
     en: [
       'Fresh update built on the 0.1.3 base: the problem updates after 0.1.3 were withdrawn and the line restarts cleanly from here.',

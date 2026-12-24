@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.5
+
+Stability batch. Upstream checked 2026-12-24: Vodka latest is still v0.9.2 (2026-12-23); nothing newer. Separable upstream safeguards adapted with credits in `CREDITS.md`; the v0.9.1 texture-streaming line, v0.9.2 frame-pacing line, and the moire/8x8 replacement-shader fixes are deferred to measured batches (streaming/pacing need before/after numbers on the owner's RTX 2060 Super; shader fixes change the shader pack and are bundled together when taken). Raw reflections/Ray Reconstruction skipped as the wrong direction for low-end cards.
+
+- Shader startup: changing frame generation, controller mode, overlay language, runtime/cache/game folders, or driver-cache diagnostics no longer invalidates the warm pipeline manifest, so those changes stop replaying the startup pipeline list (upstream v0.9.2 made the same exclusion for the Streamline/DLSS INT8 folders and controller mode). Preset defaults are unchanged pending the owner's A/B measurement: low-end presets still prepare fully to trade startup seconds for fewer in-game hitches.
+- NVIDIA driver shader cache: new `LARP_DRIVER_CACHE_WARM=0|1|auto` (default `auto`). In `auto`, the forced startup cache probe is skipped when free memory headroom is low, so weak PCs do not pay a blocking cache walk at startup (adapted from upstream v0.9.0 safeguards). The startup log line now states when the probe was skipped.
+- Updater/rollback rename transition hardened: rollback with no saved core path now finds a pre-rename `vodka.exe` beside the launcher instead of failing, and the seven long-failing updater tests now assert the canonical S.B.T install semantics (legacy payload names install as `sbt.exe`/`SBT-Launcher.exe`, the legacy core is retired, a core-only archive is rejected as incomplete).
+- Benchmark report manual notes now ask for 0.1% low FPS, frame-time variance/p99, and warm vs first-after-update startup shader-load seconds, so batches are judged on tails and startup, not averages alone.
+- Settings, saves, mods, shader cache, and game files are preserved. First launch after updating still refreshes the startup pipeline list once. No FPS change is claimed.
+
 ## 0.1.4
 
 Fresh update built on the 0.1.3 base. The problem updates published after 0.1.3 were withdrawn, and this release restarts the line cleanly from 0.1.3.

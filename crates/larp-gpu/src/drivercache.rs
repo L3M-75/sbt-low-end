@@ -382,12 +382,71 @@ fn probe() -> &'static str {
     }
 }
 
+/// `LARP_DRIVER_CACHE_WARM`: whether the startup probe may force the driver
+/// to map its shader cache. `0`/`off` never probes, `1`/`on` always probes
+/// when unmapped, `auto` (default) probes only with memory headroom to
+/// spare, so a low-RAM PC does not pay a blocking cache walk at startup
+/// (upstream v0.9.0 safeguard). An unrecognized value warns and is `auto`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Warm {
+    Off,
+    On,
+    Auto,
+}
+
+fn parse_warm(value: Option<&str>) -> Warm {
+    match value.map(str::trim) {
+        None | Some("") | Some("auto") => Warm::Auto,
+        Some("0" | "off" | "false" | "no") => Warm::Off,
+        Some("1" | "on" | "true" | "yes") => Warm::On,
+        Some(other) => {
+            tracing::warn!(
+                value = other,
+                "LARP_DRIVER_CACHE_WARM: expected 0, 1 or auto; using auto"
+            );
+            Warm::Auto
+        }
+    }
+}
+
+/// Whether the forced startup probe runs: only when the cache is not
+/// already mapped, and in `auto` only when the tighter of commit/physical
+/// headroom clears `floor` (unknown headroom probes, as before).
+fn probe_allowed(
+    warm: Warm,
+    unmapped: bool,
+    headroom: Option<(u64, u64)>,
+    floor: Option<u64>,
+) -> bool {
+    if !unmapped {
+        return false;
+    }
+    match warm {
+        Warm::Off => false,
+        Warm::On => true,
+        Warm::Auto => match (headroom, floor) {
+            (Some((commit, ram)), Some(floor)) => commit.min(ram) >= floor,
+            _ => true,
+        },
+    }
+}
+
 pub(crate) fn warm_at_startup() {
     let started = Instant::now();
     let mut done = DONE.lock().unwrap_or_else(|e| e.into_inner());
     let mut views = find();
-    let forced = needs_probe(&views);
-    let mut status = "already mapped";
+    let warm = parse_warm(std::env::var("LARP_DRIVER_CACHE_WARM").ok().as_deref());
+    let forced = probe_allowed(
+        warm,
+        needs_probe(&views),
+        crate::pipeline::avail_memory_headroom(),
+        crate::pipeline::drawn_preload_floor(),
+    );
+    let mut status = if needs_probe(&views) && !forced {
+        "probe skipped (LARP_DRIVER_CACHE_WARM)"
+    } else {
+        "already mapped"
+    };
     if forced {
         drop(done);
         status = probe();
@@ -847,6 +906,27 @@ mod tests {
 
     fn cache_view(len: usize) -> CacheView {
         CacheView { base: PAGE, len, path: String::new() }
+    }
+
+    #[test]
+    fn warm_probe_respects_switch_and_memory_headroom() {
+        assert_eq!(parse_warm(None), Warm::Auto);
+        assert_eq!(parse_warm(Some("auto")), Warm::Auto);
+        assert_eq!(parse_warm(Some("0")), Warm::Off);
+        assert_eq!(parse_warm(Some(" off ")), Warm::Off);
+        assert_eq!(parse_warm(Some("1")), Warm::On);
+        assert_eq!(parse_warm(Some("banana")), Warm::Auto);
+        let gib = 1 << 30;
+        // Already mapped: never probe, whatever the switch.
+        assert!(!probe_allowed(Warm::On, false, None, None));
+        assert!(!probe_allowed(Warm::Off, true, Some((8 * gib, 8 * gib)), Some(2 * gib)));
+        assert!(probe_allowed(Warm::On, true, Some((gib, gib)), Some(2 * gib)));
+        // Auto: low headroom skips the blocking walk; unknown probes.
+        assert!(!probe_allowed(Warm::Auto, true, Some((8 * gib, gib)), Some(2 * gib)));
+        assert!(!probe_allowed(Warm::Auto, true, Some((gib, 8 * gib)), Some(2 * gib)));
+        assert!(probe_allowed(Warm::Auto, true, Some((2 * gib, 2 * gib)), Some(2 * gib)));
+        assert!(probe_allowed(Warm::Auto, true, None, Some(2 * gib)));
+        assert!(probe_allowed(Warm::Auto, true, Some((gib, gib)), None));
     }
 
     #[test]

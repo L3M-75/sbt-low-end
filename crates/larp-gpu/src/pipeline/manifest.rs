@@ -316,6 +316,29 @@ const RUNTIME_ONLY: &[&str] = &[
     "LARP_RT_COMPACT_PREBUILT",
     "LARP_RT_COMPACT_MOST",
     "LARP_RT_SLAB_HEAPS",
+    // Launcher-set paths, presentation/input choices and diagnostics: none
+    // reaches a pipeline description, so changing them (frame generation,
+    // controller mode, overlay language, runtime folders, cache/game
+    // location) must not replay the startup pipeline list. Upstream v0.9.2
+    // made the same exclusion for the Streamline/DLSS INT8 folders and
+    // controller mode.
+    "LARP_CACHE_DIR",
+    "LARP_GAME_DIR",
+    "LARP_STREAMLINE_DIR",
+    "LARP_DLSS_INT8_DIR",
+    "LARP_DLSS_INT8_FG",
+    "LARP_DLSS_LOG",
+    "LARP_SDL_PATH",
+    "LARP_FRAME_GENERATION",
+    "LARP_FRAME_GENERATOR",
+    "LARP_SL_BUFFERS",
+    "LARP_SLFG_NO_CAMERA",
+    "LARP_DUALSENSE",
+    "LARP_HAPTICS_GAIN_DB",
+    "LARP_HAPTICS_LOG",
+    "LARP_OVERLAY_LANGUAGE",
+    "LARP_D3D12_DRED",
+    "LARP_DRIVER_CACHE_WARM",
 ];
 /// Nor do those with these prefixes.
 const RUNTIME_ONLY_PREFIXES: [&str; 3] = ["LARP_PRELOAD_", "LARP_LOG_", "LARP_FRAME_WARP"];
@@ -1115,6 +1138,11 @@ mod tests {
             "LARP_SEND_AS_PREPARED_MAX_INFLIGHT",
             "LARP_SL_REFLEX_LIMIT", "LARP_SL_REFLEX_MARKERS_OPT", "LARP_SL_REFLEX_SLEEP",
             "LARP_D3D12_BG_MODE", "LARP_REFLEX_WITH_XEFG", "LARP_REFLEX_CPU_SLEEP",
+            "LARP_CACHE_DIR", "LARP_GAME_DIR", "LARP_STREAMLINE_DIR", "LARP_DLSS_INT8_DIR",
+            "LARP_DLSS_INT8_FG", "LARP_DLSS_LOG", "LARP_SDL_PATH", "LARP_FRAME_GENERATION",
+            "LARP_FRAME_GENERATOR", "LARP_SL_BUFFERS", "LARP_SLFG_NO_CAMERA", "LARP_DUALSENSE",
+            "LARP_HAPTICS_GAIN_DB", "LARP_HAPTICS_LOG", "LARP_OVERLAY_LANGUAGE",
+            "LARP_D3D12_DRED", "LARP_DRIVER_CACHE_WARM",
         ] {
             let entries = with(key).unwrap_or_else(|| panic!("{key} invalidated the manifest"));
             assert_eq!(entries.get(&name(1)), Some(&name(2)));
