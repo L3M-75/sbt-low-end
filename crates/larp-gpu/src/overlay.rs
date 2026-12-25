@@ -90,8 +90,8 @@ pub fn overlay_opacity() -> u32 {
     OPACITY.load(Ordering::Relaxed)
 }
 
-/// In-game mod card (F1 Meerab, F3 Mohammed, F4 мoaaтн): shows the
-/// author's mods and how each is controlled. Native mods load before the
+/// In-game mod card (F1 arabization, F3 cars, F4 handling): shows the
+/// feature group and how each is controlled. Native mods load before the
 /// title starts, so enabling/disabling stays the launcher's master switch
 /// (next launch); this card is the safe in-game menu equivalent and never
 /// loads or unloads code mid-game. Pressing the same key hides it.
@@ -104,12 +104,12 @@ pub fn mod_card(key: u32) {
         return;
     }
     let (headline, detail) = match key {
-        1 => ("Ryū — MeerabHub (F1)",
-              "Arabization, Homestead, pandamart, street cars. Install inside the MeerabHub app from the launcher mods list; enable/disable in the launcher, applies next launch."),
-        3 => ("Mohammed — CarsVIMod (F3)",
-              "Press F12 in game for the CarsVIMod menu. Enable/disable in the launcher mods list, applies next launch."),
-        _ => ("мoaaтн mods (F4)",
-              "Handling menu and speedometer (F12 cycles speedometer styles) plus vi_rpc. Enable/disable in the launcher mods list, applies next launch."),
+        1 => ("Arabization (F1)",
+              "Arabization, homes, store, street cars. Install inside the arabization app from the launcher mods list; enable/disable in the launcher, applies next launch."),
+        3 => ("Cars (F3)",
+              "Press F12 in game for the cars menu. Enable/disable in the launcher mods list, applies next launch."),
+        _ => ("Handling & speedometer (F4)",
+              "Handling and speedometer (F12 cycles speedometer styles) plus activity status. Enable/disable in the launcher mods list, applies next launch."),
     };
     show_progress(Notice::Progress {
         headline: headline.into(),

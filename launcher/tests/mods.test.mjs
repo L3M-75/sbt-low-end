@@ -200,7 +200,8 @@ test('DLSS frame generation alone does not install the DLSS upscaling package', 
 
 test('Mods catalog credits gallery authors and only toggles installed files', async () => {
   const { MODS_CATALOG, catalogMatch } = await import('../src/mods-catalog.ts')
-  assert.deepEqual(MODS_CATALOG.map(m => `${m.creator} — ${m.project}`), ['Oden — Oden mods & tools', 'мoaaтн — мoaaтн mods', 'Mohammed 𓂃 ☁ ⋆ — Mohammed merged mod & car customization', 'Ryū — تعريبات معراب'])
+  assert.deepEqual(MODS_CATALOG.map(m => m.project), ['Arabic & tools', 'Handling & speedometer', 'Cars', 'Arabization'])
+  assert.ok(MODS_CATALOG.flatMap(m => m.features).every(f => !f.label.startsWith('SBT ')))
   assert.deepEqual(MODS_CATALOG.map(m => m.author), ['Oden', 'мoaaтн', 'Mohammed 𓂃 ☁ ⋆', 'Ryū (معراب)'])
   for (const mod of MODS_CATALOG) assert.ok(mod.features.length >= 2 && mod.source.includes('Sawalftech'))
   const speedo = MODS_CATALOG[1].features.find(f => f.id === 'moaath-speedometer')
@@ -242,5 +243,5 @@ test('launcher F-keys F1/F3/F4 only; F2/F5-F11 stay in-game layer keys', async (
   const html = renderMods(fixture(), '', false, false)
   for (const k of ['F1','F3','F4']) assert.ok(html.includes(`data-hotkey="${k}"`), k)
   assert.equal((html.match(/hotkey-badge/g) ?? []).length, 3)
-  assert.ok(html.includes('F12 opens CarsVIMod'))
+  assert.ok(html.includes('F12 opens the cars'))
 })

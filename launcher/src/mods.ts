@@ -122,7 +122,7 @@ export function renderMods(list: ModList | undefined, extra: string, nativeOff: 
         <span class="mods-eyebrow">MODS</span>
         <h2>${esc(t('Mods list'))}</h2>
         <p>${esc(t('One SBT mod combining every feature below. Install, open and toggle each feature from inside the launcher; in game press F12 for the mod menus.'))}</p>
-        <p class="hotkey-note">${esc(t('In the launcher only: F1 MeerabHub · F3 Mohammed · F4 Handling. In game: F12 opens CarsVIMod and speedometer menus; F5-F11 are S.B.T layer keys (F9/F10 overlays). Hub apps (Oden, MeerabHub) must be opened and installed from inside the app.'))}</p>
+        <p class="hotkey-note">${esc(t('In the launcher only: F1 arabization · F3 cars · F4 handling. In game: F12 opens the cars and speedometer menus; F5-F11 are S.B.T layer keys (F9/F10 overlays). The arabization apps must be opened and installed from inside the app.'))}</p>
       </header>
       <article class="author-card sbt-unified">
         <header class="author-head">
@@ -140,7 +140,7 @@ export function renderMods(list: ModList | undefined, extra: string, nativeOff: 
           <button type="button" class="btn ghost" data-action="mods-toggle-all" data-enabled="false" ${busy ? 'disabled' : ''}>${esc(t('Disable all'))}</button>
         </div>
         ${MODS_CATALOG.map(mod => `<section class="sbt-feature-group">
-          <h4><bdi>${esc(mod.creator)}</bdi> <span aria-hidden="true">—</span> <bdi>${esc(t(mod.project))}</bdi> <small>${esc(t('by {0}', mod.author))} · <bdi>${esc(mod.source)}</bdi></small></h4>
+          <h4><bdi>${esc(t(mod.project))}</bdi> <small>${esc(t('by {0}', mod.author))} · <bdi>${esc(mod.source)}</bdi></small></h4>
           <ul class="feature-list">${mod.features.map(featureRow).join('')}</ul>
         </section>`).join('')}
       </article>
@@ -151,22 +151,22 @@ export function renderMods(list: ModList | undefined, extra: string, nativeOff: 
           <ol>
             <li>من قائمة المودات اضغط «تثبيت الكل» مرة وحدة، أو ثبّت كل ميزة لحالها بزر «تحميل وتثبيت وتشغيل».</li>
             <li>شغّل أو طفّ أي ميزة بالمفتاح اللي جنبها، أو «تشغيل الكل» / «إيقاف الكل». التغيير يطبق المرة الجاية اللي تدخل فيها اللعبة.</li>
-            <li>برامج Oden ومعراب: اضغط «افتح برنامج المود» وثبّت التعريب من داخل البرنامج نفسه، بعدين ادخل اللعبة.</li>
+            <li>برامج التعريب: اضغط «افتح برنامج المود» وثبّت التعريب من داخل البرنامج نفسه، بعدين ادخل اللعبة.</li>
             <li>داخل اللعبة اضغط <bdi dir="ltr">F12</bdi> لفتح قوائم المودات (السيارات وعدّاد السرعة والوزنية). <bdi dir="ltr">F9</bdi> و<bdi dir="ltr">F10</bdi> للأوفرلاي، و<bdi dir="ltr">F5–F11</bdi> مفاتيح طبقة SBT.</li>
-            <li>في المشغّل: <bdi dir="ltr">F1</bdi> معراب، <bdi dir="ltr">F3</bdi> Mohammed، <bdi dir="ltr">F4</bdi> الوزنية — تفتح أو تشغّل الميزة بسرعة.</li>
+            <li>في المشغّل: <bdi dir="ltr">F1</bdi> التعريب، <bdi dir="ltr">F3</bdi> السيارات، <bdi dir="ltr">F4</bdi> الوزنية — تفتح أو تشغّل الميزة بسرعة.</li>
           </ol>
           <h4>شرح الميزات</h4>
           <ul>
-            <li><b>تعريبات معراب (Ryū):</b> لغة اللعبة عربي/English، Homestead معرّب (بيوت وأثاث وحيوانات وكراجات)، Pandamart معرّب، وسيارات الشوارع.</li>
-            <li><b>Oden:</b> تعريب وقائمة مودات، أونلاين حتى 30 لاعب، توليد إطارات FG (قد يأثر على الأداء)، خريطة تفاعلية، ومود مصارعة. التعريب من Oden ومعراب ما يشتغلون مع بعض — اختر واحد.</li>
-            <li><b>мoaaтн:</b> قائمة الوزنية (Handling)، عدّاد سرعة بثلاثة أشكال يتبدل بـ<bdi dir="ltr">F12</bdi>، حالة النشاط vi_rpc، وإصلاح modsdk.</li>
-            <li><b>Mohammed:</b> CarsVIMod وتعديل السيارات (ألوان وقطع وتضبيط)، قائمته داخل اللعبة بـ<bdi dir="ltr">F12</bdi>.</li>
+            <li><b>التعريب:</b> لغة اللعبة عربي/English، البيوت (بيوت وأثاث وحيوانات وكراجات)، المتجر، وسيارات الشوارع.</li>
+            <li><b>التعريب والأدوات:</b> التعريب والقائمة، الأونلاين حتى 30 لاعب، توليد الإطارات FG (قد يأثر على الأداء)، الخريطة، والمصارعة. خيارا التعريب ما يشتغلون مع بعض — اختر واحد.</li>
+            <li><b>الوزنية وعدّاد السرعة:</b> الوزنية، عدّاد السرعة بثلاثة أشكال يتبدل بـ<bdi dir="ltr">F12</bdi>، حالة النشاط، والإصلاح.</li>
+            <li><b>السيارات:</b> قائمة وتخصيص سيارات (ألوان وقطع وتضبيط)، قائمتها داخل اللعبة بـ<bdi dir="ltr">F12</bdi>.</li>
           </ul>
           <h4>إعدادات ونصائح</h4>
           <ul>
             <li>إذا ميزة ما اشتغلت: اضغط «تثبيت/إصلاح» إن ظهر، تأكد إنها مشغّلة، وسكّر اللعبة وافتحها من جديد.</li>
             <li>تقدر تضيف مودك الخاص من قسم «أضف مودًا من عندك» (ملف dll أو asi) ويظهر في القائمة تحت.</li>
-            <li>كل ميزة من صاحبها الأصلي واسمه مكتوب جنبها؛ مود SBT يجمعها في مكان واحد بس.</li>
+            <li>أسماء الميزات حسب وظيفتها، وأصحاب الميزات الأصليون مذكورون بخط صغير جنب كل مجموعة: Ryū وOden وмoaaтн وMohammed.</li>
           </ul>
         </div>
       </details>
