@@ -8,6 +8,17 @@ export interface ReleaseEntry {
 
 export const releaseHistory: ReleaseEntry[] = [
   {
+    version: '0.1.10',
+    en: [
+      'F12 in game opens the SBT main mod board: online, arabic, cars, handling, speedometer, map, wrestling, houses. Arrow keys select, Enter details, F12 closes.',
+      'Settings, saves, mods and shader cache are preserved. No FPS change is claimed.',
+    ],
+    ar: [
+      'زر F12 داخل اللعبة يفتح لوحة مود SBT الرئيسية: الأونلاين، التعريب، السيارات، الوزنية، عدّاد السرعة، الخريطة، المصارعة، البيوت. الأسهم للاختيار وEnter للتفاصيل وF12 للإقفال.',
+      'الإعدادات والحفظ والمودات وكاش الشيدرز محفوظة. لا يُدّعى أي تغيير في FPS.',
+    ],
+  },
+  {
     version: '0.1.9',
     en: [
       'The SBT hub inside the launcher presents everything as the SBT mod with plain feature names (arabization, cars, handling, speedometer, online, map, wrestling, homes).',

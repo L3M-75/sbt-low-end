@@ -454,7 +454,25 @@ fn mod_menu_key(mut keys: Vec<KeyState>) -> Vec<KeyState> {
     static HELD: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
     let held = keys.iter().any(|k| k.virtual_key == F12) && !mnk::menu_open();
     if HELD.swap(held, Ordering::Relaxed) != held {
+        // F12 opens/closes the SBT main mod board (visible even when no
+        // native mod menu responds) and still mirrors to Home below.
+        if held { larp_gpu::overlay::sbt_board_toggle(); }
         send_home(held);
+    }
+    // Board navigation: Up/Down select, Enter details; the title does
+    // not get these keys while the board is open.
+    if larp_gpu::overlay::sbt_board_open() && !mnk::menu_open() {
+        const NAV: [(u8, i32); 3] = [(0x26, -1), (0x28, 1), (0x0D, 0)];
+        static NAV_HELD: [std::sync::atomic::AtomicBool; 3] =
+            [const { std::sync::atomic::AtomicBool::new(false) }; 3];
+        for (i, (vk, delta)) in NAV.into_iter().enumerate() {
+            let down = keys.iter().any(|k| k.virtual_key == vk);
+            if NAV_HELD[i].swap(down, Ordering::Relaxed) != down && down {
+                if delta == 0 { larp_gpu::overlay::sbt_board_select(); }
+                else { larp_gpu::overlay::sbt_board_move(delta); }
+            }
+        }
+        keys.retain(|k| !NAV.iter().any(|(vk, _)| k.virtual_key == *vk));
     }
     keys.retain(|k| k.virtual_key != F12 && k.virtual_key != HOME);
     keys

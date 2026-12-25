@@ -118,3 +118,90 @@ pub fn mod_card(key: u32) {
         warning: None,
     });
 }
+
+/// SBT main mod board (F12): one in-game board listing every SBT mod
+/// feature. Up/Down selects, Enter shows how the selected feature is
+/// controlled, F12 closes. Native mods load before the title starts, so
+/// enable/disable stays the launcher master switch (next launch); the
+/// board never loads/unloads code mid-game. F12 still mirrors to Home so
+/// native mod menus (cars/handling/speedometer) open as before.
+pub const SBT_FEATURES: [(&str, &str); 8] = [
+    ("Online", "Online mode. Enable/disable in the launcher SBT mod list, applies next launch."),
+    ("Arabic", "Arabic language. Install inside the arabization app from the launcher; enable/disable in the launcher, applies next launch."),
+    ("Cars / spawn", "Cars menu opens with F12 (native menu). Enable/disable in the launcher, applies next launch."),
+    ("Handling", "Handling menu opens with F12 (native menu). Enable/disable in the launcher, applies next launch."),
+    ("Speedometer", "F12 cycles speedometer styles. Enable/disable in the launcher, applies next launch."),
+    ("Map", "Interactive map. Enable/disable in the launcher SBT mod list, applies next launch."),
+    ("Wrestling", "Wrestling. Enable/disable in the launcher SBT mod list, applies next launch."),
+    ("Houses", "Houses, store and street cars. Install inside the arabization app from the launcher; enable/disable in the launcher, applies next launch."),
+];
+static BOARD_OPEN: AtomicU32 = AtomicU32::new(0);
+static BOARD_SEL: AtomicU32 = AtomicU32::new(0);
+
+pub fn sbt_board_open() -> bool { BOARD_OPEN.load(Ordering::Relaxed) != 0 }
+
+fn board_render(detail: Option<String>) {
+    use larp_overlay::Notice;
+    let sel = (BOARD_SEL.load(Ordering::Relaxed) as usize) % SBT_FEATURES.len();
+    let mut list = String::new();
+    for (i, (name, _)) in SBT_FEATURES.iter().enumerate() {
+        list.push_str(if i == sel { "> " } else { "  " });
+        list.push_str(name);
+        list.push_str("   ");
+    }
+    let detail = detail.unwrap_or_else(|| format!("{list}\nUp/Down select, Enter details, F12 close. Enable/disable in launcher, applies next launch."));
+    show_progress(Notice::Progress {
+        headline: "SBT Mod (F12)".into(),
+        detail: Some(detail),
+        done: None,
+        warning: None,
+    });
+}
+
+/// Toggle the board; returns true when it is now open.
+pub fn sbt_board_toggle() -> bool {
+    if BOARD_OPEN.swap(1, Ordering::Relaxed) == 1 {
+        BOARD_OPEN.store(0, Ordering::Relaxed);
+        hide_top();
+        false
+    } else {
+        MOD_CARD.store(0, Ordering::Relaxed);
+        board_render(None);
+        true
+    }
+}
+
+pub fn sbt_board_move(delta: i32) {
+    if !sbt_board_open() { return; }
+    let n = SBT_FEATURES.len() as i32;
+    let sel = (BOARD_SEL.load(Ordering::Relaxed) as i32 + delta).rem_euclid(n);
+    BOARD_SEL.store(sel as u32, Ordering::Relaxed);
+    board_render(None);
+}
+
+pub fn sbt_board_select() {
+    if !sbt_board_open() { return; }
+    let sel = (BOARD_SEL.load(Ordering::Relaxed) as usize) % SBT_FEATURES.len();
+    let (name, how) = SBT_FEATURES[sel];
+    board_render(Some(format!("{name}: {how}\nUp/Down select, F12 close.")));
+}
+
+#[cfg(test)]
+mod board_tests {
+    use super::*;
+    #[test]
+    fn board_lists_all_features_and_toggles() {
+        assert_eq!(SBT_FEATURES.len(), 8);
+        for name in ["Online", "Arabic", "Cars / spawn", "Handling", "Speedometer", "Map", "Wrestling", "Houses"] {
+            assert!(SBT_FEATURES.iter().any(|(n, _)| *n == name), "{name}");
+        }
+        BOARD_OPEN.store(0, Ordering::Relaxed);
+        assert!(sbt_board_toggle() && sbt_board_open());
+        sbt_board_move(1);
+        assert_eq!(BOARD_SEL.load(Ordering::Relaxed), 1);
+        sbt_board_move(-2);
+        assert_eq!(BOARD_SEL.load(Ordering::Relaxed), 7);
+        sbt_board_select();
+        assert!(!sbt_board_toggle() && !sbt_board_open());
+    }
+}

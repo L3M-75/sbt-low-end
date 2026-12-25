@@ -2,7 +2,7 @@
 
 ## العربية
 
-تحديث عادي إلى v0.1.9 يظهر داخل المشغّل: كل شيء في مركز SBT داخل المشغّل يجمع كل شيء باسم مود SBT وبأسماء ميزات بسيطة — التعريب، السيارات، الوزنية، عدّاد السرعة، الأونلاين، الخريطة، المصارعة، البيوت. قوائم المودات تنفتح بزر **F12** داخل اللعبة، وبرامج مود SBT تنفتح من قائمة المودات مع رسالة واضحة إذا أغلقت فورًا. حزم المودات الأربع مرفقة على إصدار v0.1.9، والمشغّل ينزّل الحزمة اللي تحتاجها فقط ويتحقق من بصمة SHA-256. إعداداتك وحفظك وموداتك محفوظة.
+تحديث عادي إلى v0.1.10 يظهر داخل المشغّل: زر **F12** داخل اللعبة يفتح لوحة مود SBT الرئيسية — الأونلاين، التعريب، السيارات، الوزنية، عدّاد السرعة، الخريطة، المصارعة، البيوت — تتنقل بالأسهم وتختار بـEnter وتقفل بـF12، وقوائم المودات الأصلية تنفتح معها. التفعيل والإيقاف من المشغّل ويطبق التشغيل الجاي. حزم المودات الأربع مرفقة على إصدار v0.1.10. إعداداتك وحفظك وموداتك محفوظة.
 
 ### التحميل
 - **S.B.T-Setup.exe**: مثبت Windows.
@@ -12,7 +12,7 @@
 
 ## English
 
-A normal in-launcher update to v0.1.9: the SBT hub inside the launcher presents everything as the SBT mod with plain feature names — arabization, cars, handling, speedometer, online, map, wrestling, homes. Mod menus open with **F12** in game, and the SBT mod apps open from the mods list with a clear error if they close immediately. The four mods packs are attached to the v0.1.9 release; the launcher downloads only the pack it needs and verifies SHA-256. Settings, saves and mods preserved.
+A normal in-launcher update to v0.1.10: **F12** in game opens the SBT main mod board — online, arabic, cars, handling, speedometer, map, wrestling, houses — arrow keys select, Enter shows details, F12 closes, and native mod menus still open with it. Enable/disable stays in the launcher, applies next launch. The four mods packs are attached to the v0.1.10 release. Settings, saves and mods preserved.
 
 ### Download
 - **S.B.T-Setup.exe**: Windows installer.

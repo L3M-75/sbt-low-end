@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.10
+
+- **F12 SBT board**: F12 now opens the SBT main mod board in game (online, arabic, cars/spawn, handling, speedometer, map, wrestling, houses; Up/Down select, Enter details, F12 close) instead of only mirroring to Home, which showed nothing when no native menu responded. F12 still mirrors to Home for native mod menus. Enable/disable stays in the launcher (next launch).
+- **Mods packs on v0.1.10**: the four mods packs are attached to the v0.1.10 release.
+- Settings, saves, mods, shader cache, and game files are preserved. No FPS change is claimed.
+
 ## 0.1.9
 
 - **SBT mod presentation**: the SBT hub in the launcher (feature sections, install/open/edit/toggle, guide; updates via SBT releases) presents everything as the SBT mod with plain function-based feature names (التعريب، السيارات، الوزنية، عدّاد السرعة، الأونلاين، الخريطة، المصارعة، البيوت، …). Behavior, files and packs are unchanged.
