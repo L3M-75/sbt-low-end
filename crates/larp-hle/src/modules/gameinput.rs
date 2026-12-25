@@ -423,6 +423,26 @@ fn language_key(mut keys: Vec<KeyState>) -> Vec<KeyState> {
     keys
 }
 
+/// In-game mod cards: F1 Meerab, F3 Mohammed, F4 мoaaтн. F2 and F5-F11
+/// are fixed layer keys and are never given to mods. With F10 open the
+/// menu hears the keys instead. Enabling/disabling mods stays in the
+/// launcher (native mods load before the title starts).
+fn mod_keys(mut keys: Vec<KeyState>) -> Vec<KeyState> {
+    const KEYS: [(u8, u32); 3] = [(0x70, 1), (0x72, 3), (0x73, 4)];
+    static HELD: [std::sync::atomic::AtomicBool; 3] =
+        [const { std::sync::atomic::AtomicBool::new(false) }; 3];
+    for (i, (vk, card)) in KEYS.into_iter().enumerate() {
+        let held = keys.iter().any(|k| k.virtual_key == vk);
+        if HELD[i].swap(held, Ordering::Relaxed) != held && held && !mnk::menu_open() {
+            larp_gpu::overlay::mod_card(card);
+        }
+    }
+    if !mnk::menu_open() {
+        keys.retain(|k| !KEYS.iter().any(|(vk, _)| k.virtual_key == *vk));
+    }
+    keys
+}
+
 /// The layer's keys, then the settings menu, then the advisor's key: F10's
 /// key rebinding hears F11 first (the advisor shows nothing over the menu
 /// anyway), and the advisor only gets it with the menu closed.
@@ -432,7 +452,7 @@ fn hotkeys_and_menu(
     back: crate::settings::BackPads,
     chord: bool,
 ) -> (Option<PadState>, Vec<KeyState>) {
-    let (pad, keys) = menu_input(pad, perf_key(language_key(keys)), back, chord);
+    let (pad, keys) = menu_input(pad, perf_key(language_key(mod_keys(keys))), back, chord);
     (pad, alert_key(keys))
 }
 

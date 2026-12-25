@@ -898,6 +898,10 @@ fn find_in(dir: &Path, ext: &str, depth: usize) -> Option<PathBuf> {
 /// re-offering install (which then failed: every file already existed).
 fn community_installs(community: &Path) -> Vec<CommunityInstall> {
     CATALOG_FEATURES.iter().filter_map(|feature| {
+        // Handling.exe is the handling mod's companion app, deployed beside
+        // Handling.asi in mods/; it is not a hub, so the row must offer
+        // install/repair until Handling.asi itself is in mods/.
+        if *feature == "moaath-handling" { return None; }
         let dir = community.join(feature);
         if let Some(path) = find_in(&dir, "exe", 0) {
             Some(CommunityInstall { feature: feature.to_string(), path, kind: "hub".into() })
@@ -916,10 +920,22 @@ pub fn launch_catalog_hub(config: &Config, feature: &str) -> Result<PathBuf> {
     let dir = open_target(config, "default")?.join("community").join(feature);
     let exe = find_in(&dir, "exe", 0)
         .context("This mod is not installed yet. Install it first, then open it.")?;
-    std::process::Command::new(&exe)
+    let size = metadata(&exe)?.map(|m| m.len()).unwrap_or(0);
+    ensure!(size > 0, "Mod app file is empty, reinstall it: {}", exe.display());
+    let mut child = std::process::Command::new(&exe)
         .current_dir(exe.parent().unwrap_or(&dir))
         .spawn()
-        .with_context(|| format!("Opening {}", exe.display()))?;
+        .with_context(|| format!("Could not open the mod app: {}", exe.display()))?;
+    eprintln!("mods: launched hub {feature}: {} (pid {})", exe.display(), child.id());
+    // A hub that dies instantly (missing dependency, blocked by Windows)
+    // used to look like the button did nothing. Surface it instead.
+    std::thread::sleep(std::time::Duration::from_millis(1500));
+    if let Ok(Some(status)) = child.try_wait() {
+        eprintln!("mods: hub {feature} exited immediately: {status} ({})", exe.display());
+        anyhow::bail!(
+            "The mod app closed immediately ({status}). Try running it as administrator,              or reinstall it from the mods list. File: {}",
+            exe.display());
+    }
     Ok(exe)
 }
 
@@ -995,7 +1011,19 @@ pub fn install_catalog(config: &Config, feature: &str) -> Result<PathBuf> {
         // speedometer's modsdk tree is mirrored into mods/ intact.
         let parts: Vec<String> = path.components()
             .filter_map(|c| c.as_os_str().to_str().map(str::to_owned)).collect();
-        let target = if feature == "moaath-speedometer"
+        let target = if feature == "moaath-handling"
+            && matches!(file_name.as_str(), "Handling.asi" | "Handling.exe" | "header.png") {
+            // The .asi loads from mods/ and needs its companion exe beside it.
+            dir.join(&file_name)
+        } else if (feature == "mohammed-merged" || feature == "mohammed-cars")
+            && parts.len() == 2 && parts[0] == "package" && file_name == "CarsVIMod.dll" {
+            // CarsVIMod.dll loads from mods/ (its own installer does this).
+            dir.join(&file_name)
+        } else if (feature == "mohammed-merged" || feature == "mohammed-cars")
+            && parts.len() >= 3 && parts[0] == "package" && parts[1] == "CarsVIMod" {
+            // Its data tree lives in mods/CarsVIMod/, beside the dll.
+            dir.join(parts[1..].iter().collect::<PathBuf>())
+        } else if feature == "moaath-speedometer"
             && parts.len() >= 2 && parts[1] == "modsdk.dll" {
             dir.join("modsdk.dll")
         } else if feature == "moaath-speedometer"

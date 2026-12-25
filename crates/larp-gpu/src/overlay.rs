@@ -64,7 +64,7 @@ impl PanelPosition {
 
 static POSITION: AtomicU32 = AtomicU32::new(0);
 static MENU_PERCENT: AtomicU32 = AtomicU32::new(100);
-static OPACITY: AtomicU32 = AtomicU32::new(80);
+static OPACITY: AtomicU32 = AtomicU32::new(95);
 
 pub fn ask_panel_position(position: PanelPosition) {
     POSITION.store(position as u32, Ordering::Relaxed);
@@ -88,4 +88,33 @@ pub fn ask_overlay_opacity(percent: u32) {
 
 pub fn overlay_opacity() -> u32 {
     OPACITY.load(Ordering::Relaxed)
+}
+
+/// In-game mod card (F1 Meerab, F3 Mohammed, F4 мoaaтн): shows the
+/// author's mods and how each is controlled. Native mods load before the
+/// title starts, so enabling/disabling stays the launcher's master switch
+/// (next launch); this card is the safe in-game menu equivalent and never
+/// loads or unloads code mid-game. Pressing the same key hides it.
+static MOD_CARD: AtomicU32 = AtomicU32::new(0);
+pub fn mod_card(key: u32) {
+    use larp_overlay::Notice;
+    if MOD_CARD.swap(key, Ordering::Relaxed) == key {
+        MOD_CARD.store(0, Ordering::Relaxed);
+        hide_top();
+        return;
+    }
+    let (headline, detail) = match key {
+        1 => ("Ryū — MeerabHub (F1)",
+              "Arabization, Homestead, pandamart, street cars. Install inside the MeerabHub app from the launcher mods list; enable/disable in the launcher, applies next launch."),
+        3 => ("Mohammed — CarsVIMod (F3)",
+              "Press Home in game for the CarsVIMod menu. Enable/disable in the launcher mods list, applies next launch."),
+        _ => ("мoaaтн mods (F4)",
+              "Handling menu and speedometer (Home cycles speedometer styles) plus vi_rpc. Enable/disable in the launcher mods list, applies next launch."),
+    };
+    show_progress(Notice::Progress {
+        headline: headline.into(),
+        detail: Some(detail.into()),
+        done: None,
+        warning: None,
+    });
 }

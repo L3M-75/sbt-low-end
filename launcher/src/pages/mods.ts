@@ -79,23 +79,21 @@ function renderModsPage(): string {
   return renderMods(state.mods, state.config.paths.modsDir, state.config.launch.disableNativeMods, modsLocked())
 }
 
-// F1-F8 open/enable the matching mod from the mods list (F9/F10 overlays
-// untouched). Clicks the row's primary enabled control; F8 opens the
-// mods folder. Ignored while typing or with modifiers held.
+// Launcher-only F1/F3/F4 open/enable the matching mod (F2 and F5-F11 are
+// fixed in-game layer keys). Ignored while typing or with modifiers held.
 let hotkeysWired = false
 function wireModHotkeys(): void {
   if (hotkeysWired) return
   hotkeysWired = true
   document.addEventListener('keydown', event => {
     if (state.tab !== 'Mods' || event.repeat || event.altKey || event.ctrlKey || event.metaKey) return
-    if (!/^F[1-8]$/.test(event.key)) return
+    if (!/^F[134]$/.test(event.key)) return
     const target = event.target as HTMLElement | null
     if (target && /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName) && target.getAttribute('type') !== 'checkbox') return
     const row = document.querySelector<HTMLElement>(`.mods-page [data-hotkey="${event.key}"]`)
     if (!row) return
     event.preventDefault()
     row.scrollIntoView({ block: 'center', behavior: 'smooth' })
-    if (event.key === 'F8') { void runModAction('mods-open', document.querySelector<HTMLButtonElement>('#mods-open-default') ?? undefined); return }
     const control = row.querySelector<HTMLButtonElement | HTMLInputElement>(
       'button[data-action="mods-launch-hub"]:enabled, button[data-action="mods-install"]:enabled, input[type="checkbox"]:enabled, button:enabled')
     control?.click()
@@ -146,7 +144,10 @@ async function runModAction(name: string, triggerBtn?: HTMLButtonElement): Promi
       })
       break
     case 'mods-launch-hub':
-      await changeMods(() => invoke('launch_catalog_hub', { config: state.config, feature: triggerBtn?.dataset.feature }))
+      await changeMods(async () => {
+        await invoke('launch_catalog_hub', { config: state.config, feature: triggerBtn?.dataset.feature })
+        setNotice(t('Mod app opened. Install or enable the mod inside it, then start the game.'))
+      })
       break
     case 'mods-language': {
       const feature = MODS_CATALOG.flatMap(m => m.features).find(f => f.id === triggerBtn?.dataset.feature)

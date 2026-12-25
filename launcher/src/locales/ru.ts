@@ -2382,4 +2382,8 @@ export default {
   "Open the mod app": "Open the mod app",
   "Archive saved in the mods folder.": "Archive saved in the mods folder.",
   "Installed. Use the button beside the mod to open or enable it.": "Installed. Use the button beside the mod to open or enable it.",
+  "In the launcher only: F1 MeerabHub · F3 Mohammed · F4 Handling. In game: Home opens CarsVIMod and speedometer menus; F5-F11 are S.B.T layer keys (F9/F10 overlays). Hub apps (Oden, MeerabHub) must be opened and installed from inside the app.": "In the launcher only: F1 MeerabHub · F3 Mohammed · F4 Handling. In game: Home opens CarsVIMod and speedometer menus; F5-F11 are S.B.T layer keys (F9/F10 overlays). Hub apps (Oden, MeerabHub) must be opened and installed from inside the app.",
+  "Install / repair in mods folder": "Install / repair in mods folder",
+  "Mod app opened. Install or enable the mod inside it, then start the game.": "Mod app opened. Install or enable the mod inside it, then start the game.",
+  "Open the app and install the arabization inside it; auto-detects game and port paths.": "Open the app and install the arabization inside it; auto-detects game and port paths.",
 } satisfies Record<string, string>

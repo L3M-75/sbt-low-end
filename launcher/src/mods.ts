@@ -77,7 +77,7 @@ export function renderMods(list: ModList | undefined, extra: string, nativeOff: 
         <span class="mods-eyebrow">MODS</span>
         <h2>${esc(t('Mods list'))}</h2>
         <p>${esc(t('Community mods grouped by creator and project. Download, install and enable from inside the launcher; no manual install.'))}</p>
-        <p class="hotkey-note">${esc(t('Keyboard: F1 MeerabHub · F2 Oden · F3 Mohammed · F4 Handling · F5 Speedometer · F6 vi_rpc · F7 modsdk · F8 mods folder. F9/F10 stay the in-game overlays.'))}</p>
+        <p class="hotkey-note">${esc(t('In the launcher only: F1 MeerabHub · F3 Mohammed · F4 Handling. In game: Home opens CarsVIMod and speedometer menus; F5-F11 are S.B.T layer keys (F9/F10 overlays). Hub apps (Oden, MeerabHub) must be opened and installed from inside the app.'))}</p>
       </header>
       <div class="author-cards">
       ${MODS_CATALOG.map(mod => `<article class="author-card">
@@ -110,8 +110,10 @@ export function renderMods(list: ModList | undefined, extra: string, nativeOff: 
               <div class="feature-action">${action}</div>
             </li>`
           if (!file && hub) {
+            const repair = feature.install && ['mohammed-merged', 'mohammed-cars'].includes(feature.id)
+              ? `<button type="button" class="btn ghost" data-action="mods-install" data-feature="${esc(feature.id)}" ${busy ? 'disabled' : ''}>${esc(t('Install / repair in mods folder'))}</button>` : ''
             const action = hub.kind === 'hub'
-              ? `<button type="button" class="btn" data-action="mods-launch-hub" data-feature="${esc(feature.id)}" ${busy ? 'disabled' : ''}>${esc(t('Open the mod app'))}</button>`
+              ? `<span class="mod-buttons"><button type="button" class="btn" data-action="mods-launch-hub" data-feature="${esc(feature.id)}" ${busy ? 'disabled' : ''}>${esc(t('Open the mod app'))}</button>${repair}</span>`
               : `<small>${esc(t('Archive saved in the mods folder.'))}</small>`
             return body(action)
           }
@@ -147,8 +149,8 @@ export function renderMods(list: ModList | undefined, extra: string, nativeOff: 
     ${list.warnings.length ? `<details class="mod-warning"><summary>${esc(t('Check your mod folders.'))}</summary>
       ${list.warnings.map(warning => `<bdi class="mod-path">${esc(warning)}</bdi>`).join('')}</details>` : ''}
     ${catalog}
-    <section class="mods-panel add-own" data-hotkey="F8">
-      <header class="mods-section-head compact"><span class="mods-eyebrow">+</span><h2>${esc(t('Add your own mod'))} <kbd class="hotkey-badge" dir="ltr">F8</kbd></h2>
+    <section class="mods-panel add-own">
+      <header class="mods-section-head compact"><span class="mods-eyebrow">+</span><h2>${esc(t('Add your own mod'))}</h2>
       <p>${esc(t('Only add mods you trust.'))} ${esc(t('Import a .dll or .asi file into the mods folder.'))}</p></header>
       <div class="mod-buttons add-own-actions">
         <button type="button" class="btn" id="mods-import" data-action="mods-import" ${busy ? 'disabled' : ''}>${esc(t('Add your own mod'))}</button>

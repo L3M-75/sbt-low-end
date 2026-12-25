@@ -2131,4 +2131,8 @@ export default {
   "MeerabHub — game language": "MeerabHub — لغة اللعبة",
   "Merged mod menu v1.1.1": "قائمة المود المدمج v1.1.1",
   "CarsVIMod v1.1.1": "CarsVIMod v1.1.1",
+  "In the launcher only: F1 MeerabHub · F3 Mohammed · F4 Handling. In game: Home opens CarsVIMod and speedometer menus; F5-F11 are S.B.T layer keys (F9/F10 overlays). Hub apps (Oden, MeerabHub) must be opened and installed from inside the app.": "في اللانشر فقط: F1 معراب · F3 Mohammed · F4 الوزنية. داخل اللعبة: Home يفتح قوائم CarsVIMod وعدّاد السرعة؛ وF5-F11 مفاتيح طبقة S.B.T (F9/F10 الأوفرلاي). برامج Oden ومعراب لازم تنفتح ويُثبَّت المود من داخلها.",
+  "Install / repair in mods folder": "تثبيت / إصلاح في مجلد المودات",
+  "Mod app opened. Install or enable the mod inside it, then start the game.": "انفتح برنامج المود. ثبّت أو فعّل المود من داخله، وبعدها شغّل اللعبة.",
+  "Open the app and install the arabization inside it; auto-detects game and port paths.": "افتح البرنامج وثبّت التعريب من داخله؛ يكتشف مسار اللعبة والبورت تلقائيًا.",
 } satisfies Record<string, string>
