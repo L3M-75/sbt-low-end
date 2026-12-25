@@ -10,11 +10,11 @@ export const releaseHistory: ReleaseEntry[] = [
   {
     version: '0.1.9',
     en: [
-      'Everything in the mods list is now presented as the SBT mod with plain feature names (arabization, cars, handling, speedometer, online, map, wrestling, homes).',
+      'The SBT hub inside the launcher presents everything as the SBT mod with plain feature names (arabization, cars, handling, speedometer, online, map, wrestling, homes).',
       'Settings, saves, mods and shader cache are preserved. No FPS change is claimed.',
     ],
     ar: [
-      'كل شيء في قائمة المودات صار باسم مود SBT وبأسماء ميزات بسيطة (التعريب، السيارات، الوزنية، عدّاد السرعة، الأونلاين، الخريطة، المصارعة، البيوت).',
+      'مركز SBT داخل المشغّل يجمع كل شيء باسم مود SBT وبأسماء ميزات بسيطة (التعريب، السيارات، الوزنية، عدّاد السرعة، الأونلاين، الخريطة، المصارعة، البيوت).',
       'الإعدادات والحفظ والمودات وكاش الشيدرز محفوظة. لا يُدّعى أي تغيير في FPS.',
     ],
   },

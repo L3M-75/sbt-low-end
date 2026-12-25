@@ -2152,4 +2152,5 @@ export default {
   "Street cars": "Street cars",
   "In the launcher only: F1 arabization · F3 cars · F4 handling. In game: F12 opens the cars and speedometer menus; F5-F11 are S.B.T layer keys (F9/F10 overlays). The arabization apps must be opened and installed from inside the app.": "In the launcher only: F1 arabization · F3 cars · F4 handling. In game: F12 opens the cars and speedometer menus; F5-F11 are S.B.T layer keys (F9/F10 overlays). The arabization apps must be opened and installed from inside the app.",
   "Arabization app, homes, store and street cars.": "Arabization app, homes, store and street cars.",
+  "SBT hub: install, open, edit and toggle every feature here. Hub and feature updates arrive with SBT releases — check for updates in the launcher.": "SBT hub: install, open, edit and toggle every feature here. Hub and feature updates arrive with SBT releases — check for updates in the launcher.",
 } satisfies Record<string, string>

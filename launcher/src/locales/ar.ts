@@ -2153,4 +2153,5 @@ export default {
   "Street cars": "سيارات الشوارع",
   "In the launcher only: F1 arabization · F3 cars · F4 handling. In game: F12 opens the cars and speedometer menus; F5-F11 are S.B.T layer keys (F9/F10 overlays). The arabization apps must be opened and installed from inside the app.": "في اللانشر فقط: F1 التعريب · F3 السيارات · F4 الوزنية. داخل اللعبة: F12 يفتح قوائم السيارات وعدّاد السرعة؛ وF5-F11 مفاتيح طبقة S.B.T (F9/F10 الأوفرلاي). برامج التعريب لازم تنفتح ويُثبَّت المود من داخلها.",
   "Arabization app, homes, store and street cars.": "برنامج التعريب والبيوت والمتجر وسيارات الشوارع.",
+  "SBT hub: install, open, edit and toggle every feature here. Hub and feature updates arrive with SBT releases — check for updates in the launcher.": "مركز SBT: ثبّت وافتح وعدّل وشغّل أو طفّ كل ميزة من هنا. تحديثات المركز والميزات توصل مع إصدارات SBT — افحص التحديثات من المشغّل.",
 } satisfies Record<string, string>

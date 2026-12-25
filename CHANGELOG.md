@@ -2,7 +2,7 @@
 
 ## 0.1.9
 
-- **SBT mod presentation**: everything in the mods list, guide and overlay is presented as the SBT mod with plain function-based feature names (التعريب، السيارات، الوزنية، عدّاد السرعة، الأونلاين، الخريطة، المصارعة، البيوت، …). Behavior, files and packs are unchanged.
+- **SBT mod presentation**: the SBT hub in the launcher (feature sections, install/open/edit/toggle, guide; updates via SBT releases) presents everything as the SBT mod with plain function-based feature names (التعريب، السيارات، الوزنية، عدّاد السرعة، الأونلاين، الخريطة، المصارعة، البيوت، …). Behavior, files and packs are unchanged.
 - **Mods packs on v0.1.9**: the four mods packs are attached to the v0.1.9 release.
 - Settings, saves, mods, shader cache, and game files are preserved. No FPS change is claimed.
 

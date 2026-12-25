@@ -133,17 +133,19 @@ export function renderMods(list: ModList | undefined, extra: string, nativeOff: 
           </div>
           <span class="author-count">${installedCount}/${allFeatures.length}</span>
         </header>
+        <nav class="sbt-hub-nav" aria-label="SBT">${MODS_CATALOG.map(mod => `<a href="#sbt-hub-${esc(mod.id)}">${esc(t(mod.project))}</a>`).join('')}<a href="#sbt-hub-guide">${esc(t('SBT mod guide'))}</a></nav>
+        <p class="mod-note">${esc(t('SBT hub: install, open, edit and toggle every feature here. Hub and feature updates arrive with SBT releases — check for updates in the launcher.'))}</p>
         <div class="mod-buttons sbt-unified-actions">
           <button type="button" class="btn" data-action="mods-install-all" ${busy ? 'disabled' : ''}>${esc(t('Install all'))}</button>
           <button type="button" class="btn ghost" data-action="mods-toggle-all" data-enabled="true" ${busy ? 'disabled' : ''}>${esc(t('Enable all'))}</button>
           <button type="button" class="btn ghost" data-action="mods-toggle-all" data-enabled="false" ${busy ? 'disabled' : ''}>${esc(t('Disable all'))}</button>
         </div>
-        ${MODS_CATALOG.map(mod => `<section class="sbt-feature-group">
+        ${MODS_CATALOG.map(mod => `<section class="sbt-feature-group" id="sbt-hub-${esc(mod.id)}">
           <h4><bdi>${esc(t(mod.project))}</bdi></h4>
           <ul class="feature-list">${mod.features.map(featureRow).join('')}</ul>
         </section>`).join('')}
       </article>
-      <details class="sbt-guide">
+      <details class="sbt-guide" id="sbt-hub-guide">
         <summary>${esc(t('SBT mod guide'))}</summary>
         <div dir="rtl" lang="ar">
           <h4>كيف تشغّل مود SBT؟</h4>
@@ -165,7 +167,7 @@ export function renderMods(list: ModList | undefined, extra: string, nativeOff: 
           <ul>
             <li>إذا ميزة ما اشتغلت: اضغط «تثبيت/إصلاح» إن ظهر، تأكد إنها مشغّلة، وسكّر اللعبة وافتحها من جديد.</li>
             <li>تقدر تضيف مودك الخاص من قسم «أضف مودًا من عندك» (ملف dll أو asi) ويظهر في القائمة تحت.</li>
-            <li>كل الميزات داخل مود SBT واحد وبأسماء وظيفتها.</li>
+            <li>كل الميزات داخل مود SBT واحد وبأسماء وظيفتها. تحديثات مركز SBT وميزاته توصل مع إصدارات SBT — افحص التحديثات من المشغّل.</li>
           </ul>
         </div>
       </details>
