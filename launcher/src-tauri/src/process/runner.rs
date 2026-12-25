@@ -299,6 +299,9 @@ impl Runner {
                 }
                 crate::pcsetup::repair_bundled_promoted_sidecars(config, root);
                 warn_foreign_shaders(config, root, output);
+                for warning in crate::mods::guard_enabled_mods(config) {
+                    output.note(warning);
+                }
                 if nvidia {
                     ensure_nvprofile(&config.paths.larp_exe, root, output);
                 }

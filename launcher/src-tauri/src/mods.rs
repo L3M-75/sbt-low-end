@@ -987,8 +987,22 @@ pub fn install_catalog(config: &Config, feature: &str) -> Result<PathBuf> {
         // Native mod files go to the mods folder, enabled; everything else
         // (hub apps, readmes, support files) keeps its structure under
         // mods/community/<feature>/ so nothing overwrites the runtime.
-        let target = if native_kind(&file_name).is_some() && !runtime_file(&file_name)
-            && safe_name(&file_name) {
+        // Only top-level native files are standalone mods. Nested dll/asi
+        // files depend on sibling data (modsdk structure, CarsVIMod package,
+        // Handling exe); flattening them into mods/ separated them from
+        // their dependencies and crashed the game with "file not found".
+        // Keep nested files with their structure under community/; the
+        // speedometer's modsdk tree is mirrored into mods/ intact.
+        let parts: Vec<String> = path.components()
+            .filter_map(|c| c.as_os_str().to_str().map(str::to_owned)).collect();
+        let target = if feature == "moaath-speedometer"
+            && parts.len() >= 2 && parts[1] == "modsdk.dll" {
+            dir.join("modsdk.dll")
+        } else if feature == "moaath-speedometer"
+            && parts.len() >= 3 && parts[1] == "modsdk" {
+            dir.join(parts[1..].iter().collect::<PathBuf>())
+        } else if parts.len() == 1 && native_kind(&file_name).is_some()
+            && !runtime_file(&file_name) && safe_name(&file_name) {
             dir.join(&file_name)
         } else {
             target_dir.join(&path)
@@ -1014,6 +1028,63 @@ pub fn install_catalog(config: &Config, feature: &str) -> Result<PathBuf> {
         }
     }
     installed.context("The mod archive was empty. Try again, or report this mod.")
+}
+
+
+/// Pre-launch guard: an enabled mod whose dependencies are missing crashes
+/// the game with an unspecified "file not found". Verify known dependency
+/// sets, auto-disable broken mods (rename to .disabled), and return clear
+/// Arabic warnings naming the missing file. Never blocks launch.
+pub fn guard_enabled_mods(config: &Config) -> Vec<String> {
+    let mut warnings = Vec::new();
+    let folders = native_folders(config, extra_dir(config), &mut Vec::new());
+    for folder in &folders {
+        let Ok(items) = scan(&folder.path, None) else { continue };
+        let enabled: Vec<&ViseItem> = items.iter().filter(|i| i.enabled).collect();
+        let has = |name: &str| enabled.iter().any(|i| i.name.eq_ignore_ascii_case(name));
+        for item in enabled {
+            let lower = item.name.to_ascii_lowercase();
+            let mut missing: Option<String> = None;
+            if item.size == 0 {
+                missing = Some(format!("{} (ملف فارغ)", item.name));
+            } else if lower == "moaathspeed.dll" || lower == "modsdk.dll" {
+                for dep in ["modsdk.dll", "modsdk/imgui.dll", "modsdk/natives.tsv",
+                            "modsdk/mods/moaath_speed/mod.toml",
+                            "modsdk/mods/moaath_speed/MoaathSpeed.dll"] {
+                    let present = if dep == "modsdk.dll" { has(dep) }
+                        else { folder.path.join(dep).is_file() };
+                    if !present { missing = Some(dep.into()); break; }
+                }
+                // A flattened MoaathSpeed.dll in mods/ root is itself broken:
+                // it belongs under modsdk/mods/moaath_speed/.
+                if missing.is_none() && lower == "moaathspeed.dll" {
+                    missing = Some("modsdk/mods/moaath_speed/mod.toml (تركيب غير مكتمل)".into());
+                }
+            } else if lower == "carsvimod.dll"
+                && !folder.path.join("CarsVIMod").is_dir() {
+                missing = Some("CarsVIMod/ (افتح برنامج CarsVIMod وثبّت المود منه)".into());
+            } else if lower == "handling.asi"
+                && !folder.path.join("Handling.exe").is_file() {
+                missing = Some("Handling.exe".into());
+            } else if lower == "imgui.dll" {
+                missing = Some("modsdk/imgui.dll (imgui.dll لازم يكون داخل مجلد modsdk)".into());
+            }
+            if let Some(dep) = missing {
+                let target = folder.path.join(format!("{}.disabled", item.name));
+                if metadata(&target).ok().flatten().is_none()
+                    && rename_new(&item.path, &target).is_ok() {
+                    warnings.push(format!(
+                        "تم إيقاف المود {} تلقائيًا قبل التشغيل: الملف الناقص {} — أعد تثبيته من قائمة المودات.",
+                        item.name, dep));
+                } else {
+                    warnings.push(format!(
+                        "المود {} ناقصه الملف {} وتعذّر إيقافه تلقائيًا — أوقفه من قائمة المودات قبل اللعب.",
+                        item.name, dep));
+                }
+            }
+        }
+    }
+    warnings
 }
 
 pub fn set_enabled(config: &Config, path: &Path, enabled: bool) -> Result<PathBuf> {
@@ -1271,6 +1342,25 @@ mod tests {
         assert!(set_enabled(c, &default.join("../outside.dll"), false).is_err());
         assert!(set_enabled(c, &f.root.join("outside.dll"), false).is_err());
         assert!(open_target(c, "../").is_err());
+        Ok(())
+    }
+
+    #[test]
+    fn guard_disables_broken_mods_naming_missing_file() -> Result<()> {
+        let f = Fixture::new();
+        let c = &f.config;
+        let default = open_target(c, "default")?;
+        fs::write(default.join("MoaathSpeed.dll"), b"x")?;
+        fs::write(default.join("CarsVIMod.dll"), b"x")?;
+        fs::write(default.join("vi_rpc.asi"), b"x")?;
+        fs::write(default.join("empty.dll"), b"")?;
+        let warnings = guard_enabled_mods(c);
+        assert_eq!(warnings.len(), 3, "{warnings:?}");
+        assert!(warnings.iter().any(|w| w.contains("modsdk.dll")));
+        assert!(warnings.iter().any(|w| w.contains("CarsVIMod/")));
+        assert!(default.join("MoaathSpeed.dll.disabled").is_file());
+        assert!(default.join("CarsVIMod.dll.disabled").is_file());
+        assert!(default.join("vi_rpc.asi").is_file());
         Ok(())
     }
 
