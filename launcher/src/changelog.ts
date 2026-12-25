@@ -8,6 +8,23 @@ export interface ReleaseEntry {
 
 export const releaseHistory: ReleaseEntry[] = [
   {
+    version: '0.1.7',
+    en: [
+      'Mods now really activate: Handling and CarsVIMod deploy into the mods folder where the loader reads them; existing broken installs get an Install/repair button — press it once, then enable the mods you want. Hub apps (Oden, MeerabHub) open from the list and install from inside, with a clear error if they close immediately.',
+      'Mod shortcuts corrected: F1 MeerabHub, F3 Mohammed and F4 мoaaтн open that author\'s mod card in game and in the launcher (F2/F5-F11 are fixed in-game layer keys); Home opens the CarsVIMod and speedometer menus in game. Enable/disable stays the launcher master switch for the next launch.',
+      'F9/F10 overlay clarity: F9 panel and notices are 25% larger by default and overlay opacity defaults to 95% instead of 80%, so text is bigger and solid.',
+      'The four per-author mods packs are attached to the v0.1.7 release; the launcher downloads only the chosen author\'s pack and verifies SHA-256.',
+      'Settings, saves, mods and shader cache are preserved. No FPS change is claimed.',
+    ],
+    ar: [
+      'المودات صارت تشتغل فعليًا: الوزنية وCarsVIMod ينثبتون في مجلد المودات حيث يقرأهم المشغّل؛ والتثبيتات المكسورة القديمة يظهر لها زر تثبيت/إصلاح — اضغطه مرة وحدة ثم فعّل المودات اللي تبغاها. برامج Oden ومعراب تفتح من القائمة ويُثبَّت المود من داخلها، مع خطأ واضح إذا أغلقت فورًا.',
+      'اختصارات المودات انصلحت: F1 معراب وF3 Mohammed وF4 мoaaтн تفتح بطاقة مود صاحبها داخل اللعبة وفي اللانشر (F2/F5-F11 مفاتيح ثابتة داخل اللعبة)؛ وHome يفتح قوائم CarsVIMod وعدّاد السرعة داخل اللعبة. التشغيل والإيقاف يبقى مفتاح اللانشر الرئيسي ويطبق التشغيل التالي.',
+      'وضوح F9/F10: لوحة F9 والتنبيهات أكبر 25٪ افتراضيًا وشفافية الأوفرلاي 95٪ بدل 80٪، فالنص أكبر وواضح.',
+      'حزم المودات الأربع حسب صاحب المود مرفقة على إصدار v0.1.7؛ والمشغّل ينزّل حزمة صاحب المود اللي تختاره فقط ويتحقق من SHA-256.',
+      'الإعدادات والحفظ والمودات وكاش الشيدرز محفوظة. لا يُدّعى أي تغيير في FPS.',
+    ],
+  },
+  {
     version: '0.1.6',
     en: [
       'New Mods list in the launcher: community mods from the Sawalftech galleries with their authors\' names — Oden, мoaaтн and Mohammed — each feature with its own toggle for the installed file.',
@@ -16,7 +33,6 @@ export const releaseHistory: ReleaseEntry[] = [
       'Add your own mod: import a .dll or .asi file into the mods folder from the launcher, safely and without overwriting existing mods.',
       'Graphics card list split into RTX, AMD and Custom tabs: detected card highlighted, recommended preset labeled per vendor, and Custom lets you edit your own settings manually.',
       'Measurement & diagnostics: frame-pacing, shader-cache integrity and session-health sections in the local benchmark report. Measurement only, no FPS claim.',
-      'Mods now really activate: Handling and CarsVIMod deploy into the mods folder where the loader reads them; hub apps open with a clear error if they close immediately. Launcher shortcuts are F1/F3/F4 only (F2/F5-F11 are in-game layer keys); Home opens CarsVIMod/speedometer menus in game. F9 is bigger and overlays are clearer (95% opacity).',
       'Manual update check now always offers the latest version, even after rollback or Skip.',
       'Settings, saves, mods and shader cache are preserved. No FPS change is claimed.',
     ],
@@ -27,7 +43,6 @@ export const releaseHistory: ReleaseEntry[] = [
       'أضف مودًا من عندك: استورد ملف .dll أو .asi إلى مجلد المودات من المشغّل بأمان وبدون استبدال المودات الموجودة.',
       'قائمة الكروت مقسومة ثلاثة خيارات RTX وAMD ومخصص، كرتك المكتشف معلّم والبريست مكتوب عليه الموصى به أو موصى بها لكروت AMD، ومخصص تعدّل فيه إعداداتك بيدك.',
       'قياس وتشخيص: أقسام frame pacing وسلامة كاش الشيدرز وصحة الجلسة في تقرير القياس المحلي. قياس فقط، بدون ادعاء FPS.',
-      'المودات صارت تشتغل فعليًا: الوزنية وCarsVIMod ينثبتون في مجلد المودات حيث يقرأهم المشغّل، وبرامج المودات تفتح مع خطأ واضح إذا أغلقت فورًا. اختصارات اللانشر F1/F3/F4 فقط (F2/F5-F11 مفاتيح داخل اللعبة)؛ وHome يفتح قوائم CarsVIMod وعدّاد السرعة داخل اللعبة. F9 أكبر والأوفرلاي أوضح (شفافية 95٪).',
       'فحص التحديثات يدويًا يعرض الآن أحدث إصدار دائمًا، حتى بعد الرجوع أو التجاوز.',
       'الإعدادات والحفظ والمودات وكاش الشيدرز محفوظة. لا يُدّعى أي تغيير في FPS.',
     ],

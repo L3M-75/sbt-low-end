@@ -46,11 +46,11 @@ export const MODS_CATALOG: CatalogCreator[] = [
     description: 'Arabic language and mod menu, online mode, frame generation, interactive map and more.',
     source: 'Sawalftech gallery — #مودات-وادوات-oden',
     features: [
-      { id: 'oden-arabic-menu', label: 'Arabic language + mod menu', match: ['oden'], control: 'language', conflictGroup: 'arabic' , install: { kind: 'sbt-pack', archive: 'oden-hub.zip', version: '0.1.6' } },
-      { id: 'oden-online', label: 'Online mode (up to 30 players)', match: ['oden-online', 'online'] , install: { kind: 'sbt-pack', archive: 'oden-hub.zip', version: '0.1.6' } },
-      { id: 'oden-fg', label: 'Frame generation (FG)', match: ['oden-fg', 'framegen'], note: 'Graphics: may affect performance.' , install: { kind: 'sbt-pack', archive: 'oden-hub.zip', version: '0.1.6' } },
-      { id: 'oden-map', label: 'Interactive map', match: ['oden-map', 'map'] , install: { kind: 'sbt-pack', archive: 'oden-hub.zip', version: '0.1.6' } },
-      { id: 'oden-wrestling', label: 'Wrestling mod', match: ['wrestling'] , install: { kind: 'sbt-pack', archive: 'oden-hub.zip', version: '0.1.6' } },
+      { id: 'oden-arabic-menu', label: 'Arabic language + mod menu', match: ['oden'], control: 'language', conflictGroup: 'arabic' , install: { kind: 'sbt-pack', archive: 'oden-hub.zip', version: '0.1.7' } },
+      { id: 'oden-online', label: 'Online mode (up to 30 players)', match: ['oden-online', 'online'] , install: { kind: 'sbt-pack', archive: 'oden-hub.zip', version: '0.1.7' } },
+      { id: 'oden-fg', label: 'Frame generation (FG)', match: ['oden-fg', 'framegen'], note: 'Graphics: may affect performance.' , install: { kind: 'sbt-pack', archive: 'oden-hub.zip', version: '0.1.7' } },
+      { id: 'oden-map', label: 'Interactive map', match: ['oden-map', 'map'] , install: { kind: 'sbt-pack', archive: 'oden-hub.zip', version: '0.1.7' } },
+      { id: 'oden-wrestling', label: 'Wrestling mod', match: ['wrestling'] , install: { kind: 'sbt-pack', archive: 'oden-hub.zip', version: '0.1.7' } },
     ],
   },
   {
@@ -61,10 +61,10 @@ export const MODS_CATALOG: CatalogCreator[] = [
     description: 'Handling menu, speedometer with three styles, activity status and fixes.',
     source: 'Sawalftech gallery — мoaaтн',
     features: [
-      { id: 'moaath-handling', label: 'Handling menu', hotkey: 'F4', match: ['handling'] , install: { kind: 'sbt-pack', archive: 'moaath-handling.zip', version: '0.1.6' } },
-      { id: 'moaath-speedometer', label: 'Speedometer (3 styles, Home key)', match: ['speedometer', 'speedo', 'moaathspeed', 'modsdk'], control: 'style', note: 'Style 1/2/3/Off with the Home key in game.' , install: { kind: 'sbt-pack', archive: 'moaath-speedometer.zip', version: '0.1.6' } },
-      { id: 'moaath-rpc', label: 'Activity status (vi_rpc)', match: ['vi_rpc', 'rpc'] , install: { kind: 'sbt-pack', archive: 'moaath-vi_rpc.zip', version: '0.1.6' } },
-      { id: 'moaath-modsdk', label: 'modsdk.dll fix', match: ['modsdk'], control: 'repair', note: 'Install / repair.' , install: { kind: 'sbt-pack', archive: 'moaath-modsdk.rar', version: '0.1.6' } },
+      { id: 'moaath-handling', label: 'Handling menu', hotkey: 'F4', match: ['handling'] , install: { kind: 'sbt-pack', archive: 'moaath-handling.zip', version: '0.1.7' } },
+      { id: 'moaath-speedometer', label: 'Speedometer (3 styles, Home key)', match: ['speedometer', 'speedo', 'moaathspeed', 'modsdk'], control: 'style', note: 'Style 1/2/3/Off with the Home key in game.' , install: { kind: 'sbt-pack', archive: 'moaath-speedometer.zip', version: '0.1.7' } },
+      { id: 'moaath-rpc', label: 'Activity status (vi_rpc)', match: ['vi_rpc', 'rpc'] , install: { kind: 'sbt-pack', archive: 'moaath-vi_rpc.zip', version: '0.1.7' } },
+      { id: 'moaath-modsdk', label: 'modsdk.dll fix', match: ['modsdk'], control: 'repair', note: 'Install / repair.' , install: { kind: 'sbt-pack', archive: 'moaath-modsdk.rar', version: '0.1.7' } },
     ],
   },
   {
@@ -77,7 +77,7 @@ export const MODS_CATALOG: CatalogCreator[] = [
     features: [
       { id: 'mohammed-merged', label: 'CarsVIMod v1.1.1', hotkey: 'F3', match: ['carsvimod', 'mohammed', 'merged'], conflictGroup: 'mod-menu',
         install: { kind: 'sbt-pack', archive: 'mohammed-carsvimod-v1.1.1.zip', version: '1.1.1' } },
-      { id: 'mohammed-cars', label: 'Car customization', match: ['car', 'tuning', 'custom'] , install: { kind: 'sbt-pack', archive: 'mohammed-carsvimod-v1.1.1.zip', version: '0.1.6' } },
+      { id: 'mohammed-cars', label: 'Car customization', match: ['car', 'tuning', 'custom'] , install: { kind: 'sbt-pack', archive: 'mohammed-carsvimod-v1.1.1.zip', version: '0.1.7' } },
     ],
   },
   {
@@ -92,10 +92,10 @@ export const MODS_CATALOG: CatalogCreator[] = [
     description: 'Arabized mods by Ryū: MeerabHub program, arabized Homestead, pandamart and street cars.',
     source: 'Sawalftech — #تعريبات-معراب (Ryū)',
     features: [
-      { id: 'meerab-hub', label: 'MeerabHub — game language', hotkey: 'F1', match: ['meerabhub', 'meerab'], control: 'language', conflictGroup: 'arabic', note: 'Open the app and install the arabization inside it; auto-detects game and port paths.' , install: { kind: 'sbt-pack', archive: 'ryu-meerabhub.zip', version: '0.1.6' } },
-      { id: 'meerab-homestead', label: 'Homestead arabized (properties, furniture, pets, garages)', match: ['homestead'] , install: { kind: 'sbt-pack', archive: 'ryu-meerabhub.zip', version: '0.1.6' } },
-      { id: 'meerab-pandamart', label: 'Pandamart arabized', match: ['pandamart'] , install: { kind: 'sbt-pack', archive: 'ryu-meerabhub.zip', version: '0.1.6' } },
-      { id: 'meerab-cars', label: 'Street cars update', match: ['meerab-cars', 'streetcars'] , install: { kind: 'sbt-pack', archive: 'ryu-meerabhub.zip', version: '0.1.6' } },
+      { id: 'meerab-hub', label: 'MeerabHub — game language', hotkey: 'F1', match: ['meerabhub', 'meerab'], control: 'language', conflictGroup: 'arabic', note: 'Open the app and install the arabization inside it; auto-detects game and port paths.' , install: { kind: 'sbt-pack', archive: 'ryu-meerabhub.zip', version: '0.1.7' } },
+      { id: 'meerab-homestead', label: 'Homestead arabized (properties, furniture, pets, garages)', match: ['homestead'] , install: { kind: 'sbt-pack', archive: 'ryu-meerabhub.zip', version: '0.1.7' } },
+      { id: 'meerab-pandamart', label: 'Pandamart arabized', match: ['pandamart'] , install: { kind: 'sbt-pack', archive: 'ryu-meerabhub.zip', version: '0.1.7' } },
+      { id: 'meerab-cars', label: 'Street cars update', match: ['meerab-cars', 'streetcars'] , install: { kind: 'sbt-pack', archive: 'ryu-meerabhub.zip', version: '0.1.7' } },
     ],
   },
 ]
