@@ -128,7 +128,7 @@ pub(crate) fn toggle_overlay_language_in(s: Option<&mut State>) -> larp_overlay:
 fn layer_default(def: &Setting) -> Option<&'static str> {
     match def.key {
         "panel_position" => Some("top-left"),
-        "overlay_opacity" => Some("95%"),
+        "overlay_opacity" => Some("80%"),
         _ => def.target.layer_default(),
     }
 }

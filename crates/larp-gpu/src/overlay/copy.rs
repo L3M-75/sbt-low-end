@@ -370,7 +370,7 @@ mod tests {
         let initial = snapshot();
         assert_eq!(initial[0].position, PanelPosition::TopLeft);
         assert_eq!(initial[3].percent, 100);
-        assert_eq!(initial[0].opacity, 95);
+        assert_eq!(initial[0].opacity, 80);
         ask_panel_scale(500);
         assert_eq!(snapshot()[0].percent, 200);
         assert_eq!(&snapshot()[1..], &initial[1..]);
@@ -384,7 +384,7 @@ mod tests {
             assert_eq!(snapshot()[3].percent, percent.clamp(75, 115));
             assert_eq!(&snapshot()[..3], &initial[..3]);
         }
-        for percent in [0, 40, 100, 500, 95] {
+        for percent in [0, 40, 100, 500, 80] {
             ask_overlay_opacity(percent);
             assert!(snapshot().iter().all(|o| o.opacity == percent.clamp(40, 100)));
         }

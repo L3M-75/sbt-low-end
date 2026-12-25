@@ -4,7 +4,7 @@
 
 - **Mods actually activate**: Handling.asi + Handling.exe and CarsVIMod.dll + its CarsVIMod/ data tree now deploy into mods/ where the loader reads them (before they only extracted under mods/community/ and never loaded); speedometer toggle now matches modsdk.dll; existing broken installs get an Install/repair button. Hub apps (Oden, MeerabHub) still install from inside the app, now stated in the list; opening a hub verifies it stayed running and shows a clear error instead of silently doing nothing.
 - **Mod keyboard shortcuts corrected**: F2 and F5-F11 are fixed in-game layer keys, so mods no longer claim them. F1 MeerabHub, F3 Mohammed, F4 мoaaтн open that author's mod card in game (and in the launcher); in game Home opens the CarsVIMod and speedometer menus. Native mods load before the title starts, so enable/disable remains the launcher master switch for the next launch — no mid-game load/unload.
-- **F9/F10 overlay clarity**: F9 panel and notices render 25% larger by default and overlay opacity defaults to 95% (was 80%), so text is bigger and solid instead of small and washed out.
+- **F9/F10 overlay**: restored exactly to the v0.1.2/v0.1.3 size, layout and default opacity — no enlargement.
 - **Mods packs on v0.1.7**: the four per-author packs (SBT-Mods-Oden.zip, SBT-Mods-Moaath.zip, SBT-Mods-Mohammed.zip, SBT-Mods-Ryu.zip) are attached to the v0.1.7 release and the launcher downloads only the chosen author's pack, with pack + per-mod SHA-256 verification. Existing broken mod installs get an Install/repair button; press it once for Handling and CarsVIMod, then enable the mods you want. Oden/MeerabHub still install from inside their apps.
 - Settings, saves, mods, shader cache, and game files are preserved. No FPS change is claimed.
 

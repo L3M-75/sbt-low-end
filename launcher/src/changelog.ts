@@ -12,14 +12,14 @@ export const releaseHistory: ReleaseEntry[] = [
     en: [
       'Mods now really activate: Handling and CarsVIMod deploy into the mods folder where the loader reads them; existing broken installs get an Install/repair button — press it once, then enable the mods you want. Hub apps (Oden, MeerabHub) open from the list and install from inside, with a clear error if they close immediately.',
       'Mod shortcuts corrected: F1 MeerabHub, F3 Mohammed and F4 мoaaтн open that author\'s mod card in game and in the launcher (F2/F5-F11 are fixed in-game layer keys); Home opens the CarsVIMod and speedometer menus in game. Enable/disable stays the launcher master switch for the next launch.',
-      'F9/F10 overlay clarity: F9 panel and notices are 25% larger by default and overlay opacity defaults to 95% instead of 80%, so text is bigger and solid.',
+      'F9/F10 restored exactly as in v0.1.2/v0.1.3: same small size and quality, no enlargement.',
       'The four per-author mods packs are attached to the v0.1.7 release; the launcher downloads only the chosen author\'s pack and verifies SHA-256.',
       'Settings, saves, mods and shader cache are preserved. No FPS change is claimed.',
     ],
     ar: [
       'المودات صارت تشتغل فعليًا: الوزنية وCarsVIMod ينثبتون في مجلد المودات حيث يقرأهم المشغّل؛ والتثبيتات المكسورة القديمة يظهر لها زر تثبيت/إصلاح — اضغطه مرة وحدة ثم فعّل المودات اللي تبغاها. برامج Oden ومعراب تفتح من القائمة ويُثبَّت المود من داخلها، مع خطأ واضح إذا أغلقت فورًا.',
       'اختصارات المودات انصلحت: F1 معراب وF3 Mohammed وF4 мoaaтн تفتح بطاقة مود صاحبها داخل اللعبة وفي اللانشر (F2/F5-F11 مفاتيح ثابتة داخل اللعبة)؛ وHome يفتح قوائم CarsVIMod وعدّاد السرعة داخل اللعبة. التشغيل والإيقاف يبقى مفتاح اللانشر الرئيسي ويطبق التشغيل التالي.',
-      'وضوح F9/F10: لوحة F9 والتنبيهات أكبر 25٪ افتراضيًا وشفافية الأوفرلاي 95٪ بدل 80٪، فالنص أكبر وواضح.',
+      'F9/F10 رجعت بالضبط مثل v0.1.2/v0.1.3: نفس الحجم الصغير والجودة، بدون تكبير.',
       'حزم المودات الأربع حسب صاحب المود مرفقة على إصدار v0.1.7؛ والمشغّل ينزّل حزمة صاحب المود اللي تختاره فقط ويتحقق من SHA-256.',
       'الإعدادات والحفظ والمودات وكاش الشيدرز محفوظة. لا يُدّعى أي تغيير في FPS.',
     ],
