@@ -222,3 +222,15 @@ test('installed hub mods show Open instead of install again', async () => {
   assert.doesNotMatch(html, /data-action="mods-install" data-feature="meerab-hub"/)
   assert.match(html, /Archive saved in the mods folder/)
 })
+
+test('mods page separates author cards, add-own, and DLL/ASI sections', () => {
+  const html = renderMods(fixture(), '', false, false)
+  assert.equal((html.match(/class="author-card"/g) ?? []).length, 4)
+  assert.match(html, /<h3><bdi>Ryū<\/bdi>/)
+  assert.match(html, /status-pill is-missing/)
+  const catalog = html.indexOf('class="mods-catalog"')
+  const addOwn = html.indexOf('mods-panel add-own')
+  const native = html.indexOf('mods-panel native-mods')
+  assert.ok(catalog > -1 && addOwn > catalog && native > addOwn)
+  assert.doesNotMatch(html, /side-card/)
+})
