@@ -2090,6 +2090,8 @@ export default {
   "Other cards (GTX, Intel, integrated graphics) are unsupported.": "Other cards (GTX, Intel, integrated graphics) are unsupported.",
   "Set your own settings below, exactly as you want them. Your mix stays saved and is not overwritten by the recommended preset.": "Set your own settings below, exactly as you want them. Your mix stays saved and is not overwritten by the recommended preset.",
   "Mods list": "Mods list",
+  "Press {0} in the launcher to open or enable this mod.": "Press {0} in the launcher to open or enable this mod.",
+  "Keyboard: F1 MeerabHub · F2 Oden · F3 Mohammed · F4 Handling · F5 Speedometer · F6 vi_rpc · F7 modsdk · F8 mods folder. F9/F10 stay the in-game overlays.": "Keyboard: F1 MeerabHub · F2 Oden · F3 Mohammed · F4 Handling · F5 Speedometer · F6 vi_rpc · F7 modsdk · F8 mods folder. F9/F10 stay the in-game overlays.",
   "Community mods from the Sawalftech galleries, grouped by creator and project. Toggles control the installed file.": "Community mods from the Sawalftech galleries, grouped by creator and project. Toggles control the installed file.",
   "by {0}": "by {0}",
   "Add your own mod": "Add your own mod",

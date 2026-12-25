@@ -16,6 +16,7 @@ export const releaseHistory: ReleaseEntry[] = [
       'Add your own mod: import a .dll or .asi file into the mods folder from the launcher, safely and without overwriting existing mods.',
       'Graphics card list split into RTX, AMD and Custom tabs: detected card highlighted, recommended preset labeled per vendor, and Custom lets you edit your own settings manually.',
       'Measurement & diagnostics: frame-pacing, shader-cache integrity and session-health sections in the local benchmark report. Measurement only, no FPS claim.',
+      'Mod keyboard shortcuts F1-F8 shown in the mods list (F1 MeerabHub, F2 Oden, F3 Mohammed, F4 handling, F5 speedometer, F6 vi_rpc, F7 modsdk, F8 mods folder); F9/F10 stay the in-game overlays.',
       'Settings, saves, mods and shader cache are preserved. No FPS change is claimed.',
     ],
     ar: [
@@ -25,6 +26,7 @@ export const releaseHistory: ReleaseEntry[] = [
       'أضف مودًا من عندك: استورد ملف .dll أو .asi إلى مجلد المودات من المشغّل بأمان وبدون استبدال المودات الموجودة.',
       'قائمة الكروت مقسومة ثلاثة خيارات RTX وAMD ومخصص، كرتك المكتشف معلّم والبريست مكتوب عليه الموصى به أو موصى بها لكروت AMD، ومخصص تعدّل فيه إعداداتك بيدك.',
       'قياس وتشخيص: أقسام frame pacing وسلامة كاش الشيدرز وصحة الجلسة في تقرير القياس المحلي. قياس فقط، بدون ادعاء FPS.',
+      'اختصارات كيبورد للمودات F1 إلى F8 موضحة في قائمة المودات (F1 معراب، F2 Oden، F3 Mohammed، F4 الوزنية، F5 عدّاد السرعة، F6 vi_rpc، F7 modsdk، F8 مجلد المودات)؛ وF9/F10 تبقى لطبقات داخل اللعبة.',
       'الإعدادات والحفظ والمودات وكاش الشيدرز محفوظة. لا يُدّعى أي تغيير في FPS.',
     ],
   },

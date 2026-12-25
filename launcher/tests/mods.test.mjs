@@ -234,3 +234,13 @@ test('mods page separates author cards, add-own, and DLL/ASI sections', () => {
   assert.ok(catalog > -1 && addOwn > catalog && native > addOwn)
   assert.doesNotMatch(html, /side-card/)
 })
+
+test('F-key hotkeys map mods F1-F8, badges shown, F9/F10 reserved', async () => {
+  const { MOD_HOTKEYS } = await import('../src/mods-catalog.ts')
+  assert.deepEqual(MOD_HOTKEYS, { F1: 'meerab-hub', F2: 'oden-arabic-menu', F3: 'mohammed-merged',
+    F4: 'moaath-handling', F5: 'moaath-speedometer', F6: 'moaath-rpc', F7: 'moaath-modsdk', F8: 'add-own' })
+  const html = renderMods(fixture(), '', false, false)
+  for (const k of ['F1','F2','F3','F4','F5','F6','F7','F8']) assert.ok(html.includes(`data-hotkey="${k}"`), k)
+  assert.equal((html.match(/hotkey-badge/g) ?? []).length, 8)
+  assert.ok(html.includes('F9/F10'))
+})

@@ -79,7 +79,32 @@ function renderModsPage(): string {
   return renderMods(state.mods, state.config.paths.modsDir, state.config.launch.disableNativeMods, modsLocked())
 }
 
+// F1-F8 open/enable the matching mod from the mods list (F9/F10 overlays
+// untouched). Clicks the row's primary enabled control; F8 opens the
+// mods folder. Ignored while typing or with modifiers held.
+let hotkeysWired = false
+function wireModHotkeys(): void {
+  if (hotkeysWired) return
+  hotkeysWired = true
+  document.addEventListener('keydown', event => {
+    if (state.tab !== 'Mods' || event.repeat || event.altKey || event.ctrlKey || event.metaKey) return
+    if (!/^F[1-8]$/.test(event.key)) return
+    const target = event.target as HTMLElement | null
+    if (target && /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName) && target.getAttribute('type') !== 'checkbox') return
+    const row = document.querySelector<HTMLElement>(`.mods-page [data-hotkey="${event.key}"]`)
+    if (!row) return
+    event.preventDefault()
+    row.scrollIntoView({ block: 'center', behavior: 'smooth' })
+    if (event.key === 'F8') { void runModAction('mods-open', document.querySelector<HTMLButtonElement>('#mods-open-default') ?? undefined); return }
+    const control = row.querySelector<HTMLButtonElement | HTMLInputElement>(
+      'button[data-action="mods-launch-hub"]:enabled, button[data-action="mods-install"]:enabled, input[type="checkbox"]:enabled, button:enabled')
+    control?.click()
+    if (!control) row.querySelector<HTMLElement>('button, input')?.focus()
+  })
+}
+
 function wireModKeys(): void {
+  wireModHotkeys()
   for (const row of document.querySelectorAll<HTMLElement>('.mods-page .mod-row')) {
     row.onkeydown = event => {
       if (event.key === 'ArrowLeft' || event.key === 'ArrowRight' || event.key === 'Enter') {

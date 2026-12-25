@@ -1846,6 +1846,8 @@ export default {
   "Other cards (GTX, Intel, integrated graphics) are unsupported.": "الكروت الأخرى (GTX وIntel والمدمجة) غير مدعومة.",
   "Set your own settings below, exactly as you want them. Your mix stays saved and is not overwritten by the recommended preset.": "اضبط إعداداتك بنفسك تحت، مثل ما تبغاها بالضبط. خلطتك تبقى محفوظة وما يكتب فوقها البريست الموصى به.",
   "Mods list": "قائمة المودات",
+  "Press {0} in the launcher to open or enable this mod.": "اضغط {0} في المشغّل لفتح هذا المود أو تشغيله.",
+  "Keyboard: F1 MeerabHub · F2 Oden · F3 Mohammed · F4 Handling · F5 Speedometer · F6 vi_rpc · F7 modsdk · F8 mods folder. F9/F10 stay the in-game overlays.": "الكيبورد: F1 معراب · F2 Oden · F3 Mohammed · F4 الوزنية · F5 عدّاد السرعة · F6 vi_rpc · F7 modsdk · F8 مجلد المودات. وF9/F10 تبقى لطبقات داخل اللعبة.",
   "Community mods from the Sawalftech galleries, grouped by creator and project. Toggles control the installed file.": "مودات المجتمع من معارض سوالف تيك، مرتبة حسب صاحب المشروع واسم مشروعه. المفاتيح تتحكم في الملف المثبّت.",
   "by {0}": "من {0}",
   "Add your own mod": "أضف مودًا من عندك",
