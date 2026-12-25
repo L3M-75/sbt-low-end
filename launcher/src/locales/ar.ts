@@ -2134,5 +2134,8 @@ export default {
   "In the launcher only: F1 MeerabHub · F3 Mohammed · F4 Handling. In game: Home opens CarsVIMod and speedometer menus; F5-F11 are S.B.T layer keys (F9/F10 overlays). Hub apps (Oden, MeerabHub) must be opened and installed from inside the app.": "في اللانشر فقط: F1 معراب · F3 Mohammed · F4 الوزنية. داخل اللعبة: Home يفتح قوائم CarsVIMod وعدّاد السرعة؛ وF5-F11 مفاتيح طبقة S.B.T (F9/F10 الأوفرلاي). برامج Oden ومعراب لازم تنفتح ويُثبَّت المود من داخلها.",
   "Install / repair in mods folder": "تثبيت / إصلاح في مجلد المودات",
   "Mod app opened. Install or enable the mod inside it, then start the game.": "انفتح برنامج المود. ثبّت أو فعّل المود من داخله، وبعدها شغّل اللعبة.",
+  "The mod app closed immediately (exit code {0}). Check that antivirus did not block it, try running S.B.T as administrator, or reinstall it from the mods list. File: {1}": "برنامج المود سكّر فورًا (رمز الخروج {0}). تأكد إن الأنتي فايروس ما حظره، جرّب تشغيل S.B.T كمسؤول، أو أعد تثبيته من قائمة المودات. الملف: {1}",
+  "Windows could not open the mod app (error {0}). It may be blocked by antivirus or need administrator rights. File: {1}": "ويندوز ما قدر يفتح برنامج المود (خطأ {0}). يمكن الأنتي فايروس حاظره أو يحتاج صلاحيات مسؤول. الملف: {1}",
+  "This mod is not installed yet. Install it first, then open it.": "هذا المود مو مثبّت بعد. ثبّته أولًا، وبعدها افتحه.",
   "Open the app and install the arabization inside it; auto-detects game and port paths.": "افتح البرنامج وثبّت التعريب من داخله؛ يكتشف مسار اللعبة والبورت تلقائيًا.",
 } satisfies Record<string, string>

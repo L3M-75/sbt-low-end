@@ -913,29 +913,121 @@ fn community_installs(community: &Path) -> Vec<CommunityInstall> {
     }).collect()
 }
 
+/// Features sharing one hub app: installing any Oden/Meerab row extracts the
+/// same .exe under that row's folder, so opening another row of the same
+/// author must find it instead of claiming the mod is not installed.
+fn hub_siblings(feature: &str) -> &'static [&'static str] {
+    match feature {
+        "oden-arabic-menu" | "oden-online" | "oden-fg" | "oden-map" | "oden-wrestling" =>
+            &["oden-arabic-menu", "oden-online", "oden-fg", "oden-map", "oden-wrestling"],
+        "meerab-hub" | "meerab-homestead" | "meerab-pandamart" | "meerab-cars" =>
+            &["meerab-hub", "meerab-homestead", "meerab-pandamart", "meerab-cars"],
+        "mohammed-merged" | "mohammed-cars" => &["mohammed-merged", "mohammed-cars"],
+        _ => &[],
+    }
+}
+
+/// canonicalize() yields \\?\ verbatim paths on Windows; CreateProcess and
+/// the shell reject or mishandle those for a plain .exe launch (the same
+/// trap the updater hit with the installer), so strip the prefix first.
+fn strip_verbatim(path: &Path) -> PathBuf {
+    let text = path.to_string_lossy();
+    if let Some(rest) = text.strip_prefix(r"\\?\UNC\") {
+        PathBuf::from(format!(r"\\{rest}"))
+    } else if let Some(rest) = text.strip_prefix(r"\\?\") {
+        PathBuf::from(rest)
+    } else {
+        path.to_path_buf()
+    }
+}
+
+/// Launch a hub .exe and report whether it is still running shortly after.
+/// On Windows this goes through the shell (ShellExecuteExW, verb "open",
+/// SW_SHOWNORMAL): the window comes to the foreground, an app whose
+/// manifest requires administrator gets the normal UAC prompt instead of a
+/// silent spawn failure, and a blocked/missing file returns a real error
+/// code. Plain Command::new did none of that, so the button looked dead.
+#[cfg(windows)]
+fn spawn_hub(exe: &Path, dir: &Path) -> Result<Option<u32>> {
+    use windows::Win32::Foundation::{CloseHandle, WAIT_OBJECT_0, WAIT_TIMEOUT};
+    use windows::Win32::System::Threading::{GetExitCodeProcess, WaitForSingleObject};
+    use windows::Win32::UI::Shell::{SEE_MASK_NOASYNC, SEE_MASK_NOCLOSEPROCESS, SHELLEXECUTEINFOW, ShellExecuteExW};
+    use windows::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
+    use windows::core::{HSTRING, w};
+
+    let file = HSTRING::from(exe.as_os_str());
+    let directory = HSTRING::from(dir.as_os_str());
+    let mut info = SHELLEXECUTEINFOW {
+        cbSize: size_of::<SHELLEXECUTEINFOW>() as u32,
+        fMask: SEE_MASK_NOCLOSEPROCESS | SEE_MASK_NOASYNC,
+        lpVerb: w!("open"),
+        lpFile: windows::core::PCWSTR(file.as_ptr()),
+        lpDirectory: windows::core::PCWSTR(directory.as_ptr()),
+        nShow: SW_SHOWNORMAL.0,
+        ..Default::default()
+    };
+    // SAFETY: a sized structure whose strings outlive the call.
+    if let Err(error) = unsafe { ShellExecuteExW(&mut info) } {
+        let code = (error.code().0 as u32) & 0xFFFF;
+        anyhow::bail!(
+            "Windows could not open the mod app (error {code}). It may be blocked by antivirus or need administrator rights. File: {}",
+            exe.display());
+    }
+    if info.hProcess.is_invalid() {
+        return Ok(None);
+    }
+    // SAFETY: the process handle this call returned; closed below.
+    let exited = unsafe {
+        match WaitForSingleObject(info.hProcess, 2500) {
+            WAIT_OBJECT_0 => {
+                let mut code = 0u32;
+                match GetExitCodeProcess(info.hProcess, &mut code) {
+                    Ok(()) => Some(code),
+                    Err(_) => Some(0),
+                }
+            }
+            WAIT_TIMEOUT => None,
+            _ => None,
+        }
+    };
+    // SAFETY: as above.
+    let _ = unsafe { CloseHandle(info.hProcess) };
+    Ok(exited)
+}
+
+#[cfg(not(windows))]
+fn spawn_hub(exe: &Path, dir: &Path) -> Result<Option<u32>> {
+    let mut child = std::process::Command::new(exe)
+        .current_dir(dir)
+        .spawn()
+        .with_context(|| format!("Could not open the mod app: {}", exe.display()))?;
+    std::thread::sleep(std::time::Duration::from_millis(2500));
+    Ok(child.try_wait()?.map(|status| status.code().unwrap_or(0) as u32))
+}
+
 /// Open an installed catalog hub app (Oden / MeerabHub / …). Allowlisted by
 /// feature id; only an .exe already extracted under mods/community/ runs.
 pub fn launch_catalog_hub(config: &Config, feature: &str) -> Result<PathBuf> {
     ensure!(CATALOG_FEATURES.contains(&feature), "Unknown mod");
-    let dir = open_target(config, "default")?.join("community").join(feature);
-    let exe = find_in(&dir, "exe", 0)
+    let community = open_target(config, "default")?.join("community");
+    let exe = std::iter::once(feature)
+        .chain(hub_siblings(feature).iter().copied())
+        .find_map(|id| find_in(&community.join(id), "exe", 0))
         .context("This mod is not installed yet. Install it first, then open it.")?;
+    let exe = strip_verbatim(&exe);
     let size = metadata(&exe)?.map(|m| m.len()).unwrap_or(0);
     ensure!(size > 0, "Mod app file is empty, reinstall it: {}", exe.display());
-    let mut child = std::process::Command::new(&exe)
-        .current_dir(exe.parent().unwrap_or(&dir))
-        .spawn()
-        .with_context(|| format!("Could not open the mod app: {}", exe.display()))?;
-    eprintln!("mods: launched hub {feature}: {} (pid {})", exe.display(), child.id());
-    // A hub that dies instantly (missing dependency, blocked by Windows)
-    // used to look like the button did nothing. Surface it instead.
-    std::thread::sleep(std::time::Duration::from_millis(1500));
-    if let Ok(Some(status)) = child.try_wait() {
-        eprintln!("mods: hub {feature} exited immediately: {status} ({})", exe.display());
+    let dir = exe.parent().map(Path::to_path_buf).unwrap_or_else(|| community.clone());
+    eprintln!("mods: launching hub {feature}: {}", exe.display());
+    // A hub that dies instantly (missing dependency, blocked by Windows or
+    // antivirus) used to look like the button did nothing. Surface it.
+    if let Some(code) = spawn_hub(&exe, &dir)? {
+        eprintln!("mods: hub {feature} exited immediately: code {code} ({})", exe.display());
         anyhow::bail!(
-            "The mod app closed immediately ({status}). Try running it as administrator,              or reinstall it from the mods list. File: {}",
+            "The mod app closed immediately (exit code {code}). Check that antivirus did not block it, try running S.B.T as administrator, or reinstall it from the mods list. File: {}",
             exe.display());
     }
+    eprintln!("mods: hub {feature} is running: {}", exe.display());
     Ok(exe)
 }
 
@@ -1598,5 +1690,21 @@ mod tests {
         assert!(!outside.join("nested").exists());
         assert_eq!(fs::read(&file)?, b"keep");
         Ok(())
+    }
+
+    #[test]
+    fn hub_launch_strips_verbatim_and_finds_sibling_installs() {
+        assert_eq!(
+            strip_verbatim(Path::new(r"\\?\C:\S.B.T\mods\community\meerab-hub\MeerabHub (2).exe")),
+            PathBuf::from(r"C:\S.B.T\mods\community\meerab-hub\MeerabHub (2).exe"));
+        assert_eq!(
+            strip_verbatim(Path::new(r"\\?\UNC\server\share\Oden_GTA6_Hub.exe")),
+            PathBuf::from(r"\\server\share\Oden_GTA6_Hub.exe"));
+        assert_eq!(
+            strip_verbatim(Path::new(r"C:\S.B.T\Oden_GTA6_Hub.exe")),
+            PathBuf::from(r"C:\S.B.T\Oden_GTA6_Hub.exe"));
+        assert!(hub_siblings("oden-map").contains(&"oden-arabic-menu"));
+        assert!(hub_siblings("meerab-cars").contains(&"meerab-hub"));
+        assert!(hub_siblings("moaath-rpc").is_empty());
     }
 }

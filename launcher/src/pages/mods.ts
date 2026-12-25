@@ -144,9 +144,16 @@ async function runModAction(name: string, triggerBtn?: HTMLButtonElement): Promi
       })
       break
     case 'mods-launch-hub':
+      // The notice sits at the top of a long page; without scrolling to it
+      // a hub that failed (or opened) looked like the button did nothing.
       await changeMods(async () => {
-        await invoke('launch_catalog_hub', { config: state.config, feature: triggerBtn?.dataset.feature })
-        setNotice(t('Mod app opened. Install or enable the mod inside it, then start the game.'))
+        try {
+          await invoke('launch_catalog_hub', { config: state.config, feature: triggerBtn?.dataset.feature })
+          setNotice(t('Mod app opened. Install or enable the mod inside it, then start the game.'))
+        } catch (error) {
+          setNotice(error, true)
+        }
+        el('notice')?.scrollIntoView({ block: 'center', behavior: 'smooth' })
       })
       break
     case 'mods-language': {

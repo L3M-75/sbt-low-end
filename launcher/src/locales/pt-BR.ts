@@ -2133,5 +2133,8 @@ export default {
   "In the launcher only: F1 MeerabHub · F3 Mohammed · F4 Handling. In game: Home opens CarsVIMod and speedometer menus; F5-F11 are S.B.T layer keys (F9/F10 overlays). Hub apps (Oden, MeerabHub) must be opened and installed from inside the app.": "In the launcher only: F1 MeerabHub · F3 Mohammed · F4 Handling. In game: Home opens CarsVIMod and speedometer menus; F5-F11 are S.B.T layer keys (F9/F10 overlays). Hub apps (Oden, MeerabHub) must be opened and installed from inside the app.",
   "Install / repair in mods folder": "Install / repair in mods folder",
   "Mod app opened. Install or enable the mod inside it, then start the game.": "Mod app opened. Install or enable the mod inside it, then start the game.",
+  "The mod app closed immediately (exit code {0}). Check that antivirus did not block it, try running S.B.T as administrator, or reinstall it from the mods list. File: {1}": "The mod app closed immediately (exit code {0}). Check that antivirus did not block it, try running S.B.T as administrator, or reinstall it from the mods list. File: {1}",
+  "Windows could not open the mod app (error {0}). It may be blocked by antivirus or need administrator rights. File: {1}": "Windows could not open the mod app (error {0}). It may be blocked by antivirus or need administrator rights. File: {1}",
+  "This mod is not installed yet. Install it first, then open it.": "This mod is not installed yet. Install it first, then open it.",
   "Open the app and install the arabization inside it; auto-detects game and port paths.": "Open the app and install the arabization inside it; auto-detects game and port paths.",
 } satisfies Record<string, string>
