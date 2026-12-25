@@ -18811,7 +18811,32 @@ impl Host {
                 return None;
             }
         }
-        if (p.width, p.height, p.format) != (width, height, format) {
+        // Native-output presentation: the swap chain follows the window's
+        // client size, not the (often low-end scaled) scene size. Sizing
+        // it to the scene made DWM upscale the whole back buffer, so the
+        // F9/F10/F12 overlay composited into it was blurry no matter how
+        // sharply it rasterized. The scene is stretch-drawn instead and
+        // the overlay composites at native resolution. Never smaller
+        // than the scene (a small window keeps the supersampled path),
+        // and XeFG keeps its own swap-chain sizing.
+        // LARP_NATIVE_OUTPUT=0 restores scene-sized presentation.
+        static NATIVE_OFF: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+        let native_off = *NATIVE_OFF.get_or_init(|| {
+            std::env::var("LARP_NATIVE_OUTPUT")
+                .is_ok_and(|v| matches!(v.trim(), "0" | "off" | "false"))
+        });
+        let out @ [out_w, out_h] = if native_off || crate::xefg::presents() {
+            size
+        } else {
+            let _dpi = PerMonitorDpiAwareness::enter();
+            let mut client = RECT::default();
+            // SAFETY: the presenter's live window.
+            let _ = unsafe { GetClientRect(p.hwnd, &mut client) };
+            let (cw, ch) = ((client.right - client.left).max(0) as u32,
+                            (client.bottom - client.top).max(0) as u32);
+            if cw >= width && ch >= height && cw > 0 && ch > 0 { [cw, ch] } else { size }
+        };
+        if (p.width, p.height, p.format) != (out_w, out_h, format) {
             // Presents sent ahead hold back buffers until they have run.
             settle_now(WHY_SYNC);
             // Advance the target-view epoch strictly before `ResizeBuffers`
@@ -18822,13 +18847,13 @@ impl Host {
             // SAFETY: no back buffer is held; every submission was waited for.
             let resized = unsafe {
                 p.swap_chain
-                    .ResizeBuffers(buffers(), width, height, format, swap_chain_flags())
+                    .ResizeBuffers(buffers(), out_w, out_h, format, swap_chain_flags())
             };
             match resized {
                 Ok(()) => {
-                    (p.width, p.height, p.format) = (width, height, format);
+                    (p.width, p.height, p.format) = (out_w, out_h, format);
                     let was = SWAPCHAIN_SIZE.swap(
-                        (u64::from(width) << 32) | u64::from(height),
+                        (u64::from(out_w) << 32) | u64::from(out_h),
                         Ordering::AcqRel,
                     );
                     let (was_w, was_h) = (was >> 32, was & 0xFFFF_FFFF);
@@ -18836,22 +18861,22 @@ impl Host {
                     // Another aspect: a borderless window fits it again on its own thread.
                     if was != 0
                         && shown != 0
-                        && u64::from(width) * was_h != u64::from(height) * was_w
+                        && u64::from(out_w) * was_h != u64::from(out_h) * was_w
                     {
                         post_refit(HWND(shown as *mut std::ffi::c_void));
                     }
                     crate::hdr::apply_swap_chain(&p.swap_chain, format);
                     tracing::info!(
-                        width,
-                        height,
+                        scene = ?size,
+                        output = ?out,
                         format = format.0,
                         frame,
-                        "swap chain: buffers made again for another size or format"
+                        "swap chain: buffers made again for another size or format (overlay composites at output size)"
                     );
                     self.log_video_memory("right after the swap chain's buffers were made again");
                 }
                 Err(e) => {
-                    tracing::warn!(error = %e, width, height, "swap chain: not resized");
+                    tracing::warn!(error = %e, width = out_w, height = out_h, "swap chain: not resized");
                     return None;
                 }
             }
@@ -18871,7 +18896,7 @@ impl Host {
         crate::sharpen::trim_disabled();
         crate::framewarp::trim_disabled();
         let dlssfg_t0 = std::time::Instant::now();
-        let dlssfg_presented = !xefg && crate::dlssfg::present(self, &p.swap_chain, shown, &laid, size, size, format, read_now);
+        let dlssfg_presented = !xefg && crate::dlssfg::present(self, &p.swap_chain, shown, &laid, size, out, format, read_now);
         note_hitch_us(HITCH_DLSSFG, dlssfg_t0.elapsed().as_micros() as u64);
         if dlssfg_presented {
             p.meter.frame(p.hwnd);
@@ -18960,7 +18985,10 @@ impl Host {
                 unread.extend(from);
             }
             crate::barriers::record_textures(list, &read);
-            list.CopyResource(&back, copy_src);
+            let stretched = out != size;
+            if !stretched {
+                list.CopyResource(&back, copy_src);
+            }
             if let Some(ref w) = sl_warped {
                 copy.hold(Box::new(w.clone()));
             }
@@ -18969,10 +18997,15 @@ impl Host {
                     copy.hold(Box::new(inputs));
                 }
             }
-            if drawn {
+            if stretched || drawn {
                 to(&mut state, D3D12_RESOURCE_STATE_RENDER_TARGET);
+                if stretched {
+                    // Scene (or warped scene) stretched to native output;
+                    // format is the scene's own, as viewed by the planes.
+                    crate::planes::record(self, list, &back, out, format, copy_src, format, false);
+                }
                 for plane in &over {
-                    crate::planes::record(self, list, &back, size, format, &plane.0.texture, plane.1, true);
+                    crate::planes::record(self, list, &back, out, format, &plane.0.texture, plane.1, true);
                 }
             }
 
@@ -18992,7 +19025,7 @@ impl Host {
                 if state != D3D12_RESOURCE_STATE_RENDER_TARGET {
                     to(&mut state, D3D12_RESOURCE_STATE_RENDER_TARGET);
                 }
-                crate::overlay::record(self, list, &back, format, width, height).map(|batch| batch.submitted())
+                crate::overlay::record(self, list, &back, format, out_w, out_h).map(|batch| batch.submitted())
             } else {
                 None
             };

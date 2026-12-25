@@ -13,7 +13,7 @@ mod places;
 pub use perf::settings_stats;
 pub use places::{SettingsTransform, hide, settings_point, settings_point_is_current, settings_transform, show_settings};
 pub(crate) use copy::record;
-pub(crate) use places::{hide_alert, hide_corner, hide_top, menu_shown, show_notice, show_perf, show_progress, shown, top_shown};
+pub(crate) use places::{board_shown, hide_alert, hide_board, hide_corner, hide_top, menu_shown, show_board, show_notice, show_perf, show_progress, shown, top_shown};
 
 use std::sync::OnceLock;
 use std::sync::atomic::{AtomicU32, Ordering};
@@ -119,35 +119,41 @@ pub fn mod_card(key: u32) {
     });
 }
 
-/// SBT main mod board (F12): full in-game interface listing every SBT mod
-/// feature with its state. Up/Down selects, Enter activates: native-menu
-/// features (cars/handling/speedometer) get a Home pulse so their own menu
-/// opens/closes now; other features toggle their mod file (.disabled
-/// suffix, the launcher's own convention) persisted for the next launch,
-/// because native mods load before the title starts and cannot be
-/// loaded/unloaded mid-game. That limitation is stated on the board.
+/// SBT main mod menu (F12): a complete integrated menu reusing the F10
+/// settings panel (tabs, rows, switches, info pane, hints). Categories are
+/// tabs; each feature row shows its switch and state, the info pane its
+/// شرح/حالة. Left/Right تشغيل/إيقاف (persisted .disabled suffix, applies
+/// next launch because native mods load before the title starts), Enter
+/// opens the feature's own native menu now where it has one.
 pub struct SbtFeature {
     pub name: &'static str,
     pub how: &'static str,
+    pub category: usize,
     /// Lowercase filename fragments identifying the installed mod file.
     pub match_fragments: &'static [&'static str],
     /// Enter pulses Home to open/close the feature's own menu now.
     pub native_menu: bool,
 }
+pub const SBT_CATEGORIES: [&str; 4] = ["الكل", "التعريب والأونلاين", "السيارات والوزنية", "البيوت والمتجر"];
 pub const SBT_FEATURES: [SbtFeature; 8] = [
-    SbtFeature { name: "الأونلاين", how: "وضع الأونلاين.", match_fragments: &["online"], native_menu: false },
-    SbtFeature { name: "التعريب", how: "لغة اللعبة بالعربي، يثبّت من برنامج التعريب في المشغّل.", match_fragments: &["meerab", "oden"], native_menu: false },
-    SbtFeature { name: "السيارات", how: "قائمة السيارات واستدعاؤها.", match_fragments: &["carsvimod"], native_menu: true },
-    SbtFeature { name: "الوزنية", how: "قائمة تعديل الوزنية.", match_fragments: &["handling"], native_menu: true },
-    SbtFeature { name: "عدّاد السرعة", how: "يبدّل أشكال عدّاد السرعة.", match_fragments: &["moaathspeed", "speedometer"], native_menu: true },
-    SbtFeature { name: "الخريطة", how: "الخريطة التفاعلية.", match_fragments: &["oden-map", "interactive-map"], native_menu: false },
-    SbtFeature { name: "المصارعة", how: "مود المصارعة.", match_fragments: &["wrestling"], native_menu: false },
-    SbtFeature { name: "البيوت", how: "البيوت والمتجر وسيارات الشوارع، تثبّت من برنامج التعريب في المشغّل.", match_fragments: &["homestead"], native_menu: false },
+    SbtFeature { name: "الأونلاين", how: "وضع الأونلاين حتى 30 لاعب. فعّله من هنا أو من المشغّل، ويطبق التشغيل الجاي.", category: 1, match_fragments: &["online"], native_menu: false },
+    SbtFeature { name: "التعريب", how: "لغة اللعبة بالعربي مع قائمة المود. يثبّت من برنامج التعريب في المشغّل، والتفعيل/الإيقاف من هنا يطبق التشغيل الجاي.", category: 1, match_fragments: &["meerab", "oden"], native_menu: false },
+    SbtFeature { name: "السيارات", how: "قائمة السيارات: استدعاء وتخصيص السيارات. Enter يفتح قائمة المود الآن داخل اللعبة.", category: 2, match_fragments: &["carsvimod"], native_menu: true },
+    SbtFeature { name: "الوزنية", how: "قائمة تعديل الوزنية والتعليق. Enter يفتح قائمة المود الآن داخل اللعبة.", category: 2, match_fragments: &["handling"], native_menu: true },
+    SbtFeature { name: "عدّاد السرعة", how: "عدّاد سرعة بثلاثة أشكال. Enter يبدّل الشكل أو يوقفه الآن داخل اللعبة.", category: 2, match_fragments: &["moaathspeed", "speedometer"], native_menu: true },
+    SbtFeature { name: "الخريطة", how: "الخريطة التفاعلية داخل اللعبة. فعّلها من هنا ويطبق التشغيل الجاي.", category: 1, match_fragments: &["oden-map", "interactive-map"], native_menu: false },
+    SbtFeature { name: "المصارعة", how: "مود المصارعة. فعّله من هنا ويطبق التشغيل الجاي.", category: 1, match_fragments: &["wrestling"], native_menu: false },
+    SbtFeature { name: "البيوت", how: "شراء وتزيين البيوت، المتجر، وسيارات الشوارع. تثبّت من برنامج التعريب في المشغّل، والتفعيل/الإيقاف من هنا يطبق التشغيل الجاي.", category: 3, match_fragments: &["homestead"], native_menu: false },
 ];
 static BOARD_OPEN: AtomicU32 = AtomicU32::new(0);
+static BOARD_TAB: AtomicU32 = AtomicU32::new(0);
+/// Index into SBT_FEATURES of the selected feature.
 static BOARD_SEL: AtomicU32 = AtomicU32::new(0);
+static BOARD_STATUS: std::sync::Mutex<Option<String>> = std::sync::Mutex::new(None);
 
-pub fn sbt_board_open() -> bool { BOARD_OPEN.load(Ordering::Relaxed) != 0 }
+pub fn sbt_board_open() -> bool {
+    BOARD_OPEN.load(Ordering::Relaxed) != 0 && board_shown()
+}
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 enum FeatureState { Enabled, Disabled, Missing }
@@ -193,76 +199,186 @@ fn feature_state(feature: &SbtFeature) -> FeatureState {
     }
 }
 
-fn board_render(detail: Option<String>) {
-    use larp_overlay::Notice;
-    let sel = (BOARD_SEL.load(Ordering::Relaxed) as usize) % SBT_FEATURES.len();
-    let items = SBT_FEATURES.iter().map(|f| {
-        let state = match feature_state(f) {
-            FeatureState::Enabled => " [مفعّلة]",
-            FeatureState::Disabled => " [موقوفة]",
-            FeatureState::Missing => " [غير مثبّتة]",
-        };
-        format!("{}{state}", f.name)
-    }).collect();
-    show_progress(Notice::Board {
-        headline: "مود SBT — F12".into(),
-        items,
-        selected: sel,
-        detail,
-        footer: "الأسهم فوق/تحت للتنقل، Enter للتشغيل/التبديل، F12 للإغلاق. المودات تُحمَّل قبل بدء اللعبة، فالتفعيل/الإيقاف يطبق التشغيل الجاي.".into(),
+fn state_text(state: FeatureState) -> &'static str {
+    match state {
+        FeatureState::Enabled => "مفعّلة",
+        FeatureState::Disabled => "موقوفة",
+        FeatureState::Missing => "غير مثبّتة",
+    }
+}
+
+/// Feature indices visible on a tab (0 = الكل).
+fn tab_features(tab: usize) -> Vec<usize> {
+    SBT_FEATURES.iter().enumerate()
+        .filter(|(_, f)| tab == 0 || f.category == tab)
+        .map(|(i, _)| i).collect()
+}
+
+fn board_render() {
+    use larp_overlay::settings::{Control, Info, Row, Setting, Status, Tag};
+    use larp_overlay::{KeyHint, SettingsView};
+    let tab = (BOARD_TAB.load(Ordering::Relaxed) as usize) % SBT_CATEGORIES.len();
+    let visible = tab_features(tab);
+    let sel_feature = (BOARD_SEL.load(Ordering::Relaxed) as usize) % SBT_FEATURES.len();
+    let mut rows = vec![Row::Heading {
+        title: "مود SBT — كل المودات من مكان واحد".into(),
+        note: Some("المودات تُحمَّل قبل بدء اللعبة، فالتشغيل/الإيقاف يطبق التشغيل الجاي. Enter يفتح قائمة المود نفسه الآن.".into()),
+        major: true,
+    }];
+    let mut selected = 1;
+    for &i in &visible {
+        let f = &SBT_FEATURES[i];
+        let state = feature_state(f);
+        if i == sel_feature { selected = rows.len(); }
+        rows.push(Row::Setting(Setting {
+            label: f.name.into(),
+            control: match state {
+                FeatureState::Missing => Control::Fixed("غير مثبّتة".into()),
+                _ => Control::Switch(state == FeatureState::Enabled),
+            },
+            changed: false,
+            tag: Some(Tag::from(state_text(state))),
+        }));
+    }
+    let feature = &SBT_FEATURES[sel_feature];
+    let state = feature_state(feature);
+    let hint = |keys: &[&str], action: &str| KeyHint {
+        keys: keys.iter().map(|k| (*k).into()).collect(), action: action.into(),
+    };
+    show_board(SettingsView {
+        version: format!("SBT {}", version()),
+        tabs: SBT_CATEGORIES.iter().map(|c| (*c).into()).collect(),
+        tab,
+        limiter: None,
+        fps: None,
+        vram: None,
+        rows,
+        selected,
+        scroll: 0.0,
+        info: Info {
+            title: feature.name.into(),
+            notice: (state == FeatureState::Missing)
+                .then(|| "غير مثبّتة بعد. ثبّتها من قائمة مود SBT في المشغّل أولًا.".into()),
+            about: feature.how.into(),
+            facts: vec![
+                ("الحالة".into(), state_text(state).into()),
+                ("فتح قائمة المود".into(), if feature.native_menu { "Enter الآن".into() } else { "من المشغّل".into() }),
+                ("تشغيل/إيقاف".into(), "الأسهم يمين/يسار، يطبق التشغيل الجاي".into()),
+            ],
+            reset: false,
+        },
+        status: BOARD_STATUS.lock().unwrap_or_else(|e| e.into_inner()).clone()
+            .map(|text| Status { text, problem: false }),
+        hints: vec![
+            hint(&["↑", "↓"], "اختيار"),
+            hint(&["←", "→"], "تشغيل/إيقاف"),
+            hint(&["Enter"], "فتح قائمة المود"),
+            hint(&["Tab"], "القسم"),
+            hint(&["F12"], "إغلاق"),
+        ],
+        hover: None,
     });
 }
 
-/// Toggle the board; returns true when it is now open.
+fn set_status(text: String) {
+    *BOARD_STATUS.lock().unwrap_or_else(|e| e.into_inner()) = Some(text);
+}
+
+/// Toggle the menu; returns true when it is now open.
 pub fn sbt_board_toggle() -> bool {
-    if BOARD_OPEN.swap(1, Ordering::Relaxed) == 1 {
+    if sbt_board_open() {
         BOARD_OPEN.store(0, Ordering::Relaxed);
-        hide_top();
+        hide_board();
         false
     } else {
+        BOARD_OPEN.store(1, Ordering::Relaxed);
         MOD_CARD.store(0, Ordering::Relaxed);
-        board_render(None);
+        board_render();
         true
     }
 }
 
-pub fn sbt_board_move(delta: i32) {
-    if !sbt_board_open() { return; }
-    let n = SBT_FEATURES.len() as i32;
-    let sel = (BOARD_SEL.load(Ordering::Relaxed) as i32 + delta).rem_euclid(n);
-    BOARD_SEL.store(sel as u32, Ordering::Relaxed);
-    board_render(None);
+pub fn sbt_board_close() {
+    BOARD_OPEN.store(0, Ordering::Relaxed);
+    hide_board();
 }
 
-/// Enter: activate the selected feature. Returns true when the caller
-/// should pulse Home so a native mod menu opens/closes now.
+/// Tab: next category, selection to its first feature.
+pub fn sbt_board_tab() {
+    if !sbt_board_open() { return; }
+    let tab = (BOARD_TAB.load(Ordering::Relaxed) as usize + 1) % SBT_CATEGORIES.len();
+    BOARD_TAB.store(tab as u32, Ordering::Relaxed);
+    if let Some(&first) = tab_features(tab).first() {
+        BOARD_SEL.store(first as u32, Ordering::Relaxed);
+    }
+    board_render();
+}
+
+pub fn sbt_board_move(delta: i32) {
+    if !sbt_board_open() { return; }
+    let tab = (BOARD_TAB.load(Ordering::Relaxed) as usize) % SBT_CATEGORIES.len();
+    let visible = tab_features(tab);
+    if visible.is_empty() { return; }
+    let sel = (BOARD_SEL.load(Ordering::Relaxed) as usize) % SBT_FEATURES.len();
+    let at = visible.iter().position(|&i| i == sel).unwrap_or(0) as i32;
+    let next = visible[(at + delta).rem_euclid(visible.len() as i32) as usize];
+    BOARD_SEL.store(next as u32, Ordering::Relaxed);
+    board_render();
+}
+
+/// تشغيل/إيقاف the selected feature (persisted, next launch).
+pub fn sbt_board_toggle_feature() {
+    if !sbt_board_open() { return; }
+    let sel = (BOARD_SEL.load(Ordering::Relaxed) as usize) % SBT_FEATURES.len();
+    let feature = &SBT_FEATURES[sel];
+    match feature_file(feature) {
+        None => set_status(format!("{}: غير مثبّتة بعد. ثبّتها من قائمة مود SBT في المشغّل أولًا.", feature.name)),
+        Some((path, enabled)) => {
+            let name = path.file_name().unwrap_or_default().to_string_lossy().into_owned();
+            let target = if enabled {
+                path.with_file_name(format!("{name}.disabled"))
+            } else {
+                path.with_file_name(name.trim_end_matches(".disabled"))
+            };
+            match std::fs::rename(&path, &target) {
+                Ok(()) => set_status(format!(
+                    "{}: {} — يطبق التشغيل الجاي لأن المودات تُحمَّل قبل بدء اللعبة.",
+                    feature.name, if enabled { "أوقفتها" } else { "فعّلتها" })),
+                Err(_) => set_status(format!("{}: ما قدرت أبدّل حالتها الآن. بدّلها من المشغّل.", feature.name)),
+            }
+        }
+    }
+    board_render();
+}
+
+/// Enter: open the selected feature's own menu now. Returns true when
+/// the caller should pulse Home so a native mod menu opens/closes.
 pub fn sbt_board_select() -> bool {
     if !sbt_board_open() { return false; }
     let sel = (BOARD_SEL.load(Ordering::Relaxed) as usize) % SBT_FEATURES.len();
     let feature = &SBT_FEATURES[sel];
-    let (status, pulse) = match feature_file(feature) {
-        None => (format!("{}: غير مثبّتة بعد. ثبّتها من قائمة مود SBT في المشغّل أولًا، ثم شغّل اللعبة.", feature.name), false),
+    match feature_file(feature) {
         Some((_, true)) if feature.native_menu => {
-            // Close the board first so the native menu is visible.
-            BOARD_OPEN.store(0, Ordering::Relaxed);
-            hide_top();
-            return true;
+            // Close the menu first so the native menu is visible.
+            sbt_board_close();
+            true
         }
-        Some((path, enabled)) => {
-            let target = if enabled {
-                path.with_file_name(format!("{}.disabled", path.file_name().unwrap_or_default().to_string_lossy()))
-            } else {
-                path.with_file_name(path.file_name().unwrap_or_default().to_string_lossy().trim_end_matches(".disabled"))
-            };
-            match std::fs::rename(&path, &target) {
-                Ok(()) if enabled => (format!("{}: أوقفتها. يطبق الإيقاف التشغيل الجاي لأن المودات تُحمَّل قبل بدء اللعبة.", feature.name), false),
-                Ok(()) => (format!("{}: فعّلتها. يطبق التفعيل التشغيل الجاي لأن المودات تُحمَّل قبل بدء اللعبة. {}", feature.name, feature.how), false),
-                Err(_) => (format!("{}: ما قدرت أبدّل حالتها الآن. بدّلها من قائمة مود SBT في المشغّل.", feature.name), false),
-            }
+        Some((_, true)) => {
+            set_status(format!("{} مفعّلة. قائمتها من المشغّل، والتشغيل/الإيقاف بالأسهم يمين/يسار.", feature.name));
+            board_render();
+            false
         }
-    };
-    board_render(Some(status));
-    pulse
+        Some((_, false)) => {
+            set_status(format!("{} موقوفة. فعّلها بالأسهم يمين/يسار ثم شغّل اللعبة من جديد.", feature.name));
+            board_render();
+            false
+        }
+        None => {
+            set_status(format!("{}: غير مثبّتة بعد. ثبّتها من قائمة مود SBT في المشغّل أولًا.", feature.name));
+            board_render();
+            false
+        }
+    }
 }
 
 #[cfg(test)]
@@ -275,12 +391,24 @@ mod board_tests {
             assert!(SBT_FEATURES.iter().any(|f| f.name == name), "{name}");
         }
         BOARD_OPEN.store(0, Ordering::Relaxed);
+        BOARD_TAB.store(0, Ordering::Relaxed);
+        BOARD_SEL.store(0, Ordering::Relaxed);
         assert!(sbt_board_toggle() && sbt_board_open());
         sbt_board_move(1);
         assert_eq!(BOARD_SEL.load(Ordering::Relaxed), 1);
         sbt_board_move(-2);
         assert_eq!(BOARD_SEL.load(Ordering::Relaxed), 7);
+        sbt_board_tab(); // التعريب والأونلاين: first feature is الأونلاين
+        assert_eq!(BOARD_SEL.load(Ordering::Relaxed), 0);
+        sbt_board_move(1);
+        assert_eq!(BOARD_SEL.load(Ordering::Relaxed), 1);
+        sbt_board_move(1); // skips السيارات (other category)
+        assert_eq!(BOARD_SEL.load(Ordering::Relaxed), 5);
         let _ = sbt_board_select();
+        sbt_board_toggle_feature();
         assert!(!sbt_board_toggle() && !sbt_board_open());
+        // Every feature is in exactly one non-الكل category.
+        for f in &SBT_FEATURES { assert!((1..SBT_CATEGORIES.len()).contains(&f.category)); }
+        assert_eq!(tab_features(0).len(), 8);
     }
 }

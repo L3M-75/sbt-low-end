@@ -8,6 +8,17 @@ export interface ReleaseEntry {
 
 export const releaseHistory: ReleaseEntry[] = [
   {
+    version: '0.1.13',
+    en: [
+      'F12 is now a complete mods menu like F10: categories, on/off switches, Enter opens the mod menu, state and explanation per feature.',
+      'F9/F10/F12 overlays are truly sharp: presentation runs at native output resolution instead of Windows upscaling the picture.',
+    ],
+    ar: [
+      'F12 صارت قائمة مودات متكاملة مثل F10: أقسام، مفاتيح تشغيل/إيقاف، Enter يفتح قائمة المود، وحالة وشرح لكل ميزة.',
+      'واجهات F9/F10/F12 صارت حادة فعلًا: العرض بدقة الشاشة الأصلية بدل تكبير ويندوز للصورة.',
+    ],
+  },
+  {
     version: '0.1.12',
     en: [
       'Mods actually load: sibling dependencies in mods/ resolve now, and any mod that fails to load is shown on the mods page.',

@@ -461,26 +461,29 @@ fn mod_menu_key(mut keys: Vec<KeyState>) -> Vec<KeyState> {
         // them closed again, so nothing ever appeared.
         if held { larp_gpu::overlay::sbt_board_toggle(); }
     }
-    // Board navigation: Up/Down select, Enter activates; the title does
-    // not get these keys while the board is open.
+    // Menu navigation like F10: Up/Down select, Left/Right تشغيل/إيقاف,
+    // Enter opens the mod's own menu, Tab next category, Esc closes.
+    // The title does not get these keys while the menu is open.
     if larp_gpu::overlay::sbt_board_open() && !mnk::menu_open() {
-        const NAV: [(u8, i32); 3] = [(0x26, -1), (0x28, 1), (0x0D, 0)];
-        static NAV_HELD: [std::sync::atomic::AtomicBool; 3] =
-            [const { std::sync::atomic::AtomicBool::new(false) }; 3];
-        for (i, (vk, delta)) in NAV.into_iter().enumerate() {
+        const NAV: [u8; 7] = [0x26, 0x28, 0x25, 0x27, 0x0D, 0x09, 0x1B];
+        static NAV_HELD: [std::sync::atomic::AtomicBool; 7] =
+            [const { std::sync::atomic::AtomicBool::new(false) }; 7];
+        for (i, vk) in NAV.into_iter().enumerate() {
             let down = keys.iter().any(|k| k.virtual_key == vk);
             if NAV_HELD[i].swap(down, Ordering::Relaxed) != down && down {
-                if delta == 0 {
-                    // Enter activates: pulse Home so a native mod menu
+                match vk {
+                    0x26 => larp_gpu::overlay::sbt_board_move(-1),
+                    0x28 => larp_gpu::overlay::sbt_board_move(1),
+                    0x25 | 0x27 => larp_gpu::overlay::sbt_board_toggle_feature(),
+                    0x09 => larp_gpu::overlay::sbt_board_tab(),
+                    0x1B => larp_gpu::overlay::sbt_board_close(),
+                    // Enter: pulse Home so a native mod menu
                     // (cars/handling/speedometer) opens/closes now.
-                    if larp_gpu::overlay::sbt_board_select() {
-                        pulse_home();
-                    }
+                    _ => if larp_gpu::overlay::sbt_board_select() { pulse_home(); },
                 }
-                else { larp_gpu::overlay::sbt_board_move(delta); }
             }
         }
-        keys.retain(|k| !NAV.iter().any(|(vk, _)| k.virtual_key == *vk));
+        keys.retain(|k| !NAV.contains(&k.virtual_key));
     }
     finish_home_pulse();
     keys.retain(|k| k.virtual_key != F12 && k.virtual_key != HOME);

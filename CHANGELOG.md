@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.13
+
+- **F12 complete mods menu**: F12 now opens a full integrated menu reusing the F10 panel framework — category tabs (الكل / التعريب والأونلاين / السيارات والوزنية / البيوت والمتجر), a switch and state per feature, an info pane with شرح/حالة, Left/Right تشغيل/إيقاف (persisted, applies next launch), Enter opens the feature's own native menu now, Tab switches category, Esc/F12 closes.
+- **Overlay sharpness root cause (spec §4/§7)**: the swap chain was sized to the scene (render) resolution, so Windows/DWM upscaled the whole back buffer and the F9/F10/F12 overlay composited into it was blurry regardless of raster sharpness. Presentation now sizes the swap chain to the window's native client size (never below the scene), stretch-draws the scene, and composites the overlay at native resolution. Frame generation now receives the real window size too. `LARP_NATIVE_OUTPUT=0` restores scene-sized presentation. No preset/default change; no FPS claim without measurement on the RTX 2060 SUPER.
+- **Mods packs on v0.1.13**: the four mods packs are attached to the v0.1.13 release. Speedometer 1.2 (Sawalftech, 2026-12-25) is not yet in the pack — its file still needs downloading.
+- Settings, saves, mods, shader cache, and game files are preserved.
+
 ## 0.1.12
 
 - **Mods actually load**: native mods load with an altered search path so sibling dependencies in `mods/` (e.g. `modsdk.dll` beside the speedometer) resolve; previously they failed silently (error 126) and never loaded. Each launch writes `mods-load-report.txt` beside the executable and the launcher mods page shows any mod that failed to load.

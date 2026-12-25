@@ -26,6 +26,9 @@ pub(super) const PLACES: [Place; 4] = [Place::Corner, Place::Top, Place::Alert, 
 
 enum Scene {
     Settings(SettingsView),
+    /// The F12 SBT mod menu: same panel as F10, its own scene so opening
+    /// one never leaves the other's state believing it is still shown.
+    Board(SettingsView),
     Perf(PerfView),
     Notice(Notice),
 }
@@ -68,6 +71,7 @@ impl Place {
             // notice was replaced.
             let follows = match (&*slot.scene, &*scene) {
                 (Scene::Settings(a), Scene::Settings(b)) => a.tab == b.tab,
+                (Scene::Board(a), Scene::Board(b)) => a.tab == b.tab,
                 (Scene::Perf(_), Scene::Perf(_)) => true,
                 _ => false,
             };
@@ -175,7 +179,7 @@ impl Job {
     fn draw(&self, host: &Host) -> Result<Option<Arc<Prepared>>, ()> {
         let size = self.output.size;
         let fit = match &*self.scene {
-            Scene::Settings(_) => fit::settings(size, self.output.percent),
+            Scene::Settings(_) | Scene::Board(_) => fit::settings(size, self.output.percent),
             Scene::Perf(view) => fit::corner(size, view.size(), self.output.percent, self.output.position),
             Scene::Notice(view) => fit::notice(size, self.room, view),
         };
@@ -187,7 +191,7 @@ impl Job {
         // same on-screen size/layout, sharper glyphs and edges.
         let ss = fit.scale * 2.0;
         let picture = match &*self.scene {
-            Scene::Settings(view) => view.draw_with_opacity(theme, ss, self.output.opacity),
+            Scene::Settings(view) | Scene::Board(view) => view.draw_with_opacity(theme, ss, self.output.opacity),
             Scene::Perf(view) => view.draw_with_opacity(theme, ss, self.output.opacity),
             Scene::Notice(view) => view.draw_with_opacity(theme, ss, fit.most, self.output.opacity),
         };
@@ -291,7 +295,35 @@ fn same_target(old: &SettingsView, new: &SettingsView, point: Point) -> bool {
 }
 
 pub fn hide() {
-    Place::Middle.hide();
+    // Only the F10 scene: hiding settings must not close the F12 menu.
+    let is_settings = matches!(
+        Place::Middle.slot().as_ref().map(|s| &*s.scene),
+        Some(Scene::Settings(_))
+    );
+    if is_settings {
+        Place::Middle.hide();
+    }
+}
+
+pub(crate) fn show_board(view: SettingsView) {
+    Place::Middle.show(Scene::Board(view));
+}
+
+pub(crate) fn hide_board() {
+    let is_board = matches!(
+        Place::Middle.slot().as_ref().map(|s| &*s.scene),
+        Some(Scene::Board(_))
+    );
+    if is_board {
+        Place::Middle.hide();
+    }
+}
+
+pub(crate) fn board_shown() -> bool {
+    matches!(
+        Place::Middle.slot().as_ref().map(|s| &*s.scene),
+        Some(Scene::Board(_))
+    )
 }
 
 pub(crate) fn show_perf(view: PerfView) {

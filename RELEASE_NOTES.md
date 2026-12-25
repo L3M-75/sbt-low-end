@@ -2,7 +2,7 @@
 
 ## العربية
 
-تحديث عادي إلى v0.1.12 يظهر داخل المشغّل: المودات صارت تُحمَّل فعليًا (تبعياتها بجانبها في مجلد mods صارت تنحل، وأي مود يفشل تحميله يظهر في صفحة المودات بالمشغّل)، وEnter في لوحة F12 يفتح قائمة الميزة المفعّلة فعلًا، وواجهات F9/F10/F12 صارت أحدّ بنفس الحجم. حزم المودات الأربع مرفقة على إصدار v0.1.12. إعداداتك وحفظك وموداتك محفوظة. جرّب: F12 ثم Enter على السيارات.
+تحديث عادي إلى v0.1.13 يظهر داخل المشغّل: F12 صارت قائمة مودات متكاملة مثل F10 (أقسام، تشغيل/إيقاف بالأسهم، Enter يفتح قائمة المود نفسه، حالة وشرح لكل ميزة)، وواجهات F9/F10/F12 صارت حادة فعلًا لأن العرض صار بدقة الشاشة الأصلية بدل تكبير ويندوز للصورة. حزم المودات الأربع مرفقة على إصدار v0.1.13. إعداداتك وحفظك وموداتك محفوظة. جرّب: F12 وتنقّل بين الأقسام بـTab.
 
 ### التحميل
 - **S.B.T-Setup.exe**: مثبت Windows.
@@ -12,7 +12,7 @@
 
 ## English
 
-A normal in-launcher update to v0.1.12: mods actually load now (sibling dependencies in mods/ resolve; any mod that fails to load is shown on the launcher mods page), Enter on the F12 board really opens the enabled feature menu, and F9/F10/F12 overlays are sharper at the same size. The four mods packs are attached to the v0.1.12 release. Settings, saves and mods preserved. Please test: F12, then Enter on Cars.
+A normal in-launcher update to v0.1.13: F12 is now a complete integrated mods menu like F10 (categories, Left/Right on/off, Enter opens the mod's own menu, state and explanation per feature), and F9/F10/F12 overlays are truly sharp because presentation now runs at native output resolution instead of Windows upscaling the picture. The four mods packs are attached to the v0.1.13 release. Settings, saves and mods preserved. Please test: F12 and Tab between categories.
 
 ### Download
 - **S.B.T-Setup.exe**: Windows installer.
