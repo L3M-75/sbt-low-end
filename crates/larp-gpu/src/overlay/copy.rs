@@ -127,7 +127,7 @@ pub(super) fn prepare(
     host: &Host, pool: &Arc<Mutex<Pool>>, output: Output, picture: &Picture, fit: Fit,
 ) -> Option<Arc<Prepared>> {
     let size = (picture.width, picture.height);
-    if picture.width + fit.x > output.size.0 || picture.height + fit.y > output.size.1 {
+    if picture.width.div_ceil(2) + fit.x > output.size.0 || picture.height.div_ceil(2) + fit.y > output.size.1 {
         return None;
     }
     let pitch = (picture.width as usize * 4).next_multiple_of(D3D12_TEXTURE_DATA_PITCH_ALIGNMENT as usize);
@@ -269,8 +269,8 @@ pub(crate) fn record(
         let f = panel.footprint.Footprint;
         panel.buffer.as_ref().unwrap().view.draw(list, panel.fit, (f.Width, f.Height), format, white);
         match place {
-            Place::Corner => room.reserve(output.position, panel.fit, f.Width, f.Height),
-            Place::Top => room.top_bottom = panel.fit.y + f.Height,
+            Place::Corner => room.reserve(output.position, panel.fit, f.Width.div_ceil(2), f.Height.div_ceil(2)),
+            Place::Top => room.top_bottom = panel.fit.y + f.Height.div_ceil(2),
             Place::Middle => batch.menu = Some(job),
             Place::Alert => {}
         }

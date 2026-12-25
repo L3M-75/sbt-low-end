@@ -456,8 +456,10 @@ fn mod_menu_key(mut keys: Vec<KeyState>) -> Vec<KeyState> {
     if HELD.swap(held, Ordering::Relaxed) != held {
         // F12 opens/closes the SBT main mod board (visible even when no
         // native mod menu responds) and still mirrors to Home below.
+        // F12 only toggles the board. Mirroring it to Home here toggled
+        // native menus open behind the board, and Enter then toggled
+        // them closed again, so nothing ever appeared.
         if held { larp_gpu::overlay::sbt_board_toggle(); }
-        send_home(held);
     }
     // Board navigation: Up/Down select, Enter activates; the title does
     // not get these keys while the board is open.
@@ -472,8 +474,7 @@ fn mod_menu_key(mut keys: Vec<KeyState>) -> Vec<KeyState> {
                     // Enter activates: pulse Home so a native mod menu
                     // (cars/handling/speedometer) opens/closes now.
                     if larp_gpu::overlay::sbt_board_select() {
-                        send_home(true);
-                        send_home(false);
+                        pulse_home();
                     }
                 }
                 else { larp_gpu::overlay::sbt_board_move(delta); }
@@ -481,8 +482,28 @@ fn mod_menu_key(mut keys: Vec<KeyState>) -> Vec<KeyState> {
         }
         keys.retain(|k| !NAV.iter().any(|(vk, _)| k.virtual_key == *vk));
     }
+    finish_home_pulse();
     keys.retain(|k| k.virtual_key != F12 && k.virtual_key != HOME);
     keys
+}
+
+/// Synthetic Home held long enough for mods polling GetAsyncKeyState
+/// once per frame to see it. An instant down+up in one call was missed.
+fn pulse_home() {
+    send_home(true);
+    HOME_UNTIL.store(now_ms() + 180, Ordering::Relaxed);
+}
+static HOME_UNTIL: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+fn now_ms() -> u64 {
+    static START: std::sync::OnceLock<std::time::Instant> = std::sync::OnceLock::new();
+    START.get_or_init(std::time::Instant::now).elapsed().as_millis() as u64
+}
+fn finish_home_pulse() {
+    let until = HOME_UNTIL.load(Ordering::Relaxed);
+    if until != 0 && now_ms() >= until {
+        HOME_UNTIL.store(0, Ordering::Relaxed);
+        send_home(false);
+    }
 }
 
 fn send_home(down: bool) {

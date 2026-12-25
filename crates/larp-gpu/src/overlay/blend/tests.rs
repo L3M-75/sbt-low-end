@@ -51,7 +51,7 @@ fn translucent_ink_over_blue_preserves_eight_bit_coverage() -> windows::core::Re
         {
             allocator.Reset()?;
             let list: ID3D12GraphicsCommandList = device.CreateCommandList(0, kind, &allocator, None)?;
-            let panel = make(DXGI_FORMAT_R8G8B8A8_UNORM, 1, 1)?;
+            let panel = make(DXGI_FORMAT_R8G8B8A8_UNORM, 2, 2)?;
             let view = pass.view(&device, &panel).unwrap();
             let back = make(format, 3, 3)?;
             device.CreateRenderTargetView(&panel, None, rtv);
@@ -64,7 +64,7 @@ fn translucent_ink_over_blue_preserves_eight_bit_coverage() -> windows::core::Re
             let pipeline = pass.make(&device, format)?;
             pass.begin(&list, rtv, &pipeline);
             let white = if format == DXGI_FORMAT_R10G10B10A2_UNORM { 203.0 } else { 0.0 };
-            view.draw(&list, Fit { x: 1, y: 1, scale: 1.0, most: 1.0 }, (1, 1), format, white);
+            view.draw(&list, Fit { x: 1, y: 1, scale: 1.0, most: 1.0 }, (2, 2), format, white);
             list.ResourceBarrier(&[transition(&back, rt, D3D12_RESOURCE_STATE_COPY_SOURCE)]);
             let mut footprint = D3D12_PLACED_SUBRESOURCE_FOOTPRINT::default();
             let mut bytes = 0;

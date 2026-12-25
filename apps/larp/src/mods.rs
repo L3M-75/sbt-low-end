@@ -38,12 +38,16 @@ fn load_library(path: &Path) -> Result<(), u32> {
     use std::os::windows::ffi::OsStrExt;
     #[link(name = "kernel32")]
     unsafe extern "system" {
-        fn LoadLibraryW(name: *const u16) -> *mut std::ffi::c_void;
+        fn LoadLibraryExW(name: *const u16, file: *mut std::ffi::c_void, flags: u32) -> *mut std::ffi::c_void;
         fn GetLastError() -> u32;
     }
     let wide: Vec<u16> = path.as_os_str().encode_wide().chain(std::iter::once(0)).collect();
     // SAFETY: a NUL-terminated UTF-16 path; the module stays loaded for the process.
-    let handle = unsafe { LoadLibraryW(wide.as_ptr()) };
+    // LOAD_WITH_ALTERED_SEARCH_PATH (0x8): sibling dependencies in
+    // mods/ (e.g. modsdk.dll beside the speedometer) resolve. The
+    // default search path never looks in mods/, so such mods failed
+    // with error 126 and silently never loaded.
+    let handle = unsafe { LoadLibraryExW(wide.as_ptr(), std::ptr::null_mut(), 0x8) };
     if handle.is_null() {
         // SAFETY: plain query of this thread's last error.
         Err(unsafe { GetLastError() })
@@ -204,6 +208,7 @@ fn unlisted_resolution() -> Option<(u32, u32)> {
 pub fn load_mods() {
     if std::env::var("LARP_NO_MODS").is_ok_and(|v| v.trim() == "1") {
         tracing::info!("mods: off (LARP_NO_MODS=1)");
+        write_report(&["NO_MODS LARP_NO_MODS=1 (Safe Mode / native mods disabled)".into()]);
         return;
     }
     let folders: Vec<Vec<PathBuf>> = mod_dirs()
@@ -217,24 +222,41 @@ pub fn load_mods() {
                 .collect()
         })
         .collect();
+    let mut report: Vec<String> = Vec::new();
     load_folders(folders, load_library, |event| match event {
         ModEvent::Loaded(dll) => {
             let name = file_stem(&dll);
             tracing::info!(mod_name = %name, path = %dll.display(), "mod loaded");
             eprintln!("Mod {name} loaded ({}).", dll.display());
+            report.push(format!("LOADED {}", dll.display()));
         }
         ModEvent::Failed(dll, code) => {
             let name = file_stem(&dll);
             tracing::warn!(mod_name = %name, path = %dll.display(), error = code, "mod failed to load");
             eprintln!("Mod {name} did not load (Windows error {code}): running without it.");
+            report.push(format!("FAILED {} error {code}", dll.display()));
         }
         ModEvent::LeftToHost { asi, host } => {
             let name = file_stem(&asi);
             let host_file = host.file_name().unwrap_or_default().to_string_lossy();
             tracing::info!(mod_name = %name, path = %asi.display(), host = %host.display(), "mod left to its plugin host");
             eprintln!("Mod {name}: left to {host_file}, which loads the .asi files beside it.");
+            report.push(format!("HOST {} via {}", asi.display(), host.display()));
         }
     });
+    if report.is_empty() {
+        report.push("EMPTY no .dll/.asi mods found in mods folders".into());
+    }
+    write_report(&report);
+}
+
+/// Last launch's mod load result beside the executable; the launcher
+/// mods page surfaces FAILED lines so a mod that never loaded is
+/// visible instead of silent.
+fn write_report(lines: &[String]) {
+    if let Some(dir) = std::env::current_exe().ok().and_then(|e| e.parent().map(|d| d.to_path_buf())) {
+        let _ = std::fs::write(dir.join("mods-load-report.txt"), lines.join("\n") + "\n");
+    }
 }
 
 #[cfg(test)]

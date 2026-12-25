@@ -152,19 +152,25 @@ pub fn sbt_board_open() -> bool { BOARD_OPEN.load(Ordering::Relaxed) != 0 }
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 enum FeatureState { Enabled, Disabled, Missing }
 
-fn mods_dir() -> Option<std::path::PathBuf> {
-    if let Some(dir) = std::env::var_os("LARP_MODS_DIR") {
-        return Some(dir.into());
+/// Same folders the loader reads, in the same order: LARP_MODS_DIR
+/// first, then mods beside the executable. Scanning only one made
+/// enabled mods look missing (or vice versa).
+fn mods_dirs() -> Vec<std::path::PathBuf> {
+    let mut dirs = Vec::new();
+    if let Some(dir) = std::env::var_os("LARP_MODS_DIR").filter(|v| !v.is_empty()) {
+        dirs.push(dir.into());
     }
-    std::env::current_exe().ok()?.parent().map(|d| d.join("mods"))
+    if let Some(dir) = std::env::current_exe().ok().and_then(|e| e.parent().map(|d| d.join("mods"))) {
+        if !dirs.contains(&dir) { dirs.push(dir); }
+    }
+    dirs
 }
 
 /// The feature's installed mod file and whether it is enabled (no
 /// `.disabled` suffix), mirroring the launcher's convention.
 fn feature_file(feature: &SbtFeature) -> Option<(std::path::PathBuf, bool)> {
-    let dir = mods_dir()?;
     let mut disabled = None;
-    for entry in std::fs::read_dir(dir).ok()?.flatten() {
+    for entry in mods_dirs().iter().filter_map(|d| std::fs::read_dir(d).ok()).flatten().flatten() {
         let path = entry.path();
         let name = path.file_name()?.to_string_lossy().to_lowercase();
         let base = name.strip_suffix(".disabled").unwrap_or(&name);
@@ -237,7 +243,10 @@ pub fn sbt_board_select() -> bool {
     let (status, pulse) = match feature_file(feature) {
         None => (format!("{}: غير مثبّتة بعد. ثبّتها من قائمة مود SBT في المشغّل أولًا، ثم شغّل اللعبة.", feature.name), false),
         Some((_, true)) if feature.native_menu => {
-            (format!("{}: بدّلت قائمتها الآن (فتح/إغلاق). {}", feature.name, feature.how), true)
+            // Close the board first so the native menu is visible.
+            BOARD_OPEN.store(0, Ordering::Relaxed);
+            hide_top();
+            return true;
         }
         Some((path, enabled)) => {
             let target = if enabled {

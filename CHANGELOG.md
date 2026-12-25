@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.12
+
+- **Mods actually load**: native mods load with an altered search path so sibling dependencies in `mods/` (e.g. `modsdk.dll` beside the speedometer) resolve; previously they failed silently (error 126) and never loaded. Each launch writes `mods-load-report.txt` beside the executable and the launcher mods page shows any mod that failed to load.
+- **F12 Enter opens menus**: F12 no longer mirrors to Home (that toggled native menus open behind the board and Enter closed them again). Enter on an enabled native feature closes the board and holds a synthetic Home press for 180 ms so frame-polling mods see it.
+- **Sharper overlays**: F9/F10/F12 panels rasterize at 2x and box-downsample, same on-screen size and layout, sharper text and edges.
+- **Mods packs on v0.1.12**: the four mods packs are attached to the v0.1.12 release.
+- Settings, saves, mods, shader cache, and game files are preserved. No FPS change is claimed.
+
 ## 0.1.11
 
 - **Diagnostics batch (spec §7/§11/§12)**: benchmark report adds p99.9 window frame time, 0.1% low FPS estimate (window-based, not per-frame), frame-time standard deviation, hitch-window rate, and a stability verdict section (frame-pacing hitch rate, variance vs median, VRAM pressure, explicit note that crash rate is not collected automatically). Measurement only; gameplay, presets and defaults are unchanged.

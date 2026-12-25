@@ -8,6 +8,17 @@ export interface ReleaseEntry {
 
 export const releaseHistory: ReleaseEntry[] = [
   {
+    version: '0.1.12',
+    en: [
+      'Mods actually load: sibling dependencies in mods/ resolve now, and any mod that fails to load is shown on the mods page.',
+      'F12 board: Enter on an enabled feature closes the board and opens its menu. F9/F10/F12 overlays are sharper at the same size.',
+    ],
+    ar: [
+      'المودات صارت تُحمَّل فعليًا: تبعياتها بجانبها في مجلد mods تنحل الحين، وأي مود يفشل تحميله يظهر في صفحة المودات.',
+      'لوحة F12: Enter على ميزة مفعّلة يقفل اللوحة ويفتح قائمتها. واجهات F9/F10/F12 أحدّ بنفس الحجم.',
+    ],
+  },
+  {
     version: '0.1.11',
     en: [
       'Diagnostics batch: benchmark report now adds p99.9 frame time, 0.1% low FPS estimate, frame-time std dev, hitch-window rate and a stability verdict (frame pacing / VRAM pressure). Measurement only; gameplay, presets and defaults unchanged.',

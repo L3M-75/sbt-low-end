@@ -25,7 +25,10 @@ float3 linear_to_pq(float3 nits) {
     return pow((0.8359375 + 18.8515625 * p) / (1.0 + 18.6875 * p), 78.84375);
 }
 float4 texel(float4 at : SV_Position) : SV_Target {
-    float4 col = panel.Load(int3(int2(at.xy) - origin, 0));
+    // Panel raster is 2x supersampled; average the 2x2 block.
+    int2 base = (int2(at.xy) - origin) * 2;
+    float4 col = (panel.Load(int3(base, 0)) + panel.Load(int3(base + int2(1, 0), 0))
+        + panel.Load(int3(base + int2(0, 1), 0)) + panel.Load(int3(base + int2(1, 1), 0))) * 0.25;
     // Convert straight display RGB, then premultiply in the target's space.
     float3 straight = saturate(col.rgb / max(col.a, 1e-4));
     if (paper_white_nits > 0.0) {
@@ -234,7 +237,7 @@ impl Pass {
 impl View<'_> {
     pub fn draw(&self, list: &ID3D12GraphicsCommandList, fit: Fit, size: (u32, u32), format: DXGI_FORMAT, white: f32) {
         let (x, y) = (fit.x, fit.y);
-        let (w, h) = size;
+        let (w, h) = (size.0.div_ceil(2), size.1.div_ceil(2));
         let constants = [x, y, white.to_bits(), u32::from(format == DXGI_FORMAT_R16G16B16A16_FLOAT)];
         // SAFETY: begin bound the heap and target. The panel's texture is
         // shader-readable and the caller retains its view through retirement.

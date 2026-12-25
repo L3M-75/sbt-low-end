@@ -183,10 +183,13 @@ impl Job {
         static THEME: OnceLock<Theme> = OnceLock::new();
         let theme = THEME.get_or_init(|| Theme::parse(&std::env::var("LARP_OVERLAY_THEME").unwrap_or_default()));
         let theme = &theme.for_opacity(self.output.opacity);
+        // Rasterize at 2x and box-downsample in the blend shader:
+        // same on-screen size/layout, sharper glyphs and edges.
+        let ss = fit.scale * 2.0;
         let picture = match &*self.scene {
-            Scene::Settings(view) => view.draw_with_opacity(theme, fit.scale, self.output.opacity),
-            Scene::Perf(view) => view.draw_with_opacity(theme, fit.scale, self.output.opacity),
-            Scene::Notice(view) => view.draw_with_opacity(theme, fit.scale, fit.most, self.output.opacity),
+            Scene::Settings(view) => view.draw_with_opacity(theme, ss, self.output.opacity),
+            Scene::Perf(view) => view.draw_with_opacity(theme, ss, self.output.opacity),
+            Scene::Notice(view) => view.draw_with_opacity(theme, ss, fit.most, self.output.opacity),
         };
         copy::prepare(host, &self.pool, self.output, &picture, fit).map(Some).ok_or(())
     }
