@@ -1,14 +1,8 @@
 # Changelog
 
-## 0.1.8
-
-Hotfix: fixes the 0.1.7 build failure (Cargo.lock version mismatch) and ships the four per-author mods packs (SBT-Mods-Oden.zip, SBT-Mods-Moaath.zip, SBT-Mods-Mohammed.zip, SBT-Mods-Ryu.zip) on this release; installing a mod downloads only its author's pack with SHA-256 verification. All 0.1.6 features unchanged. Settings, saves, mods and shader cache preserved. No FPS claim.
-
-## 0.1.7
-
-Hotfix: community mods now ship as four per-author packs (SBT-Mods-Oden.zip, SBT-Mods-Moaath.zip, SBT-Mods-Mohammed.zip, SBT-Mods-Ryu.zip) on the same release instead of one ~150 MB pack, so each pack uploads and downloads separately; installing a mod downloads only its author's pack, with pack + per-mod SHA-256 verification. Everything else from 0.1.6 unchanged. Settings, saves, mods and shader cache preserved. No FPS claim.
-
 ## 0.1.6
+
+Community mods ship as four per-author packs (SBT-Mods-Oden.zip, SBT-Mods-Moaath.zip, SBT-Mods-Mohammed.zip, SBT-Mods-Ryu.zip) on this release instead of one ~150 MB pack; installing a mod downloads only its author's pack, with pack + per-mod SHA-256 verification.
 
 Mods list and black-screen-fix batch. Upstream checked 2026-12-24: Vodka latest is still v0.9.2; nothing newer to port this cycle. Shader-loading preset defaults remain unchanged pending the owner's A/B measurement on the RTX 2060 Super.
 

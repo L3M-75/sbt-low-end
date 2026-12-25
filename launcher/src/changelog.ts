@@ -8,16 +8,6 @@ export interface ReleaseEntry {
 
 export const releaseHistory: ReleaseEntry[] = [
   {
-    version: '0.1.8',
-    en: ['Hotfix: fixes the 0.1.7 build failure; mods download as four smaller per-author packs (Oden, мoaaтн, Mohammed, Ryū), verified by SHA-256.', 'All 0.1.6 features unchanged. Settings, saves, mods and shader cache are preserved.'],
-    ar: ['إصلاح سريع: أُصلح فشل بناء 0.1.7؛ والمودات تنزّل أربع حزم أصغر حسب صاحب المود (Oden وмoaaтн وMohammed وRyū) مع التحقق من بصمة SHA-256.', 'كل ميزات 0.1.6 كما هي. الإعدادات والحفظ والمودات وكاش الشيدرز محفوظة.'],
-  },
-  {
-    version: '0.1.7',
-    en: ['Hotfix: mods now download as four smaller per-author packs (Oden, мoaaтн, Mohammed, Ryū); installing a mod fetches only its author pack, verified by SHA-256.', 'All 0.1.6 features unchanged. Settings, saves, mods and shader cache are preserved.'],
-    ar: ['إصلاح سريع: المودات صارت أربع حزم أصغر حسب صاحب المود (Oden وмoaaтн وMohammed وRyū)؛ تثبيت مود ينزّل حزمة صاحبه فقط مع التحقق من بصمة SHA-256.', 'كل ميزات 0.1.6 كما هي. الإعدادات والحفظ والمودات وكاش الشيدرز محفوظة.'],
-  },
-  {
     version: '0.1.6',
     en: [
       'New Mods list in the launcher: community mods from the Sawalftech galleries with their authors\' names — Oden, мoaaтн and Mohammed — each feature with its own toggle for the installed file.',
