@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Unified SBT mod**: one SBT entry in the mods list combining every feature (Ryū — تعريبات معراب, Oden, мoaaтн, Mohammed, each credited by name), with Install all / Enable all / Disable all, per-feature toggles and hub launch from inside the launcher, F12 mod menus in game, and a full Arabic guide in the mods page explaining setup and every feature. Original mod files and authors are unchanged; no proprietary code was copied.
+
 ## 0.1.8
 
 - **Mod menu key F12**: CarsVIMod, speedometer and handling hardcode Home, which many keyboards lack. F12 (on every keyboard; F6 is cursor unlock, F2/F5-F11 are layer keys) now mirrors to a synthetic Home press in game, so F12 opens/cycles their menus; physical Home still works.

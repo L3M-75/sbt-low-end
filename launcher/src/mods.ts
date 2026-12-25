@@ -72,70 +72,104 @@ export function renderMods(list: ModList | undefined, extra: string, nativeOff: 
       ${group('script', vise.scriptsDir, vise.scripts)}
       ${vise.scripts.length ? `<p class="mod-note">${esc(t('Scripts require vise-luau.asi.'))} ${vise.watch ? '' : esc(t('Live reload is off.'))}</p>` : ''}
     </section>` : ''
+  const featureRow = (feature: (typeof MODS_CATALOG)[number]['features'][number]) => {
+
+    const file = catalogMatch(feature, list.mods)
+    const hub = list.community?.find(c => c.feature === feature.id)
+    const rivalOn = feature.conflictGroup && MODS_CATALOG.some(other =>
+      other.features.some(f => f.id !== feature.id && f.conflictGroup === feature.conflictGroup &&
+        catalogMatch(f, list.mods)?.enabled))
+    const notes = [file?.conflict ? conflict : '', feature.note ? t(feature.note) : '',
+      rivalOn && !file?.enabled ? t('Conflicts with an enabled mod above. Turn that one off first.') : ''].filter(Boolean).join(' ')
+    const installed = Boolean(file || hub)
+    const hotkey = feature.hotkey ? `<kbd class="hotkey-badge" dir="ltr" title="${esc(t('Press {0} in the launcher to open or enable this mod.', feature.hotkey))}">${esc(feature.hotkey)}</kbd>` : ''
+    const status = `<span class="status-pill ${installed ? 'is-installed' : 'is-missing'}">${esc(t(installed ? 'Installed' : 'Not installed'))}</span>`
+    const body = (action: string) => `<li class="catalog-feature"${feature.hotkey ? ` data-hotkey="${esc(feature.hotkey)}"` : ''}>
+        <div class="feature-main">
+          <div class="feature-name"><strong><bdi>${esc(t(feature.label))}</bdi></strong>${hotkey}${status}</div>
+          ${notes ? `<p class="feature-note">${esc(notes)}</p>` : ''}
+        </div>
+        <div class="feature-action">${action}</div>
+      </li>`
+    if (!file && hub) {
+      const repair = feature.install && ['mohammed-merged', 'mohammed-cars'].includes(feature.id)
+        ? `<button type="button" class="btn ghost" data-action="mods-install" data-feature="${esc(feature.id)}" ${busy ? 'disabled' : ''}>${esc(t('Install / repair in mods folder'))}</button>` : ''
+      const action = hub.kind === 'hub'
+        ? `<span class="mod-buttons"><button type="button" class="btn" data-action="mods-launch-hub" data-feature="${esc(feature.id)}" ${busy ? 'disabled' : ''}>${esc(t('Open the mod app'))}</button>${repair}</span>`
+        : `<small>${esc(t('Archive saved in the mods folder.'))}</small>`
+      return body(action)
+    }
+    if (!file) {
+      const action = feature.install
+        ? `<button type="button" class="btn" data-action="mods-install" data-feature="${esc(feature.id)}" ${busy ? 'disabled' : ''}>${esc(t('Download, install & enable'))} v${esc(feature.install.version)}</button>`
+        : `<small>${esc(t('Install source is being prepared'))}</small>`
+      return body(action)
+    }
+    if (feature.control === 'language') {
+      return body(`<span class="mod-buttons">
+          <button type="button" class="btn ${file.enabled ? '' : 'ghost'}" data-action="mods-language" data-feature="${esc(feature.id)}" data-lang="ar" ${busy || file.conflict || (rivalOn && !file.enabled) ? 'disabled' : ''}>عربي</button>
+          <button type="button" class="btn ${file.enabled ? 'ghost' : ''}" data-action="mods-language" data-feature="${esc(feature.id)}" data-lang="en" ${busy || file.conflict ? 'disabled' : ''}>English</button>
+        </span>`)
+    }
+    const key = encodeURIComponent(JSON.stringify({ kind: 'file', path: file.path }))
+    return body(renderSwitch('mod', key, t(feature.label), file.enabled,
+      busy || file.conflict || Boolean(rivalOn && !file.enabled)))
+  }
+  const allFeatures = MODS_CATALOG.flatMap(m => m.features)
+  const installedCount = allFeatures.filter(f => catalogMatch(f, list.mods) || list.community?.some(c => c.feature === f.id)).length
   const catalog = `<section class="mods-catalog" aria-label="${esc(t('Mods list'))}">
       <header class="mods-section-head">
         <span class="mods-eyebrow">MODS</span>
         <h2>${esc(t('Mods list'))}</h2>
-        <p>${esc(t('Community mods grouped by creator and project. Download, install and enable from inside the launcher; no manual install.'))}</p>
+        <p>${esc(t('One SBT mod combining every feature below. Install, open and toggle each feature from inside the launcher; in game press F12 for the mod menus.'))}</p>
         <p class="hotkey-note">${esc(t('In the launcher only: F1 MeerabHub · F3 Mohammed · F4 Handling. In game: F12 opens CarsVIMod and speedometer menus; F5-F11 are S.B.T layer keys (F9/F10 overlays). Hub apps (Oden, MeerabHub) must be opened and installed from inside the app.'))}</p>
       </header>
-      <div class="author-cards">
-      ${MODS_CATALOG.map(mod => `<article class="author-card">
+      <article class="author-card sbt-unified">
         <header class="author-head">
-          <span class="author-badge" aria-hidden="true">${esc(mod.creator.trim().charAt(0).toUpperCase())}</span>
+          <span class="author-badge" aria-hidden="true">S</span>
           <div class="author-title">
-            <h3><bdi>${esc(mod.creator)}</bdi> <span aria-hidden="true">—</span> <bdi>${esc(t(mod.project))}</bdi></h3>
-            <small>${esc(t('by {0}', mod.author))} · <bdi>${esc(mod.source)}</bdi></small>
-            <p>${esc(t(mod.description))}</p>
+            <h3><bdi>SBT</bdi> <span aria-hidden="true">—</span> <bdi>${esc(t('Unified mod'))}</bdi></h3>
+            <small>${esc(t('Features by {0}', MODS_CATALOG.map(m => m.author).join(' · ')))}</small>
+            <p>${esc(t('All mods in one place: choose what to turn on or off. Changes apply the next time you play.'))}</p>
           </div>
-          <span class="author-count">${mod.features.length}</span>
+          <span class="author-count">${installedCount}/${allFeatures.length}</span>
         </header>
-        <ul class="feature-list">
-        ${mod.features.map(feature => {
-          const file = catalogMatch(feature, list.mods)
-          const hub = list.community?.find(c => c.feature === feature.id)
-          const rivalOn = feature.conflictGroup && MODS_CATALOG.some(other =>
-            other.features.some(f => f.id !== feature.id && f.conflictGroup === feature.conflictGroup &&
-              catalogMatch(f, list.mods)?.enabled))
-          const notes = [file?.conflict ? conflict : '', feature.note ? t(feature.note) : '',
-            rivalOn && !file?.enabled ? t('Conflicts with an enabled mod above. Turn that one off first.') : ''].filter(Boolean).join(' ')
-          const installed = Boolean(file || hub)
-          const hotkey = feature.hotkey ? `<kbd class="hotkey-badge" dir="ltr" title="${esc(t('Press {0} in the launcher to open or enable this mod.', feature.hotkey))}">${esc(feature.hotkey)}</kbd>` : ''
-          const status = `<span class="status-pill ${installed ? 'is-installed' : 'is-missing'}">${esc(t(installed ? 'Installed' : 'Not installed'))}</span>`
-          const body = (action: string) => `<li class="catalog-feature"${feature.hotkey ? ` data-hotkey="${esc(feature.hotkey)}"` : ''}>
-              <div class="feature-main">
-                <div class="feature-name"><strong><bdi>${esc(t(feature.label))}</bdi></strong>${hotkey}${status}</div>
-                ${notes ? `<p class="feature-note">${esc(notes)}</p>` : ''}
-              </div>
-              <div class="feature-action">${action}</div>
-            </li>`
-          if (!file && hub) {
-            const repair = feature.install && ['mohammed-merged', 'mohammed-cars'].includes(feature.id)
-              ? `<button type="button" class="btn ghost" data-action="mods-install" data-feature="${esc(feature.id)}" ${busy ? 'disabled' : ''}>${esc(t('Install / repair in mods folder'))}</button>` : ''
-            const action = hub.kind === 'hub'
-              ? `<span class="mod-buttons"><button type="button" class="btn" data-action="mods-launch-hub" data-feature="${esc(feature.id)}" ${busy ? 'disabled' : ''}>${esc(t('Open the mod app'))}</button>${repair}</span>`
-              : `<small>${esc(t('Archive saved in the mods folder.'))}</small>`
-            return body(action)
-          }
-          if (!file) {
-            const action = feature.install
-              ? `<button type="button" class="btn" data-action="mods-install" data-feature="${esc(feature.id)}" ${busy ? 'disabled' : ''}>${esc(t('Download, install & enable'))} v${esc(feature.install.version)}</button>`
-              : `<small>${esc(t('Install source is being prepared'))}</small>`
-            return body(action)
-          }
-          if (feature.control === 'language') {
-            return body(`<span class="mod-buttons">
-                <button type="button" class="btn ${file.enabled ? '' : 'ghost'}" data-action="mods-language" data-feature="${esc(feature.id)}" data-lang="ar" ${busy || file.conflict || (rivalOn && !file.enabled) ? 'disabled' : ''}>عربي</button>
-                <button type="button" class="btn ${file.enabled ? 'ghost' : ''}" data-action="mods-language" data-feature="${esc(feature.id)}" data-lang="en" ${busy || file.conflict ? 'disabled' : ''}>English</button>
-              </span>`)
-          }
-          const key = encodeURIComponent(JSON.stringify({ kind: 'file', path: file.path }))
-          return body(renderSwitch('mod', key, t(feature.label), file.enabled,
-            busy || file.conflict || Boolean(rivalOn && !file.enabled)))
-        }).join('')}
-        </ul>
-      </article>`).join('')}
-      </div>
+        <div class="mod-buttons sbt-unified-actions">
+          <button type="button" class="btn" data-action="mods-install-all" ${busy ? 'disabled' : ''}>${esc(t('Install all'))}</button>
+          <button type="button" class="btn ghost" data-action="mods-toggle-all" data-enabled="true" ${busy ? 'disabled' : ''}>${esc(t('Enable all'))}</button>
+          <button type="button" class="btn ghost" data-action="mods-toggle-all" data-enabled="false" ${busy ? 'disabled' : ''}>${esc(t('Disable all'))}</button>
+        </div>
+        ${MODS_CATALOG.map(mod => `<section class="sbt-feature-group">
+          <h4><bdi>${esc(mod.creator)}</bdi> <span aria-hidden="true">—</span> <bdi>${esc(t(mod.project))}</bdi> <small>${esc(t('by {0}', mod.author))} · <bdi>${esc(mod.source)}</bdi></small></h4>
+          <ul class="feature-list">${mod.features.map(featureRow).join('')}</ul>
+        </section>`).join('')}
+      </article>
+      <details class="sbt-guide">
+        <summary>${esc(t('SBT mod guide'))}</summary>
+        <div dir="rtl" lang="ar">
+          <h4>كيف تشغّل مود SBT؟</h4>
+          <ol>
+            <li>من قائمة المودات اضغط «تثبيت الكل» مرة وحدة، أو ثبّت كل ميزة لحالها بزر «تحميل وتثبيت وتشغيل».</li>
+            <li>شغّل أو طفّ أي ميزة بالمفتاح اللي جنبها، أو «تشغيل الكل» / «إيقاف الكل». التغيير يطبق المرة الجاية اللي تدخل فيها اللعبة.</li>
+            <li>برامج Oden ومعراب: اضغط «افتح برنامج المود» وثبّت التعريب من داخل البرنامج نفسه، بعدين ادخل اللعبة.</li>
+            <li>داخل اللعبة اضغط <bdi dir="ltr">F12</bdi> لفتح قوائم المودات (السيارات وعدّاد السرعة والوزنية). <bdi dir="ltr">F9</bdi> و<bdi dir="ltr">F10</bdi> للأوفرلاي، و<bdi dir="ltr">F5–F11</bdi> مفاتيح طبقة SBT.</li>
+            <li>في المشغّل: <bdi dir="ltr">F1</bdi> معراب، <bdi dir="ltr">F3</bdi> Mohammed، <bdi dir="ltr">F4</bdi> الوزنية — تفتح أو تشغّل الميزة بسرعة.</li>
+          </ol>
+          <h4>شرح الميزات</h4>
+          <ul>
+            <li><b>تعريبات معراب (Ryū):</b> لغة اللعبة عربي/English، Homestead معرّب (بيوت وأثاث وحيوانات وكراجات)، Pandamart معرّب، وسيارات الشوارع.</li>
+            <li><b>Oden:</b> تعريب وقائمة مودات، أونلاين حتى 30 لاعب، توليد إطارات FG (قد يأثر على الأداء)، خريطة تفاعلية، ومود مصارعة. التعريب من Oden ومعراب ما يشتغلون مع بعض — اختر واحد.</li>
+            <li><b>мoaaтн:</b> قائمة الوزنية (Handling)، عدّاد سرعة بثلاثة أشكال يتبدل بـ<bdi dir="ltr">F12</bdi>، حالة النشاط vi_rpc، وإصلاح modsdk.</li>
+            <li><b>Mohammed:</b> CarsVIMod وتعديل السيارات (ألوان وقطع وتضبيط)، قائمته داخل اللعبة بـ<bdi dir="ltr">F12</bdi>.</li>
+          </ul>
+          <h4>إعدادات ونصائح</h4>
+          <ul>
+            <li>إذا ميزة ما اشتغلت: اضغط «تثبيت/إصلاح» إن ظهر، تأكد إنها مشغّلة، وسكّر اللعبة وافتحها من جديد.</li>
+            <li>تقدر تضيف مودك الخاص من قسم «أضف مودًا من عندك» (ملف dll أو asi) ويظهر في القائمة تحت.</li>
+            <li>كل ميزة من صاحبها الأصلي واسمه مكتوب جنبها؛ مود SBT يجمعها في مكان واحد بس.</li>
+          </ul>
+        </div>
+      </details>
     </section>`
   const on = list.mods.filter(file => file.enabled && !file.conflict && !file.shadowed).length
   return `<div class="mods-page">

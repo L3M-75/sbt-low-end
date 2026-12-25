@@ -769,6 +769,9 @@ async function runAction(name: string, triggerBtn?: HTMLButtonElement): Promise<
     case 'mods-browse':
     case 'mods-import':
     case 'mods-install':
+    case 'mods-install-all':
+    case 'mods-toggle-all':
+    case 'mods-launch-hub':
     case 'mods-language':
       await runModAction(name, triggerBtn)
       break

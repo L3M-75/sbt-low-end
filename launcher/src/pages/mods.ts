@@ -156,6 +156,38 @@ async function runModAction(name: string, triggerBtn?: HTMLButtonElement): Promi
         el('notice')?.scrollIntoView({ block: 'center', behavior: 'smooth' })
       })
       break
+    case 'mods-install-all':
+      // Unified SBT mod: install every missing feature once per archive;
+      // hub features share one archive, so dedupe by archive name.
+      await changeMods(async () => {
+        const seen = new Set<string>()
+        for (const feature of MODS_CATALOG.flatMap(m => m.features)) {
+          if (!feature.install || seen.has(feature.install.archive)) continue
+          seen.add(feature.install.archive)
+          const installed = state.mods && (catalogMatch(feature, state.mods.mods) ||
+            state.mods.community?.some(c => c.feature === feature.id))
+          if (!installed) await invoke('install_catalog_mod', { config: state.config, feature: feature.id })
+        }
+        setNotice(t('Installed. Use the button beside the mod to open or enable it.'))
+      })
+      break
+    case 'mods-toggle-all': {
+      const enabled = triggerBtn?.dataset.enabled === 'true'
+      await changeMods(async () => {
+        const done = new Set<string>()
+        for (const feature of MODS_CATALOG.flatMap(m => m.features)) {
+          const file = state.mods ? catalogMatch(feature, state.mods.mods) : undefined
+          if (!file || file.conflict || done.has(file.path) || file.enabled === enabled) continue
+          // Never enable both sides of a conflict group (e.g. two arabizations).
+          if (enabled && feature.conflictGroup && MODS_CATALOG.some(m => m.features.some(f =>
+            f.id !== feature.id && f.conflictGroup === feature.conflictGroup &&
+            state.mods && catalogMatch(f, state.mods.mods)?.enabled))) continue
+          done.add(file.path)
+          await setMod({ kind: 'file', path: file.path }, enabled)
+        }
+      })
+      break
+    }
     case 'mods-language': {
       const feature = MODS_CATALOG.flatMap(m => m.features).find(f => f.id === triggerBtn?.dataset.feature)
       const file = feature && state.mods ? catalogMatch(feature, state.mods.mods) : undefined

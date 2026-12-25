@@ -2370,4 +2370,12 @@ export default {
   "Windows could not open the mod app (error {0}). It may be blocked by antivirus or need administrator rights. File: {1}": "Windows could not open the mod app (error {0}). It may be blocked by antivirus or need administrator rights. File: {1}",
   "This mod is not installed yet. Install it first, then open it.": "This mod is not installed yet. Install it first, then open it.",
   "Open the app and install the arabization inside it; auto-detects game and port paths.": "Open the app and install the arabization inside it; auto-detects game and port paths.",
+  "One SBT mod combining every feature below. Install, open and toggle each feature from inside the launcher; in game press F12 for the mod menus.": "One SBT mod combining every feature below. Install, open and toggle each feature from inside the launcher; in game press F12 for the mod menus.",
+  "Unified mod": "Unified mod",
+  "Features by {0}": "Features by {0}",
+  "All mods in one place: choose what to turn on or off. Changes apply the next time you play.": "All mods in one place: choose what to turn on or off. Changes apply the next time you play.",
+  "Install all": "Install all",
+  "Enable all": "Enable all",
+  "Disable all": "Disable all",
+  "SBT mod guide": "SBT mod guide",
 } satisfies Record<string, string>

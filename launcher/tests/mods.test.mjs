@@ -223,10 +223,11 @@ test('installed hub mods show Open instead of install again', async () => {
   assert.match(html, /Archive saved in the mods folder/)
 })
 
-test('mods page separates author cards, add-own, and DLL/ASI sections', () => {
+test('mods page has one unified SBT card, add-own, and DLL/ASI sections', () => {
   const html = renderMods(fixture(), '', false, false)
-  assert.equal((html.match(/class="author-card"/g) ?? []).length, 4)
-  assert.match(html, /<h3><bdi>Ryū<\/bdi>/)
+  assert.equal((html.match(/class="author-card sbt-unified"/g) ?? []).length, 1)
+  assert.ok(html.includes('SBT') && html.includes('mods-install-all') && html.includes('sbt-guide'))
+  assert.match(html, /Ryū/)
   assert.match(html, /status-pill is-missing/)
   const catalog = html.indexOf('class="mods-catalog"')
   const addOwn = html.indexOf('mods-panel add-own')

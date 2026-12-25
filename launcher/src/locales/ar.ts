@@ -2138,4 +2138,12 @@ export default {
   "Windows could not open the mod app (error {0}). It may be blocked by antivirus or need administrator rights. File: {1}": "ويندوز ما قدر يفتح برنامج المود (خطأ {0}). يمكن الأنتي فايروس حاظره أو يحتاج صلاحيات مسؤول. الملف: {1}",
   "This mod is not installed yet. Install it first, then open it.": "هذا المود مو مثبّت بعد. ثبّته أولًا، وبعدها افتحه.",
   "Open the app and install the arabization inside it; auto-detects game and port paths.": "افتح البرنامج وثبّت التعريب من داخله؛ يكتشف مسار اللعبة والبورت تلقائيًا.",
+  "One SBT mod combining every feature below. Install, open and toggle each feature from inside the launcher; in game press F12 for the mod menus.": "مود واحد باسم SBT يجمع كل الميزات تحت. ثبّت وافتح وشغّل أو طفّ كل ميزة من داخل المشغّل، وداخل اللعبة اضغط F12 لقوائم المودات.",
+  "Unified mod": "المود الموحّد",
+  "Features by {0}": "الميزات من {0}",
+  "All mods in one place: choose what to turn on or off. Changes apply the next time you play.": "كل المودات في مكان واحد: اختر إيش تشغّل وإيش تطفي. التغييرات تطبق المرة الجاية اللي تلعب فيها.",
+  "Install all": "تثبيت الكل",
+  "Enable all": "تشغيل الكل",
+  "Disable all": "إيقاف الكل",
+  "SBT mod guide": "دليل مود SBT",
 } satisfies Record<string, string>
