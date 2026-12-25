@@ -8,6 +8,21 @@ export interface ReleaseEntry {
 
 export const releaseHistory: ReleaseEntry[] = [
   {
+    version: '0.1.8',
+    en: [
+      'Mod menus now open with F12 in game (CarsVIMod, speedometer, handling) instead of Home, which many keyboards lack; physical Home still works.',
+      'Oden/MeerabHub apps now open to the front from the mods list, with a clear error if they close immediately.',
+      'The four per-author mods packs are attached to the v0.1.8 release.',
+      'Settings, saves, mods and shader cache are preserved. No FPS change is claimed.',
+    ],
+    ar: [
+      'قوائم المودات تنفتح الحين بزر F12 داخل اللعبة (CarsVIMod وعدّاد السرعة والوزنية) بدل Home اللي كثير كيبوردات ما فيها؛ وHome الأصلي يشتغل بعد.',
+      'برامج Oden ومعراب تنفتح قدامك من قائمة المودات، مع خطأ واضح إذا أغلقت فورًا.',
+      'حزم المودات الأربع حسب صاحب المود مرفقة على إصدار v0.1.8.',
+      'الإعدادات والحفظ والمودات وكاش الشيدرز محفوظة. لا يُدّعى أي تغيير في FPS.',
+    ],
+  },
+  {
     version: '0.1.7',
     en: [
       'Mods now really activate: Handling and CarsVIMod deploy into the mods folder where the loader reads them; existing broken installs get an Install/repair button — press it once, then enable the mods you want. Hub apps (Oden, MeerabHub) open from the list and install from inside, with a clear error if they close immediately.',

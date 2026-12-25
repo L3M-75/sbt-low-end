@@ -443,6 +443,44 @@ fn mod_keys(mut keys: Vec<KeyState>) -> Vec<KeyState> {
     keys
 }
 
+/// Mod menus hardcode Home (CarsVIMod, speedometer, handling), which many
+/// keyboards lack or hide behind Fn. F12 is on every keyboard and no layer
+/// key uses it (F2 language, F5-F11 taken), so F12 mirrors to a synthetic
+/// Home press the mods see through GetAsyncKeyState; physical Home still
+/// works. The title gets neither key. With F10 open the menu hears F12.
+fn mod_menu_key(mut keys: Vec<KeyState>) -> Vec<KeyState> {
+    const F12: u8 = 0x7B;
+    const HOME: u8 = 0x24;
+    static HELD: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+    let held = keys.iter().any(|k| k.virtual_key == F12) && !mnk::menu_open();
+    if HELD.swap(held, Ordering::Relaxed) != held {
+        send_home(held);
+    }
+    keys.retain(|k| k.virtual_key != F12 && k.virtual_key != HOME);
+    keys
+}
+
+fn send_home(down: bool) {
+    use windows_sys::Win32::UI::Input::KeyboardAndMouse::{
+        INPUT, INPUT_0, INPUT_KEYBOARD, KEYBDINPUT, KEYEVENTF_EXTENDEDKEY, KEYEVENTF_KEYUP,
+        SendInput,
+    };
+    let input = INPUT {
+        r#type: INPUT_KEYBOARD,
+        Anonymous: INPUT_0 {
+            ki: KEYBDINPUT {
+                wVk: 0x24,
+                wScan: 0,
+                dwFlags: KEYEVENTF_EXTENDEDKEY | if down { 0 } else { KEYEVENTF_KEYUP },
+                time: 0,
+                dwExtraInfo: 0,
+            },
+        },
+    };
+    // SAFETY: one fully initialized INPUT; SendInput copies it.
+    unsafe { SendInput(1, &input, std::mem::size_of::<INPUT>() as i32) };
+}
+
 /// The layer's keys, then the settings menu, then the advisor's key: F10's
 /// key rebinding hears F11 first (the advisor shows nothing over the menu
 /// anyway), and the advisor only gets it with the menu closed.
@@ -452,7 +490,7 @@ fn hotkeys_and_menu(
     back: crate::settings::BackPads,
     chord: bool,
 ) -> (Option<PadState>, Vec<KeyState>) {
-    let (pad, keys) = menu_input(pad, perf_key(language_key(mod_keys(keys))), back, chord);
+    let (pad, keys) = menu_input(pad, perf_key(language_key(mod_keys(mod_menu_key(keys)))), back, chord);
     (pad, alert_key(keys))
 }
 

@@ -107,9 +107,9 @@ pub fn mod_card(key: u32) {
         1 => ("Ryū — MeerabHub (F1)",
               "Arabization, Homestead, pandamart, street cars. Install inside the MeerabHub app from the launcher mods list; enable/disable in the launcher, applies next launch."),
         3 => ("Mohammed — CarsVIMod (F3)",
-              "Press Home in game for the CarsVIMod menu. Enable/disable in the launcher mods list, applies next launch."),
+              "Press F12 in game for the CarsVIMod menu. Enable/disable in the launcher mods list, applies next launch."),
         _ => ("мoaaтн mods (F4)",
-              "Handling menu and speedometer (Home cycles speedometer styles) plus vi_rpc. Enable/disable in the launcher mods list, applies next launch."),
+              "Handling menu and speedometer (F12 cycles speedometer styles) plus vi_rpc. Enable/disable in the launcher mods list, applies next launch."),
     };
     show_progress(Notice::Progress {
         headline: headline.into(),

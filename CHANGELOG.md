@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.8
+
+- **Mod menu key F12**: CarsVIMod, speedometer and handling hardcode Home, which many keyboards lack. F12 (on every keyboard; F6 is cursor unlock, F2/F5-F11 are layer keys) now mirrors to a synthetic Home press in game, so F12 opens/cycles their menus; physical Home still works.
+- **Hub apps open**: Oden/MeerabHub launch via the shell so the window comes to the front and UAC appears if needed; a hub that closes immediately shows a clear Arabic error with exit code and path instead of silence.
+- **Mods packs on v0.1.8**: the four per-author packs are attached to the v0.1.8 release.
+- Settings, saves, mods, shader cache, and game files are preserved. No FPS change is claimed.
+
 ## 0.1.7
 
 - **Mods actually activate**: Handling.asi + Handling.exe and CarsVIMod.dll + its CarsVIMod/ data tree now deploy into mods/ where the loader reads them (before they only extracted under mods/community/ and never loaded); speedometer toggle now matches modsdk.dll; existing broken installs get an Install/repair button. Hub apps (Oden, MeerabHub) still install from inside the app, now stated in the list; opening a hub verifies it stayed running and shows a clear error instead of silently doing nothing.

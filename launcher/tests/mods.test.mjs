@@ -241,5 +241,5 @@ test('launcher F-keys F1/F3/F4 only; F2/F5-F11 stay in-game layer keys', async (
   const html = renderMods(fixture(), '', false, false)
   for (const k of ['F1','F3','F4']) assert.ok(html.includes(`data-hotkey="${k}"`), k)
   assert.equal((html.match(/hotkey-badge/g) ?? []).length, 3)
-  assert.ok(html.includes('Home opens CarsVIMod'))
+  assert.ok(html.includes('F12 opens CarsVIMod'))
 })

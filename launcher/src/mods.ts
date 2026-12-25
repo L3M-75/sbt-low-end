@@ -77,7 +77,7 @@ export function renderMods(list: ModList | undefined, extra: string, nativeOff: 
         <span class="mods-eyebrow">MODS</span>
         <h2>${esc(t('Mods list'))}</h2>
         <p>${esc(t('Community mods grouped by creator and project. Download, install and enable from inside the launcher; no manual install.'))}</p>
-        <p class="hotkey-note">${esc(t('In the launcher only: F1 MeerabHub · F3 Mohammed · F4 Handling. In game: Home opens CarsVIMod and speedometer menus; F5-F11 are S.B.T layer keys (F9/F10 overlays). Hub apps (Oden, MeerabHub) must be opened and installed from inside the app.'))}</p>
+        <p class="hotkey-note">${esc(t('In the launcher only: F1 MeerabHub · F3 Mohammed · F4 Handling. In game: F12 opens CarsVIMod and speedometer menus; F5-F11 are S.B.T layer keys (F9/F10 overlays). Hub apps (Oden, MeerabHub) must be opened and installed from inside the app.'))}</p>
       </header>
       <div class="author-cards">
       ${MODS_CATALOG.map(mod => `<article class="author-card">
