@@ -2,7 +2,7 @@
 
 ## العربية
 
-تحديث إصلاحي سريع: حزمة المودات انقسمت أربع حزم حسب صاحب المود — Oden وмoaaтн وMohammed وRyū — على نفس الإصدار، والمشغّل ينزّل حزمة صاحب المود اللي تختاره فقط ويتحقق من بصمة SHA-256 للحزمة ولكل مود. باقي ميزات 0.1.6 كما هي: قائمة المودات، إصلاح الشاشة السوداء، تبويبات RTX/AMD/مخصص، والقياسات. إعداداتك وحفظك وموداتك محفوظة.
+تحديث إصلاحي سريع (يصلح فشل بناء 0.1.7): حزمة المودات انقسمت أربع حزم حسب صاحب المود — Oden وмoaaтн وMohammed وRyū — على نفس الإصدار، والمشغّل ينزّل حزمة صاحب المود اللي تختاره فقط ويتحقق من بصمة SHA-256 للحزمة ولكل مود. باقي ميزات 0.1.6 كما هي: قائمة المودات، إصلاح الشاشة السوداء، تبويبات RTX/AMD/مخصص، والقياسات. إعداداتك وحفظك وموداتك محفوظة.
 
 ### التحميل
 - **S.B.T-Setup.exe**: مثبت Windows.
@@ -12,7 +12,7 @@
 
 ## English
 
-Hotfix: the mods pack is split into four per-author packs — Oden, мoaaтн, Mohammed and Ryū — on the same release; the launcher downloads only the chosen author's pack and verifies SHA-256 for the pack and each mod. All 0.1.6 features unchanged: mods list, black-screen fix, RTX/AMD/Custom tabs, measurements. Settings, saves and mods preserved.
+Hotfix (fixes the 0.1.7 build failure): the mods pack is split into four per-author packs — Oden, мoaaтн, Mohammed and Ryū — on the same release; the launcher downloads only the chosen author's pack and verifies SHA-256 for the pack and each mod. All 0.1.6 features unchanged: mods list, black-screen fix, RTX/AMD/Custom tabs, measurements. Settings, saves and mods preserved.
 
 ### Download
 - **S.B.T-Setup.exe**: Windows installer.
