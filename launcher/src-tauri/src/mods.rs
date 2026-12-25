@@ -20,8 +20,20 @@ pub struct ModList {
     pub folders: Vec<ModFolder>,
     pub mods: Vec<ModEntry>,
     pub vise: Option<Vise>,
+    pub community: Vec<CommunityInstall>,
     pub no_mods: bool,
     pub warnings: Vec<String>,
+}
+
+/// A catalog feature installed under mods/community/<feature>/ — hub apps
+/// (.exe: Oden, MeerabHub, CarsVIMod, Handling) and the documented .rar
+/// (modsdk fix) live here, not in the dll/asi scan.
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CommunityInstall {
+    pub feature: String,
+    pub path: PathBuf,
+    pub kind: String, // "hub" (.exe) | "archive" (.rar)
 }
 
 #[derive(Debug, Serialize)]
@@ -673,10 +685,14 @@ pub fn list(config: &Config) -> ModList {
     } else {
         None
     };
+    let community = runner(config)
+        .map(|root| community_installs(&root.join("mods").join("community")))
+        .unwrap_or_default();
     ModList {
         folders,
         mods,
         vise,
+        community,
         warnings,
         no_mods: env::var("LARP_NO_MODS").is_ok_and(|s| s.trim() == "1"),
     }
@@ -859,6 +875,54 @@ fn catalog_install(feature: &str) -> Option<CatalogInstall> {
 
 fn sha256_hex(bytes: &[u8]) -> String { format!("{:x}", Sha256::digest(bytes)) }
 
+const CATALOG_FEATURES: &[&str] = &[
+    "oden-arabic-menu", "oden-online", "oden-fg", "oden-map", "oden-wrestling",
+    "moaath-handling", "moaath-speedometer", "moaath-rpc", "moaath-modsdk",
+    "mohammed-merged", "mohammed-cars",
+    "meerab-hub", "meerab-homestead", "meerab-pandamart", "meerab-cars",
+];
+
+fn find_in(dir: &Path, ext: &str, depth: usize) -> Option<PathBuf> {
+    if depth > 4 { return None; }
+    let mut dirs = Vec::new();
+    for entry in fs::read_dir(dir).ok()?.flatten() {
+        let path = entry.path();
+        if path.is_file() && ext_is(&path.file_name()?.to_str()?, ext) { return Some(path); }
+        if path.is_dir() { dirs.push(path); }
+    }
+    dirs.into_iter().find_map(|d| find_in(&d, ext, depth + 1))
+}
+
+/// Installed catalog features under mods/community/. Also recognizes hubs
+/// extracted by older builds, so they show as installed instead of
+/// re-offering install (which then failed: every file already existed).
+fn community_installs(community: &Path) -> Vec<CommunityInstall> {
+    CATALOG_FEATURES.iter().filter_map(|feature| {
+        let dir = community.join(feature);
+        if let Some(path) = find_in(&dir, "exe", 0) {
+            Some(CommunityInstall { feature: feature.to_string(), path, kind: "hub".into() })
+        } else {
+            find_in(&dir, "rar", 0).map(|path| CommunityInstall {
+                feature: feature.to_string(), path, kind: "archive".into(),
+            })
+        }
+    }).collect()
+}
+
+/// Open an installed catalog hub app (Oden / MeerabHub / …). Allowlisted by
+/// feature id; only an .exe already extracted under mods/community/ runs.
+pub fn launch_catalog_hub(config: &Config, feature: &str) -> Result<PathBuf> {
+    ensure!(CATALOG_FEATURES.contains(&feature), "Unknown mod");
+    let dir = open_target(config, "default")?.join("community").join(feature);
+    let exe = find_in(&dir, "exe", 0)
+        .context("This mod is not installed yet. Install it first, then open it.")?;
+    std::process::Command::new(&exe)
+        .current_dir(exe.parent().unwrap_or(&dir))
+        .spawn()
+        .with_context(|| format!("Opening {}", exe.display()))?;
+    Ok(exe)
+}
+
 pub fn install_catalog(config: &Config, feature: &str) -> Result<PathBuf> {
     let entry = catalog_install(feature)
         .context("Install source is being prepared for this mod")?;
@@ -902,9 +966,10 @@ pub fn install_catalog(config: &Config, feature: &str) -> Result<PathBuf> {
         let target_dir = community.join(feature);
         create_dir(&target_dir)?;
         let target = target_dir.join(entry.archive);
-        ensure!(metadata(&target)?.is_none(), "Already installed");
-        fs::write(&target, &archive_bytes)?;
-        return Ok(target);
+        if metadata(&target)?.is_none() {
+            fs::write(&target, &archive_bytes)?;
+        }
+        return Ok(target); // already saved = installed, not an error
     }
     let mut archive = zip::ZipArchive::new(io::Cursor::new(archive_bytes))
         .context("The mod archive could not be opened")?;
@@ -930,7 +995,12 @@ pub fn install_catalog(config: &Config, feature: &str) -> Result<PathBuf> {
         };
         if metadata(&target)?.is_some()
             || metadata(&dir.join(format!("{file_name}.disabled")))?.is_some() {
-            continue; // never overwrite an existing install
+            // Already installed (e.g. hub .exe from an earlier click):
+            // keep it and report installed instead of erroring.
+            if installed.is_none() || ext_is(&file_name, "exe") {
+                installed = Some(target);
+            }
+            continue;
         }
         if let Some(parent) = target.parent() { create_dir(parent)?; }
         let temp = target.with_extension("installing");
@@ -939,9 +1009,11 @@ pub fn install_catalog(config: &Config, feature: &str) -> Result<PathBuf> {
             let _ = fs::remove_file(&temp);
             return Err(e).context(format!("Installing {file_name}"));
         }
-        installed = Some(target);
+        if installed.is_none() || ext_is(&file_name, "exe") {
+            installed = Some(target);
+        }
     }
-    installed.context("No installable file inside the mod archive")
+    installed.context("The mod archive was empty. Try again, or report this mod.")
 }
 
 pub fn set_enabled(config: &Config, path: &Path, enabled: bool) -> Result<PathBuf> {

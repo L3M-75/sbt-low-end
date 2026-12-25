@@ -914,6 +914,11 @@ fn install_catalog_mod(state: State<'_, Launcher>, config: Config, feature: Stri
 }
 
 #[tauri::command]
+fn launch_catalog_hub(config: Config, feature: String) -> Reply<PathBuf> {
+    reply(mods::launch_catalog_hub(&config, &feature))
+}
+
+#[tauri::command]
 fn toggle_vise(state: State<'_, Launcher>, config: Config, enabled: bool) -> Reply<()> {
     change_mod(&state, || mods::set_vise_enabled(&config, enabled))
 }
@@ -1094,6 +1099,7 @@ fn main() {
             toggle_mod,
             import_mod,
             install_catalog_mod,
+            launch_catalog_hub,
             open_mods_folder,
             toggle_vise,
             toggle_vise_item,

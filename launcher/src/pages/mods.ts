@@ -1,4 +1,5 @@
 import { setNotice } from '../feedback'
+import { t } from '../i18n'
 import { renderMods, type ModChange, type ModList } from '../mods'
 import { MODS_CATALOG, catalogMatch } from '../mods-catalog'
 import { saveConfig } from '../persistence'
@@ -113,7 +114,14 @@ async function runModAction(name: string, triggerBtn?: HTMLButtonElement): Promi
     case 'mods-install':
       // One click: download from the author's stable source, install into
       // the mods folder and enable — no manual download or file copying.
-      await changeMods(() => invoke('install_catalog_mod', { config: state.config, feature: triggerBtn?.dataset.feature }))
+      // Hub mods (.exe) install under mods/community/ and open from the list.
+      await changeMods(async () => {
+        await invoke('install_catalog_mod', { config: state.config, feature: triggerBtn?.dataset.feature })
+        setNotice(t('Installed. Use the button beside the mod to open or enable it.'))
+      })
+      break
+    case 'mods-launch-hub':
+      await changeMods(() => invoke('launch_catalog_hub', { config: state.config, feature: triggerBtn?.dataset.feature }))
       break
     case 'mods-language': {
       const feature = MODS_CATALOG.flatMap(m => m.features).find(f => f.id === triggerBtn?.dataset.feature)

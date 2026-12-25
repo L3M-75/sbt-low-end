@@ -15,6 +15,8 @@ export interface ModList {
   noMods: boolean
   warnings: string[]
   vise: Vise | null
+  // Catalog hubs/archives installed under mods/community/<feature>/.
+  community?: { feature: string; path: string; kind: string }[]
 }
 
 // Each row is bound to the exact file shown. A rescan or reordering never
@@ -79,6 +81,7 @@ export function renderMods(list: ModList | undefined, extra: string, nativeOff: 
           <p>${esc(t(mod.description))}</p></div></div>
         ${mod.features.map(feature => {
           const file = catalogMatch(feature, list.mods)
+          const hub = list.community?.find(c => c.feature === feature.id)
           // Conflict rules: Arabic (Ryū vs Oden) and mod menus are mutually
           // exclusive — an enabled rival locks this toggle with a clear note.
           const rivalOn = feature.conflictGroup && MODS_CATALOG.some(other =>
@@ -86,6 +89,13 @@ export function renderMods(list: ModList | undefined, extra: string, nativeOff: 
               catalogMatch(f, list.mods)?.enabled))
           const notes = [feature.note ? t(feature.note) : '',
             rivalOn && !file?.enabled ? t('Conflicts with an enabled mod above. Turn that one off first.') : ''].filter(Boolean).join(' ')
+          if (!file && hub) {
+            // Hub app (.exe) or saved archive: installed, open it from here.
+            const action = hub.kind === 'hub'
+              ? `<button type="button" class="btn" data-action="mods-launch-hub" data-feature="${esc(feature.id)}" ${busy ? 'disabled' : ''}>${esc(t('Open the mod app'))}</button>`
+              : `<small>${esc(t('Archive saved in the mods folder.'))}</small>`
+            return `<div class="mod-row"><span><bdi>${esc(t(feature.label))}</bdi><small>${esc(t('Installed'))}${notes ? ' · ' + esc(notes) : ''}</small></span>${action}</div>`
+          }
           if (!file) {
             const action = feature.install
               ? `<button type="button" class="btn" data-action="mods-install" data-feature="${esc(feature.id)}" ${busy ? 'disabled' : ''}>${esc(t('Download, install & enable'))} v${esc(feature.install.version)}</button>`

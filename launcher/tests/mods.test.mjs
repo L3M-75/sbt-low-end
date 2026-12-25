@@ -211,3 +211,14 @@ test('Mods catalog credits gallery authors and only toggles installed files', as
   assert.ok(html.includes('قائمة المودات') && html.includes('Oden') && html.includes('mods-import'))
   await setLanguage('en', null)
 })
+
+test('installed hub mods show Open instead of install again', async () => {
+  const list = { ...fixture(), mods: [], community: [
+    { feature: 'meerab-hub', path: 'mods/community/meerab-hub/MeerabHub (2).exe', kind: 'hub' },
+    { feature: 'moaath-modsdk', path: 'mods/community/moaath-modsdk/moaath-modsdk.rar', kind: 'archive' },
+  ] }
+  const html = renderMods(list, '', false, false)
+  assert.match(html, /data-action="mods-launch-hub" data-feature="meerab-hub"/)
+  assert.doesNotMatch(html, /data-action="mods-install" data-feature="meerab-hub"/)
+  assert.match(html, /Archive saved in the mods folder/)
+})

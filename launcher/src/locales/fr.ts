@@ -2360,4 +2360,7 @@ export default {
   "MeerabHub — game language": "MeerabHub — game language",
   "Merged mod menu v1.1.1": "Merged mod menu v1.1.1",
   "CarsVIMod v1.1.1": "CarsVIMod v1.1.1",
+  "Open the mod app": "Open the mod app",
+  "Archive saved in the mods folder.": "Archive saved in the mods folder.",
+  "Installed. Use the button beside the mod to open or enable it.": "Installed. Use the button beside the mod to open or enable it.",
 } satisfies Record<string, string>
