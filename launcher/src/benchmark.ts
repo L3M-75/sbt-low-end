@@ -57,6 +57,9 @@ export function buildBenchmarkReport(snapshot: BenchmarkSnapshot): string {
     `Logical CPU threads: ${hw?.logicalCores ?? 'unknown'}`,
     `OS: ${clean(hw?.os)}`,
     `Display: ${hw?.displayWidth && hw?.displayHeight ? `${hw.displayWidth}x${hw.displayHeight}` : 'unknown'}`,
+    ...(hw?.additionalAdapters?.length
+      ? hw.additionalAdapters.map(a => `Additional adapter: ${clean(a.gpu)} (${gib(a.vramBytes)}, driver ${clean(a.driverVersion)})`)
+      : ['Additional adapters: none reported']),
     '',
     '[Preset]',
     `Active preset: ${clean(snapshot.preset ?? 'Custom')}`,
@@ -112,6 +115,11 @@ export function buildBenchmarkReport(snapshot: BenchmarkSnapshot): string {
       `Frame-time variance: ${pacing.varianceMs2.toFixed(2)} ms^2 (std dev ${pacing.stdDevMs.toFixed(2)} ms)`,
       `Hitch windows (longest frame > 50 ms): ${pacing.hitchWindows} (${pacing.hitchWindowRatePercent.toFixed(1)}% of windows)`,
       `Longest frame seen: ${pacing.longestMs == null ? 'unknown' : pacing.longestMs.toFixed(1) + ' ms'}`,
+      `p90/p95 window frame time: ${pacing.p90FrameMs.toFixed(2)} / ${pacing.p95FrameMs.toFixed(2)} ms`,
+      `Window frame time range: ${pacing.minWindowFrameMs.toFixed(2)}-${pacing.maxWindowFrameMs.toFixed(2)} ms`,
+      `Frame-time coefficient of variation: ${pacing.coefficientOfVariation.toFixed(3)} (lower is steadier)`,
+      `Consistent windows (within 1.5x median): ${pacing.consistentWindowRatePercent.toFixed(1)}%`,
+      `Measured present time: ${pacing.measuredSeconds.toFixed(1)} s`,
     )
   } else {
     lines.push('No present-interval windows yet (play first, then copy this report again)')
@@ -128,6 +136,7 @@ export function buildBenchmarkReport(snapshot: BenchmarkSnapshot): string {
       `Newly translated: ${shaders.newlyTranslated ?? 'unknown'}`,
       `Pipelines: ${shaders.pipelines ?? 'unknown'}`,
       `Skipped: ${shaders.skipped ?? 'unknown'}`,
+      `Completion: ${shaders.done != null && shaders.total > 0 ? (100 * shaders.done / shaders.total).toFixed(1) + '%' : 'unknown'}${shaders.done != null ? ` (${Math.max(0, shaders.total - shaders.done)} remaining)` : ''}`,
       shaders.skipped ? 'Health: skipped entries present; Safe Mode + log helps isolate.' : 'Health: no skipped entries reported.',
     )
   } else {
@@ -146,6 +155,12 @@ export function buildBenchmarkReport(snapshot: BenchmarkSnapshot): string {
     lines.push(pacing.hitchWindowRatePercent > 5
       ? 'Frame pacing: frequent hitch windows (>5%); include this report with a crash/stutter report.'
       : 'Frame pacing: hitch windows within 5% of measured windows.')
+    lines.push(pacing.coefficientOfVariation > 0.5
+      ? 'Frame-time steadiness: coefficient of variation above 0.5; repeat on a warm cache before judging a preset.'
+      : 'Frame-time steadiness: coefficient of variation within 0.5.')
+    lines.push(pacing.consistentWindowRatePercent < 90
+      ? 'Window consistency: under 90% of windows within 1.5x median; note scene/route in Manual notes.'
+      : 'Window consistency: at least 90% of windows within 1.5x median.')
     lines.push(pacing.stdDevMs > pacing.medianFrameMs * 0.5
       ? 'Frame-time spread: high variance vs median; check shader preparation finished before measuring.'
       : 'Frame-time spread: variance is not high vs median.')
@@ -154,7 +169,7 @@ export function buildBenchmarkReport(snapshot: BenchmarkSnapshot): string {
   }
   if (observed) {
     lines.push(observed.overTargetSamples > 0
-      ? `VRAM pressure: ${observed.overTargetSamples} over-target sample(s), max level ${observed.maxPressureLevel}; a lower texture/draw preset may help stability.`
+      ? `VRAM pressure: ${observed.overTargetSamples} over-target sample(s) (${observed.totalSamples ? (100 * observed.overTargetSamples / observed.totalSamples).toFixed(1) : 'unknown'}% of samples), max level ${observed.maxPressureLevel}; a lower texture/draw preset may help stability.`
       : 'VRAM pressure: no over-target samples observed.')
   }
   lines.push('Crash rate: not collected automatically; note any crash in Manual benchmark notes below.')
@@ -172,6 +187,9 @@ export function buildBenchmarkReport(snapshot: BenchmarkSnapshot): string {
     'Long-frame / hitch count:',
     'Startup shader-load seconds (warm, 2nd launch):',
     'Startup shader-load seconds (first launch after update):',
+    'CPU usage % / GPU usage %:',
+    'RAM used GiB / VRAM used GiB:',
+    'Loading time seconds (Play to responsive menu):',
     'Crash or visual problem:',
   )
   return lines.join('\n')

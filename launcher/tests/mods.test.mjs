@@ -6,7 +6,7 @@ import { frameGenProvider, launchHook, runtimePlan, vendor, warnNeuralRendering 
 
 registerHooks({
   resolve(specifier, context, next) {
-    return next(/^(\.\/locales\/|\.\/(controls|ui|i18n|mods-catalog)$)/.test(specifier) ? specifier + '.ts' : specifier, context)
+    return next(/^(\.\/locales\/|\.\/(controls|ui|i18n|mods-catalog|online)$)/.test(specifier) ? specifier + '.ts' : specifier, context)
   },
 })
 const { renderMods } = await import('../src/mods.ts')
@@ -37,7 +37,7 @@ test('Mods safely renders every language and keeps file actions tied to their or
     assert.doesNotMatch(html, /LARP_|vodka|larp/i)
     assert.doesNotMatch(html, /<x>|<script>/)
     assert.match(html, /&lt;x&gt;&amp;\.asi/)
-    const switches = inputs(html)
+    const switches = inputs(html).filter(i => i.includes('type="checkbox"'))
     assert.equal(switches.length, 6) // native + 2 files + VISE/plugin/script; catalog rows are buttons/states
     assert.deepEqual(switches.map(s => s.includes(' disabled')), [true, false, true, true, false, false])
     assert.match(html, /data-action="mods-install" data-feature="mohammed-merged"/)
@@ -209,6 +209,7 @@ test('Mods catalog credits gallery authors and only toggles installed files', as
   assert.equal(catalogMatch(speedo, [{ name: 'other.dll' }]), undefined)
   await setLanguage('ar', null)
   const html = renderMods(fixture(), '', false, false)
+  assert.ok(html.includes('Story Mode') && html.includes('sbt-online-server'))
   assert.ok(html.includes('قائمة المودات') && html.includes('SBT') && !/Oden|Meerab|معراب|Ryū|мoaaтн|Mohammed/.test(html) && html.includes('mods-import'))
   await setLanguage('en', null)
 })

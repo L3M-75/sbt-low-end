@@ -54,6 +54,16 @@ export interface FramePacingSummary {
   hitchWindows: number
   hitchWindowRatePercent: number
   longestMs: number | null
+  p90FrameMs: number
+  p95FrameMs: number
+  minWindowFrameMs: number
+  maxWindowFrameMs: number
+  /** stdDev / mean frame time; lower is steadier (spec §7). */
+  coefficientOfVariation: number
+  /** % of windows whose frame time is within 1.5x the median. */
+  consistentWindowRatePercent: number
+  /** Total measured present time across windows, seconds. */
+  measuredSeconds: number
 }
 
 function percentile(sorted: number[], q: number): number {
@@ -72,13 +82,14 @@ export function summarizeFramePacing(windows: FrameWindowSample[] | undefined): 
   const variance = valid.reduce((sum, w) => sum + w.frames * (w.frameMs - mean) ** 2, 0) / frames
   const p99 = percentile(sorted, 0.99)
   const p999 = percentile(sorted, 0.999)
+  const median = percentile(sorted, 0.5)
   const hitchWindows = valid.filter(w => (w.longestMs ?? 0) > 50).length
   const longest = valid.map(w => w.longestMs).filter((v): v is number => v != null && Number.isFinite(v))
   return {
     windows: valid.length,
     frames,
     avgFps: frames * 1000 / totalMs,
-    medianFrameMs: percentile(sorted, 0.5),
+    medianFrameMs: median,
     p99FrameMs: p99,
     p999FrameMs: p999,
     low1FpsEstimate: 1000 / p99,
@@ -88,5 +99,12 @@ export function summarizeFramePacing(windows: FrameWindowSample[] | undefined): 
     hitchWindows,
     hitchWindowRatePercent: 100 * hitchWindows / valid.length,
     longestMs: longest.length ? Math.max(...longest) : null,
+    p90FrameMs: percentile(sorted, 0.9),
+    p95FrameMs: percentile(sorted, 0.95),
+    minWindowFrameMs: sorted[0],
+    maxWindowFrameMs: sorted[sorted.length - 1],
+    coefficientOfVariation: mean > 0 ? Math.sqrt(variance) / mean : 0,
+    consistentWindowRatePercent: 100 * valid.filter(w => w.frameMs <= median * 1.5).length / valid.length,
+    measuredSeconds: totalMs / 1000,
   }
 }

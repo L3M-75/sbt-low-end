@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.14
+
+- **Online first**: new SBT online section in the launcher (choose your server, Story Mode | Online launch mode, both persisted) and the same Story Mode / Online choice at the top of the F12 الأونلاين section in game, persisted beside the executable and applied next launch. Honest limit: the inspected online program is closed and exposes no documented server interface or server list, so no servers are bundled or copied; entering a server still needs the online feature enabled, and the choice is recorded for it.
+- **F12 sections complete**: categories are now الكل / الأونلاين / التعريب / السيارات / الوزنية والعداد / البيوت والمتجر with 17 rows (Story Mode, Online, الأونلاين, التعريب والقائمة, الخريطة, المصارعة, توليد الإطارات, السيارات, تخصيص السيارات, سيارات الشوارع, الوزنية, عدّاد السرعة, حالة النشاط, الإصلاح, البيوت, المتجر, التعريب — لغة اللعبة), plain Arabic names, no author names in the UI. Every current mod was inspected inside its archive (options/files/additions); closed programs were not copied or reverse-engineered, their functions stay controlled from the SBT hub/board while native equivalents remain staged.
+- **Diagnostics batch (spec §7/§11/§15)**: benchmark report adds p90/p95 window frame time, window range, frame-time coefficient of variation, consistent-window rate, measured present time, shader completion %, VRAM over-target sample rate, additional GPU adapters, and manual CPU/GPU/RAM/VRAM/loading-time fields. Measurement only; no preset/default change, no FPS claim without RTX 2060 SUPER measurement.
+- **Mods packs on v0.1.14**: the four mods packs are attached to the v0.1.14 release. Speedometer 1.2 (Sawalftech, 2026-12-25) is still not in the pack — its file needs an authorized gallery download.
+- Settings, saves, mods, shader cache, and game files are preserved. F9/F10 size and layout unchanged.
+
 ## 0.1.13
 
 - **F12 complete mods menu**: F12 now opens a full integrated menu reusing the F10 panel framework — category tabs (الكل / التعريب والأونلاين / السيارات والوزنية / البيوت والمتجر), a switch and state per feature, an info pane with شرح/حالة, Left/Right تشغيل/إيقاف (persisted, applies next launch), Enter opens the feature's own native menu now, Tab switches category, Esc/F12 closes.

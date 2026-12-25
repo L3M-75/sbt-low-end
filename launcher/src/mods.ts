@@ -1,6 +1,7 @@
 import { icons } from './controls'
 import { t } from './i18n'
 import { MODS_CATALOG, catalogMatch } from './mods-catalog'
+import { renderOnlineSection } from './online'
 import { esc, renderSwitch } from './ui'
 
 type ModFile = { name: string; enabled: boolean; conflict: boolean }
@@ -158,6 +159,7 @@ export function renderMods(list: ModList | undefined, extra: string, nativeOff: 
           </ol>
           <h4>شرح الميزات</h4>
           <ul>
+            <li><b>الأونلاين:</b> اختر السيرفر من قسم الأونلاين في المشغّل، واختر Story Mode أو Online هناك أو من قسم الأونلاين في قائمة F12 داخل اللعبة. الاختيار ينحفظ ويطبق التشغيل الجاي، وفعّل ميزة الأونلاين من القائمة.</li>
             <li><b>التعريب:</b> لغة اللعبة عربي/English، البيوت (بيوت وأثاث وحيوانات وكراجات)، المتجر، وسيارات الشوارع.</li>
             <li><b>التعريب والأدوات:</b> التعريب والقائمة، الأونلاين حتى 30 لاعب، توليد الإطارات FG (قد يأثر على الأداء)، الخريطة، والمصارعة. خيارا التعريب ما يشتغلون مع بعض — اختر واحد.</li>
             <li><b>الوزنية وعدّاد السرعة:</b> الوزنية، عدّاد السرعة بثلاثة أشكال يتبدل بـ<bdi dir="ltr">F12</bdi>، حالة النشاط، والإصلاح.</li>
@@ -183,6 +185,7 @@ export function renderMods(list: ModList | undefined, extra: string, nativeOff: 
     ${busy ? `<p class="callout" role="status">${esc(t('Stop the current operation before changing mods.'))}</p>` : ''}
     ${list.warnings.length ? `<details class="mod-warning"><summary>${esc(t('Check your mod folders.'))}</summary>
       ${list.warnings.map(warning => `<bdi class="mod-path">${esc(warning)}</bdi>`).join('')}</details>` : ''}
+    ${renderOnlineSection(busy)}
     ${catalog}
     <section class="mods-panel add-own">
       <header class="mods-section-head compact"><span class="mods-eyebrow">+</span><h2>${esc(t('Add your own mod'))}</h2>

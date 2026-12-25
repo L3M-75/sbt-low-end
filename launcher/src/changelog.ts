@@ -8,6 +8,17 @@ export interface ReleaseEntry {
 
 export const releaseHistory: ReleaseEntry[] = [
   {
+    version: '0.1.14',
+    en: [
+      'Online first: choose your server and Story Mode | Online in the launcher online section, or in the F12 online section in game. The choice is saved and applies next launch.',
+      'F12 sections complete: online, arabization, cars, handling & speedometer, homes & store — 17 rows with plain names. Benchmark report adds steadiness metrics. Measurement only, no FPS claim.',
+    ],
+    ar: [
+      'الأونلاين أولًا: اختر سيرفرك وStory Mode أو Online من قسم الأونلاين في المشغّل، أو من قسم الأونلاين في قائمة F12 داخل اللعبة. الاختيار ينحفظ ويطبق التشغيل الجاي.',
+      'أقسام F12 كاملة: الأونلاين، التعريب، السيارات، الوزنية والعداد، البيوت والمتجر — 17 خيارًا بأسماء واضحة. تقرير القياس أضاف مقاييس ثبات. قياس فقط، بدون ادعاء FPS.',
+    ],
+  },
+  {
     version: '0.1.13',
     en: [
       'F12 is now a complete mods menu like F10: categories, on/off switches, Enter opens the mod menu, state and explanation per feature.',

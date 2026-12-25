@@ -16,6 +16,7 @@ import { updateCrashCard } from './pages/crash-card'
 import { refreshBindings } from './pages/keybinds'
 import { logsPage, renderLogActions, runLogAction } from './pages/logs'
 import { modsPage, refreshMods, runModAction } from './pages/mods'
+import { setOnlineMode, setOnlineServer } from './online'
 import { launchNotices, playHeading, playPage, updateFactsBar, updateQuickGraphics, updateShaderDrawer } from './pages/play'
 import { refreshSaveSources, runSaveAction, savesPage } from './pages/saves'
 import {
@@ -775,6 +776,16 @@ async function runAction(name: string, triggerBtn?: HTMLButtonElement): Promise<
     case 'mods-language':
       await runModAction(name, triggerBtn)
       break
+    case 'online-mode':
+      setOnlineMode(triggerBtn?.dataset.mode === 'online' ? 'online' : 'story')
+      await refreshMods()
+      break
+    case 'online-server-save': {
+      const input = document.getElementById('sbt-online-server') as HTMLInputElement | null
+      setOnlineServer(input?.value ?? '')
+      setNotice('انحفظ السيرفر. يطبق التشغيل الجاي مع وضع Online.')
+      break
+    }
     case 'dismiss-shader-result':
       state.shaderResult = undefined
       updateShaderDrawer()
