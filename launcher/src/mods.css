@@ -36,3 +36,5 @@
   .mod-head, .mod-folder { align-items: flex-start; gap: 8px; }
   .mod-row, .mod-folder { padding-inline: 6px; }
 }
+.mods-catalog .catalog-mod { border-inline-start: 3px solid var(--accent, #c8102e); margin-block-end: 10px; }
+.mods-catalog .catalog-mod .mod-folder small { display: block; color: var(--fg-muted); margin-block: 2px 4px; }

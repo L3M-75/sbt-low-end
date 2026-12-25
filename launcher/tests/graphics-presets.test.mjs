@@ -425,14 +425,19 @@ test('recommendedPreset and gpuWarnings follow vendor, model and VRAM', () => {
   assert.equal(pending.gpuWarnings().length, 0)
 })
 
-test('Safe Mode edit is Ultra Low with overlay and full preparation, and Undo restores console and resolution', () => {
+test('Safe Mode edit is Ultra Low without overlay/FG/mods and full preparation, and Undo restores console and resolution', () => {
   const app = fixture()
   app.config.launch.console = 'series-x'
   app.config.launch.resolution = '2560x1440'
   const edit = app.safeModeEdit()
   assert.equal(edit.launch.console, 'series-s')
   assert.equal(edit.launch.resolution, '1280x720')
-  assert.equal(edit.launch.perfOverlay, true)
+  assert.equal(edit.launch.perfOverlay, false)
+  assert.equal(edit.launch.asyncCompute, false)
+  assert.equal(edit.launch.useMfgUnlocker, false)
+  assert.equal(edit.launch.dlssInt8, 'off')
+  assert.equal(edit.launch.disableNativeMods, true)
+  assert.equal(edit.launch.gpuCrashDiagnostics, true)
   assert.equal(edit.launch.prepareMode, 'full')
   assert.equal(edit.launch.lazyPipelines, false)
   assert.equal(edit.settings.frame_generation, 'off')
@@ -466,4 +471,36 @@ test('Vodka parity presets Max FPS and Performance keep console, resolution and 
     assert.equal(app.config.launch.resolution, resolutionBefore, id)
     assert.equal(app.graphicsPresets().find(app.matchesPreset).id, id)
   }
+})
+
+test('GPU list runs strongest to weakest with honest labels', async () => {
+  const { GPU_LIST, matchGpu, gpusForTab, detectedTab } = await import('../src/gpu-list.ts')
+  assert.equal(matchGpu('NVIDIA GeForce RTX 2060 SUPER')?.name, 'RTX 2060 SUPER')
+  assert.equal(matchGpu('NVIDIA GeForce RTX 2060')?.vram, '6–12 GB')
+  assert.equal(matchGpu('AMD Radeon RX 6600')?.status, 'experimental')
+  assert.equal(matchGpu('NVIDIA GeForce GTX 1660 SUPER')?.status, 'unsupported')
+  assert.equal(GPU_LIST[0].name, 'RTX 5090')
+  assert.ok(GPU_LIST.find(g => g.name.includes('2060 SUPER')).status === 'supported')
+  assert.ok(GPU_LIST.filter(g => g.name.startsWith('RX 6') || g.name.startsWith('RX 7') || g.name.startsWith('RX 9')).every(g => g.status === 'experimental'))
+  assert.ok(GPU_LIST.filter(g => g.name.startsWith('GTX') || g.name.startsWith('Intel')).every(g => g.status === 'unsupported'))
+  // RTX / AMD tabs: each tab holds only its vendor's cards.
+  assert.ok(gpusForTab('rtx').length > 20 && gpusForTab('rtx').every(g => g.name.startsWith('RTX ')))
+  assert.ok(gpusForTab('amd').length > 15 && gpusForTab('amd').every(g => g.name.startsWith('RX ')))
+  assert.equal(gpusForTab('rtx')[0].name, 'RTX 5090')
+  assert.ok(gpusForTab('amd').some(g => g.name.includes('6600') && g.status === 'experimental'))
+  assert.ok(gpusForTab('amd').some(g => g.status === 'unsupported'))
+  assert.equal(detectedTab('NVIDIA GeForce RTX 2060 SUPER'), 'rtx')
+  assert.equal(detectedTab('AMD Radeon RX 6600'), 'amd')
+  assert.equal(detectedTab(undefined), 'rtx')
+})
+
+test('GPU tabs include a Custom tab beside RTX and AMD', async () => {
+  const { readFile } = await import('node:fs/promises')
+  const top = await readFile(new URL('../src/pages/settings/graphics-top.ts', import.meta.url), 'utf8')
+  const css = await readFile(new URL('../src/sbt-shell.css', import.meta.url), 'utf8')
+  for (const id of ['gpu-tab-rtx', 'gpu-tab-amd', 'gpu-tab-custom']) assert.ok(top.includes(id), id)
+  assert.ok(top.includes('gpu-panel-custom'))
+  assert.ok(css.includes('#gpu-tab-custom:checked'))
+  // Custom copy moved into the tab; no standalone section left behind.
+  assert.equal(top.match(/gpu-custom/g).length, 1)
 })

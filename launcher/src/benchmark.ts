@@ -2,6 +2,8 @@ import { graphicsPresets, matchesPreset, recommendedPreset } from './graphics-pr
 import { state } from './state'
 import type { Hardware, LaunchOptions, Values } from './types'
 import type { VramObserved } from './budget'
+import { summarizeFramePacing, type FramePacingSummary } from './frameMetrics'
+import type { ShaderStats } from './shaderStats'
 
 export interface BenchmarkSnapshot {
   version: string
@@ -14,6 +16,9 @@ export interface BenchmarkSnapshot {
   frameMs?: number | null
   vramObserved?: VramObserved
   generatedAt?: string
+  framePacing?: FramePacingSummary | null
+  shaderStats?: ShaderStats
+  sessionSeconds?: number | null
 }
 
 const SETTING_KEYS = [
@@ -93,6 +98,47 @@ export function buildBenchmarkReport(snapshot: BenchmarkSnapshot): string {
     lines.push('VRAM observed: unknown (play first, then copy this report again)')
   }
 
+  const pacing = snapshot.framePacing
+  lines.push('', '[Frame pacing measurement]')
+  if (pacing) {
+    lines.push(
+      `Windows measured: ${pacing.windows} (${pacing.frames} frames)`,
+      `Average FPS (window-weighted): ${pacing.avgFps.toFixed(1)}`,
+      `Median window frame time: ${pacing.medianFrameMs.toFixed(2)} ms`,
+      `p99 window frame time: ${pacing.p99FrameMs.toFixed(2)} ms`,
+      `1% low FPS estimate (window-based, not per-frame): ${pacing.low1FpsEstimate.toFixed(1)}`,
+      `Frame-time variance: ${pacing.varianceMs2.toFixed(2)} ms^2`,
+      `Hitch windows (longest frame > 50 ms): ${pacing.hitchWindows}`,
+      `Longest frame seen: ${pacing.longestMs == null ? 'unknown' : pacing.longestMs.toFixed(1) + ' ms'}`,
+    )
+  } else {
+    lines.push('No present-interval windows yet (play first, then copy this report again)')
+  }
+
+  const shaders = snapshot.shaderStats
+  lines.push('', '[Shader cache integrity]')
+  if (shaders && shaders.total != null) {
+    const hitRatio = shaders.cached != null && shaders.total > 0
+      ? `${(100 * shaders.cached / shaders.total).toFixed(1)}%` : 'unknown'
+    lines.push(
+      `Processed: ${shaders.done ?? 'unknown'} / ${shaders.total}`,
+      `Cached: ${shaders.cached ?? 'unknown'} (hit ratio ${hitRatio})`,
+      `Newly translated: ${shaders.newlyTranslated ?? 'unknown'}`,
+      `Pipelines: ${shaders.pipelines ?? 'unknown'}`,
+      `Skipped: ${shaders.skipped ?? 'unknown'}`,
+      shaders.skipped ? 'Health: skipped entries present; Safe Mode + log helps isolate.' : 'Health: no skipped entries reported.',
+    )
+  } else {
+    lines.push('No shader preparation stats yet this session')
+  }
+
+  lines.push('', '[Session health]')
+  lines.push(`Session seconds: ${snapshot.sessionSeconds == null ? 'unknown' : Math.round(snapshot.sessionSeconds)}`)
+  if (observed && hw?.vramBytes) {
+    const totalMb = hw.vramBytes / 2 ** 20
+    lines.push(`VRAM headroom at peak: ${Math.max(0, 100 - 100 * observed.peakUsedMb / totalMb).toFixed(1)}% of ${Math.round(totalMb)} MiB`)
+  }
+
   lines.push(
     '',
     '[Manual benchmark notes]',
@@ -124,5 +170,8 @@ export function currentBenchmarkReport(): string {
     fps: state.telemetry.fps,
     frameMs: state.telemetry.frameMs,
     vramObserved: state.vramObserved,
+    framePacing: summarizeFramePacing(state.telemetry.frameWindows),
+    shaderStats: state.shaderStats,
+    sessionSeconds: state.telemetry.startedAt ? (Date.now() - state.telemetry.startedAt) / 1000 : null,
   })
 }

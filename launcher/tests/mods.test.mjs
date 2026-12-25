@@ -6,7 +6,7 @@ import { frameGenProvider, launchHook, runtimePlan, vendor, warnNeuralRendering 
 
 registerHooks({
   resolve(specifier, context, next) {
-    return next(/^(\.\/locales\/|\.\/(controls|ui|i18n)$)/.test(specifier) ? specifier + '.ts' : specifier, context)
+    return next(/^(\.\/locales\/|\.\/(controls|ui|i18n|mods-catalog)$)/.test(specifier) ? specifier + '.ts' : specifier, context)
   },
 })
 const { renderMods } = await import('../src/mods.ts')
@@ -38,8 +38,9 @@ test('Mods safely renders every language and keeps file actions tied to their or
     assert.doesNotMatch(html, /<x>|<script>/)
     assert.match(html, /&lt;x&gt;&amp;\.asi/)
     const switches = inputs(html)
-    assert.equal(switches.length, 6)
+    assert.equal(switches.length, 6) // native + 2 files + VISE/plugin/script; catalog rows are buttons/states
     assert.deepEqual(switches.map(s => s.includes(' disabled')), [true, false, true, true, false, false])
+    assert.match(html, /data-action="mods-install" data-feature="mohammed-merged"/)
     const key = switches[1].match(/data-mod="([^"]+)"/)[1]
     assert.deepEqual(JSON.parse(decodeURIComponent(key)), { kind: 'file', path: 'mods/<x>&.asi' })
   }
@@ -63,7 +64,7 @@ test('busy state prevents changes but leaves browsing and refresh available', ()
   assert.match(html, /data-action="mods-clear" disabled/)
   assert.match(html, /data-action="mods-browse" disabled/)
   assert.match(html, /data-action="mods-refresh">/)
-  assert.match(renderMods({ ...list, vise: null, mods: [] }, '', false, false), /No native mods found/)
+  assert.match(renderMods({ ...list, vise: null, mods: [] }, '', false, false), new RegExp(t('No native mods found.').replace(/[.*+?^${}()|[\]\\]/g, '\\$&')))
 })
 
 const packages = ['agility', 'sdl', 'dlss', 'dlss-int8', 'dlss-rr', 'dlss-latewarp', 'streamline', 'mfg', 'fsr', 'xess']
@@ -194,4 +195,18 @@ test('DLSS frame generation alone does not install the DLSS upscaling package', 
     assert.equal(ids.includes('streamline'), true)
     assert.equal(ids.includes('dlss'), ['dlss', 'default'].includes(upscaler))
   }
+})
+
+test('Mods catalog credits gallery authors and only toggles installed files', async () => {
+  const { MODS_CATALOG, catalogMatch } = await import('../src/mods-catalog.ts')
+  assert.deepEqual(MODS_CATALOG.map(m => `${m.creator} — ${m.project}`), ['Oden — Oden mods & tools', 'мoaaтн — мoaaтн mods', 'Mohammed 𓂃 ☁ ⋆ — Mohammed merged mod & car customization', 'Ryū — تعريبات معراب'])
+  assert.deepEqual(MODS_CATALOG.map(m => m.author), ['Oden', 'мoaaтн', 'Mohammed 𓂃 ☁ ⋆', 'Ryū (معراب)'])
+  for (const mod of MODS_CATALOG) assert.ok(mod.features.length >= 2 && mod.source.includes('Sawalftech'))
+  const speedo = MODS_CATALOG[1].features.find(f => f.id === 'moaath-speedometer')
+  assert.equal(catalogMatch(speedo, [{ name: 'Speedometer.asi' }])?.name, 'Speedometer.asi')
+  assert.equal(catalogMatch(speedo, [{ name: 'other.dll' }]), undefined)
+  await setLanguage('ar', null)
+  const html = renderMods(fixture(), '', false, false)
+  assert.ok(html.includes('قائمة المودات') && html.includes('Oden') && html.includes('mods-import'))
+  await setLanguage('en', null)
 })

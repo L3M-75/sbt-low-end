@@ -1,5 +1,6 @@
 import { setNotice } from '../feedback'
 import { renderMods, type ModChange, type ModList } from '../mods'
+import { MODS_CATALOG, catalogMatch } from '../mods-catalog'
 import { saveConfig } from '../persistence'
 import { el, isBusyProcess } from '../render'
 import { state } from '../state'
@@ -109,6 +110,27 @@ async function runModAction(name: string, triggerBtn?: HTMLButtonElement): Promi
     case 'mods-browse':
       await changeMods(() => chooseModFolder(name === 'mods-clear'))
       break
+    case 'mods-install':
+      // One click: download from the author's stable source, install into
+      // the mods folder and enable — no manual download or file copying.
+      await changeMods(() => invoke('install_catalog_mod', { config: state.config, feature: triggerBtn?.dataset.feature }))
+      break
+    case 'mods-language': {
+      const feature = MODS_CATALOG.flatMap(m => m.features).find(f => f.id === triggerBtn?.dataset.feature)
+      const file = feature && state.mods ? catalogMatch(feature, state.mods.mods) : undefined
+      if (file) await changeMods(() => setMod({ kind: 'file', path: file.path }, triggerBtn?.dataset.lang === 'ar'))
+      break
+    }
+    case 'mods-import': {
+      const selected = await open({
+        multiple: false,
+        filters: [{ name: 'Mods', extensions: ['dll', 'asi'] }],
+      })
+      if (typeof selected === 'string') {
+        await changeMods(() => invoke('import_mod', { config: state.config, path: selected }))
+      }
+      break
+    }
   }
 }
 

@@ -1,4 +1,5 @@
 import type { ConfigFit } from '../../budget'
+import { detectedTab, gpusForTab, matchGpu, type GpuVendorTab } from '../../gpu-list'
 import { gpuWarnings, graphicsPresets, matchesPreset, presetHistory, recommendedPreset } from '../../graphics-presets'
 import { t } from '../../i18n'
 import { compactGpuName, displayChoice, el, formatChoiceLabel, formatSliderReadout, replaceContent, settingValue, tx } from '../../render'
@@ -8,6 +9,8 @@ import { renderFitHint } from '../../vram-fit'
 import { settingCopy } from './copy'
 
 const customHint = 'Your own mix of the settings below.'
+type GpuTab = GpuVendorTab | 'custom'
+let gpuTab: GpuTab | undefined
 
 function verdict(fit: ConfigFit, preset?: string): string {
   if (!fit.budget_gb) return t('Quality preset')
@@ -20,6 +23,37 @@ function verdict(fit: ConfigFit, preset?: string): string {
     return preset ? t('{0} only just fits your {1}', preset, gpu) : t('Your mix only just fits your {0}', gpu)
   }
   return preset ? t('{0} fits your {1}', preset, gpu) : t('Your mix fits your {0}', gpu)
+}
+
+
+function gpuTabs(recommended: ReturnType<typeof recommendedPreset>): string {
+  const detected = matchGpu(state.hardware?.gpu)
+  const active = gpuTab ?? detectedTab(state.hardware?.gpu)
+  const panel = (tab: GpuVendorTab) => {
+    const mine = detected && gpusForTab(tab).includes(detected)
+    const showRecommended = mine && recommended && detected.status !== 'unsupported'
+    const label = !recommended ? '' : tab === 'amd'
+      ? tx('Recommended for AMD cards: {0}', t(recommended.label))
+      : tx('Recommended: {0}', t(recommended.label))
+    return `<section class="gpu-panel gpu-panel-${tab}">
+      ${showRecommended ? `<p><strong>${label}</strong> <button type="button" class="link-btn" data-action="graphics-preset" data-profile="${recommended!.id}">${tx('Apply recommended preset')}</button></p>` : ''}
+      <ul>${gpusForTab(tab).map(gpu => `<li${gpu === detected ? ' class="gpu-detected"' : ''}><bdi>${esc(gpu.name)}</bdi>${gpu === detected ? ` · <strong>${tx('Your card')}</strong>` : ''} · ${esc(gpu.vram)}${gpu.status === 'supported' ? '' : ` · <strong>${tx(gpu.status === 'experimental' ? 'Experimental' : 'Unsupported')}</strong>`}</li>`).join('')}</ul>
+    </section>`
+  }
+  const customPanel = `<section class="gpu-panel gpu-panel-custom gpu-custom"><h2>${tx('Custom')}</h2>
+      <p>${tx('Set your own settings below, exactly as you want them. Your mix stays saved and is not overwritten by the recommended preset.')}</p>
+    </section>`
+  return `<div class="gpu-tabs">
+    <input type="radio" name="gpu-vendor" id="gpu-tab-rtx" value="rtx"${active === 'rtx' ? ' checked' : ''}>
+    <input type="radio" name="gpu-vendor" id="gpu-tab-amd" value="amd"${active === 'amd' ? ' checked' : ''}>
+    <input type="radio" name="gpu-vendor" id="gpu-tab-custom" value="custom"${active === 'custom' ? ' checked' : ''}>
+    <div class="gpu-tabbar" role="tablist" aria-label="${tx('Graphics cards, strongest to weakest')}">
+      <label for="gpu-tab-rtx" role="tab">RTX</label>
+      <label for="gpu-tab-amd" role="tab">AMD</label>
+      <label for="gpu-tab-custom" role="tab">${tx('Custom')}</label>
+    </div>
+    ${panel('rtx')}${panel('amd')}${customPanel}
+  </div>`
 }
 
 export function renderGraphicsTop(fit: ConfigFit): string {
@@ -45,7 +79,13 @@ export function renderGraphicsTop(fit: ConfigFit): string {
       <button type="button" class="look custom" role="radio" data-action="graphics-preset" data-profile="custom"
         aria-checked="${!current && !pending}" tabindex="-1"${pending ? ' disabled' : ''}><span class="look-label">${tx('Custom')}</span>
         <span class="look-hint">${tx(customHint)}</span></button>
-    </div>`
+    </div>
+    <details class="gpu-list"><summary>${tx('Graphics cards, strongest to weakest')}</summary>
+      ${state.hardware?.gpu ? `<p>${tx('Your graphics card: {0}', compactGpuName(state.hardware.gpu))}</p>` : ''}
+      <p>${tx('Needs an RTX or RX 6000-series (RDNA 2) card or newer with 8 GB VRAM or more. AMD is experimental in this build; very weak cards are marked unsupported.')}</p>
+      ${gpuTabs(recommended)}
+      <p>${tx('Other cards (GTX, Intel, integrated graphics) are unsupported.')}</p>
+    </details>`
 }
 
 /** Describe a preset, or the player's own mix, in the side panel. */
@@ -77,4 +117,6 @@ export function drawGraphicsTop(fit: ConfigFit, show: boolean): void {
   if (!host) return
   host.hidden = !show
   replaceContent(host, show ? renderGraphicsTop(fit) : '')
+  host.querySelectorAll<HTMLInputElement>('input[name="gpu-vendor"]').forEach(input =>
+    input.addEventListener('change', () => { gpuTab = input.value as GpuTab }))
 }

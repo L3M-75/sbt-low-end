@@ -8,6 +8,27 @@ export interface ReleaseEntry {
 
 export const releaseHistory: ReleaseEntry[] = [
   {
+    version: '0.1.6',
+    en: [
+      'New Mods list in the launcher: community mods from the Sawalftech galleries with their authors\' names — Oden, мoaaтн and Mohammed — each feature with its own toggle for the installed file.',
+      'معراب (MeerabHub) by Ryū joins the list: arabized Homestead, pandamart and street cars, credited, toggles for installed files.',
+      'Black screen after shaders load fixed on low-memory PCs; Safe Mode now also turns off frame generation, native mods and async compute to isolate black screens and sudden exits.',
+      'Add your own mod: import a .dll or .asi file into the mods folder from the launcher, safely and without overwriting existing mods.',
+      'Graphics card list split into RTX, AMD and Custom tabs: detected card highlighted, recommended preset labeled per vendor, and Custom lets you edit your own settings manually.',
+      'Measurement & diagnostics: frame-pacing, shader-cache integrity and session-health sections in the local benchmark report. Measurement only, no FPS claim.',
+      'Settings, saves, mods and shader cache are preserved. No FPS change is claimed.',
+    ],
+    ar: [
+      'قائمة مودات جديدة في المشغّل: مودات المجتمع من معارض سوالف تيك مرتبة حسب صاحب المشروع واسم مشروعه — Oden وмoaaтн وMohammed وRyū — تعريبات معراب — ولكل خاصية مفتاحها الخاص للملف المثبّت.',
+      'معراب (MeerabHub) من Ryū انضم للقائمة: Homestead معرّب وpandamart وسيارات الشوارع، باسم صاحبها ومفاتيح للملفات المثبّتة.',
+      'أُصلحت الشاشة السوداء بعد تحميل الشيدرز على الأجهزة قليلة الذاكرة؛ والوضع الآمن يعطّل الآن توليد الإطارات والمودات الأصلية والحوسبة غير المتزامنة لعزل الشاشة السوداء والخروج المفاجئ.',
+      'أضف مودًا من عندك: استورد ملف .dll أو .asi إلى مجلد المودات من المشغّل بأمان وبدون استبدال المودات الموجودة.',
+      'قائمة الكروت مقسومة ثلاثة خيارات RTX وAMD ومخصص، كرتك المكتشف معلّم والبريست مكتوب عليه الموصى به أو موصى بها لكروت AMD، ومخصص تعدّل فيه إعداداتك بيدك.',
+      'قياس وتشخيص: أقسام frame pacing وسلامة كاش الشيدرز وصحة الجلسة في تقرير القياس المحلي. قياس فقط، بدون ادعاء FPS.',
+      'الإعدادات والحفظ والمودات وكاش الشيدرز محفوظة. لا يُدّعى أي تغيير في FPS.',
+    ],
+  },
+  {
     version: '0.1.5',
     en: [
       'Stability batch. Changing frame generation, controller mode, overlay language or runtime folders no longer replays the startup shader list, so small settings changes stop slowing the next launch.',

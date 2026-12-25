@@ -784,6 +784,168 @@ fn move_file(from: &Path, to: &Path) -> Result<()> {
     })
 }
 
+/// Import a user-chosen .dll/.asi into the default mods folder ("add your
+/// own mod"). Never overwrites, never accepts runtime/system file names,
+/// and copies via a temp name so a failed copy leaves no partial mod.
+pub fn import_file(config: &Config, source: &Path) -> Result<PathBuf> {
+    let name = source
+        .file_name()
+        .and_then(|n| n.to_str())
+        .context("Choose a .dll or .asi mod file")?;
+    ensure!(
+        safe_name(name) && native_kind(name).is_some() && !runtime_file(name),
+        "Choose a .dll or .asi mod file (not a runtime or system file)"
+    );
+    let meta = metadata(source)?.context("Mod file disappeared. Choose it again.")?;
+    ensure!(meta.is_file(), "Choose a mod file, not a folder");
+    ensure!(meta.len() <= 512 * 1024 * 1024, "Mod file is too large");
+    let dir = open_target(config, "default")?;
+    let target = dir.join(name);
+    ensure!(
+        metadata(&target)?.is_none()
+            && metadata(&dir.join(format!("{name}.disabled")))?.is_none()
+            && metadata(&dir.join(format!("{name}.off")))?.is_none(),
+        "{name} already exists in the mods folder"
+    );
+    let temp = dir.join(format!(".{name}.importing"));
+    ensure!(metadata(&temp)?.is_none(), "An import of {name} is already in progress");
+    let copied = fs::copy(source, &temp)
+        .with_context(|| format!("Copying {name} into the mods folder"))
+        .and_then(|bytes| {
+            ensure!(bytes == meta.len(), "Copy of {name} was incomplete");
+            Ok(())
+        });
+    if let Err(e) = copied {
+        let _ = fs::remove_file(&temp);
+        return Err(e);
+    }
+    if let Err(e) = rename_new(&temp, &target) {
+        let _ = fs::remove_file(&temp);
+        return Err(e).context(format!("Installing {name} into the mods folder"));
+    }
+    Ok(target)
+}
+
+/// One-click catalog install from SBT-Mods-Pack.zip: a separate asset on
+/// S.B.T's own GitHub release (not in the installer; ~150 MB), holding the
+/// Sawalftech gallery mods with author credits in mods-pack.json. Ad
+/// confirmed author permission 2026-12-24. Pack and per-archive SHA-256
+/// are allowlisted here; Discord CDN links are never used. The pack is
+/// cached beside the mods folder and reused after hash verification.
+const MODS_PACK_URL: &str =
+    "https://github.com/L3M-75/sbt-low-end/releases/download/v0.1.6/SBT-Mods-Pack.zip";
+const MODS_PACK_SHA256: &str =
+    "79aa8e1b89ed3ef1873983b04670796afc5e3785e90e7614f4dfd50e977b2fcd";
+struct CatalogInstall { archive: &'static str, sha256: &'static str }
+fn catalog_install(feature: &str) -> Option<CatalogInstall> {
+    // Mirrors mods-pack.json (author, gallery source, date, size, hash).
+    let (archive, sha256) = match feature {
+        "oden-arabic-menu" | "oden-online" | "oden-fg" | "oden-map" | "oden-wrestling" =>
+            ("oden-hub.zip", "515b54c4e5d4049fe269f506657ba0710e9aae2a19baae731f30001cd38d4725"),
+        "moaath-handling" =>
+            ("moaath-handling.zip", "efb3a5a4a08fd39192516011742d8200a160546f983fc56639a82e8e99e4d238"),
+        "moaath-speedometer" =>
+            ("moaath-speedometer.zip", "23073a1625ac439ae7ac0fb8327f6dd5ae5827655bbaf59079176d72126746ee"),
+        "moaath-rpc" =>
+            ("moaath-vi_rpc.zip", "b15f4145fe3dae9b7ea8fa4afd144e80d28e55f137cc8326892cb45b86de4867"),
+        "moaath-modsdk" =>
+            ("moaath-modsdk.rar", "333a762e2611c289062cb298bf21b261dd6c39cc0f7b52330fcf2f83119b309a"),
+        "mohammed-merged" | "mohammed-cars" =>
+            ("mohammed-carsvimod-v1.1.1.zip", "bde3b2d3d7564185c57586ec91fad04861497cb61285551bed6cea67fa2b786c"),
+        "meerab-hub" | "meerab-homestead" | "meerab-pandamart" | "meerab-cars" =>
+            ("ryu-meerabhub.zip", "97532d319566ffe5195c309e64677a98becdb68bd0114e39fb503904c8f26302"),
+        _ => return None,
+    };
+    Some(CatalogInstall { archive, sha256 })
+}
+
+fn sha256_hex(bytes: &[u8]) -> String { format!("{:x}", Sha256::digest(bytes)) }
+
+pub fn install_catalog(config: &Config, feature: &str) -> Result<PathBuf> {
+    let entry = catalog_install(feature)
+        .context("Install source is being prepared for this mod")?;
+    let dir = open_target(config, "default")?;
+    let community = dir.join("community");
+    create_dir(&community)?;
+    let pack_path = community.join("SBT-Mods-Pack.zip");
+    let pack = match fs::read(&pack_path) {
+        Ok(bytes) if sha256_hex(&bytes) == MODS_PACK_SHA256 => bytes,
+        _ => {
+            let client = reqwest::blocking::Client::builder()
+                .user_agent("S.B.T-Launcher").build()?;
+            let bytes = client.get(MODS_PACK_URL).send()
+                .and_then(|r| r.error_for_status())
+                .context("Could not download the mods pack from the S.B.T release. Check your connection and try again.")?
+                .bytes().context("Downloading the mods pack failed")?;
+            ensure!(bytes.len() <= 512 * 1024 * 1024
+                && sha256_hex(&bytes) == MODS_PACK_SHA256,
+                "Mods pack failed its integrity check and was not installed");
+            let temp = community.join(".SBT-Mods-Pack.zip.installing");
+            fs::write(&temp, &bytes)?;
+            let _ = fs::remove_file(&pack_path);
+            rename_new(&temp, &pack_path)?;
+            bytes.to_vec()
+        }
+    };
+    let mut pack_zip = zip::ZipArchive::new(io::Cursor::new(pack))
+        .context("The mods pack could not be opened")?;
+    let archive_bytes = {
+        let mut file = pack_zip.by_name(entry.archive)
+            .context("This mod is missing from the mods pack")?;
+        let mut data = Vec::new();
+        file.by_ref().take(512 * 1024 * 1024 + 1).read_to_end(&mut data)?;
+        data
+    };
+    ensure!(sha256_hex(&archive_bytes) == entry.sha256,
+        "Mod archive failed its integrity check and was not installed");
+    // RAR (modsdk fix): no RAR extractor in the launcher; keep the verified
+    // archive in community/ (the speedometer pack already carries modsdk.dll).
+    if entry.archive.ends_with(".rar") {
+        let target_dir = community.join(feature);
+        create_dir(&target_dir)?;
+        let target = target_dir.join(entry.archive);
+        ensure!(metadata(&target)?.is_none(), "Already installed");
+        fs::write(&target, &archive_bytes)?;
+        return Ok(target);
+    }
+    let mut archive = zip::ZipArchive::new(io::Cursor::new(archive_bytes))
+        .context("The mod archive could not be opened")?;
+    let target_dir = community.join(feature);
+    let mut installed = None;
+    for i in 0..archive.len() {
+        let mut file = archive.by_index(i)?;
+        let Some(path) = file.enclosed_name() else { continue };
+        if file.is_dir() { continue; }
+        let Some(file_name) = path.file_name().and_then(|n| n.to_str()).map(str::to_owned)
+            else { continue };
+        let mut data = Vec::new();
+        file.by_ref().take(512 * 1024 * 1024 + 1).read_to_end(&mut data)?;
+        ensure!(data.len() <= 512 * 1024 * 1024, "Mod file in archive is too large");
+        // Native mod files go to the mods folder, enabled; everything else
+        // (hub apps, readmes, support files) keeps its structure under
+        // mods/community/<feature>/ so nothing overwrites the runtime.
+        let target = if native_kind(&file_name).is_some() && !runtime_file(&file_name)
+            && safe_name(&file_name) {
+            dir.join(&file_name)
+        } else {
+            target_dir.join(&path)
+        };
+        if metadata(&target)?.is_some()
+            || metadata(&dir.join(format!("{file_name}.disabled")))?.is_some() {
+            continue; // never overwrite an existing install
+        }
+        if let Some(parent) = target.parent() { create_dir(parent)?; }
+        let temp = target.with_extension("installing");
+        fs::write(&temp, &data).with_context(|| format!("Installing {file_name}"))?;
+        if let Err(e) = rename_new(&temp, &target) {
+            let _ = fs::remove_file(&temp);
+            return Err(e).context(format!("Installing {file_name}"));
+        }
+        installed = Some(target);
+    }
+    installed.context("No installable file inside the mod archive")
+}
+
 pub fn set_enabled(config: &Config, path: &Path, enabled: bool) -> Result<PathBuf> {
     let folders = native_folders(config, extra_dir(config), &mut Vec::new());
     let folder = folders
@@ -1195,6 +1357,23 @@ mod tests {
         fs::write(&live, bytes)?;
         assert!(set_vise_enabled(&f.config, false).is_err());
         assert!(live.exists());
+        Ok(())
+    }
+
+    #[test]
+    fn import_own_mod_copies_once_and_refuses_runtime_or_duplicates() -> Result<()> {
+        let f = Fixture::new();
+        let c = &f.config;
+        let source = f.root.join("Speedometer.asi");
+        fs::write(&source, b"mod")?;
+        let target = import_file(c, &source)?;
+        assert_eq!(fs::read(&target)?, b"mod");
+        assert!(import_file(c, &source).is_err());
+        for bad in ["notes.txt", "xinput1_4.dll", "tool.exe"] {
+            let path = f.root.join(bad);
+            fs::write(&path, b"x")?;
+            assert!(import_file(c, &path).is_err(), "{bad}");
+        }
         Ok(())
     }
 

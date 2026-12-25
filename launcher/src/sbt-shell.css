@@ -302,6 +302,18 @@
   color: var(--accent);
 }
 
+.gpu-list li.gpu-detected { color: var(--accent); font-weight: 700; }
+.gpu-tabs > input { position: absolute; opacity: 0; pointer-events: none; }
+.gpu-tabbar { display: flex; gap: 8px; margin: 10px 0; }
+.gpu-tabbar label { flex: 1; text-align: center; padding: 10px; border: 1px solid var(--border, #444); border-radius: 10px; font-weight: 800; font-size: 16px; cursor: pointer; color: var(--fg-muted); }
+.gpu-tabs:has(#gpu-tab-rtx:checked) label[for='gpu-tab-rtx'],
+.gpu-tabs:has(#gpu-tab-amd:checked) label[for='gpu-tab-amd'],
+.gpu-tabs:has(#gpu-tab-custom:checked) label[for='gpu-tab-custom'] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+.gpu-panel { display: none; }
+.gpu-tabs:has(#gpu-tab-rtx:checked) .gpu-panel-rtx,
+.gpu-tabs:has(#gpu-tab-amd:checked) .gpu-panel-amd,
+.gpu-tabs:has(#gpu-tab-custom:checked) .gpu-panel-custom { display: block; }
+
 .look-hint {
   font: 500 12.5px/1.45 var(--font-sans);
   color: var(--fg-muted);

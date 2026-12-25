@@ -1,5 +1,6 @@
 import { icons } from './controls'
 import { t } from './i18n'
+import { MODS_CATALOG, catalogMatch } from './mods-catalog'
 import { esc, renderSwitch } from './ui'
 
 type ModFile = { name: string; enabled: boolean; conflict: boolean }
@@ -69,6 +70,41 @@ export function renderMods(list: ModList | undefined, extra: string, nativeOff: 
       ${group('script', vise.scriptsDir, vise.scripts)}
       ${vise.scripts.length ? `<p class="mod-note">${esc(t('Scripts require vise-luau.asi.'))} ${vise.watch ? '' : esc(t('Live reload is off.'))}</p>` : ''}
     </section>` : ''
+  const catalog = `<section class="mod-group mods-catalog">
+      <div class="mod-folder"><div><strong>${esc(t('Mods list'))}</strong>
+        <p>${esc(t('Community mods grouped by creator and project. Download, install and enable from inside the launcher; no manual install.'))}</p></div></div>
+      ${MODS_CATALOG.map(mod => `<div class="catalog-mod catalog-creator">
+        <div class="mod-folder"><div><strong><bdi>${esc(mod.creator)}</bdi> — <bdi>${esc(t(mod.project))}</bdi></strong>
+          <small>${esc(t('by {0}', mod.author))} · <bdi>${esc(mod.source)}</bdi></small>
+          <p>${esc(t(mod.description))}</p></div></div>
+        ${mod.features.map(feature => {
+          const file = catalogMatch(feature, list.mods)
+          // Conflict rules: Arabic (Ryū vs Oden) and mod menus are mutually
+          // exclusive — an enabled rival locks this toggle with a clear note.
+          const rivalOn = feature.conflictGroup && MODS_CATALOG.some(other =>
+            other.features.some(f => f.id !== feature.id && f.conflictGroup === feature.conflictGroup &&
+              catalogMatch(f, list.mods)?.enabled))
+          const notes = [feature.note ? t(feature.note) : '',
+            rivalOn && !file?.enabled ? t('Conflicts with an enabled mod above. Turn that one off first.') : ''].filter(Boolean).join(' ')
+          if (!file) {
+            const action = feature.install
+              ? `<button type="button" class="btn" data-action="mods-install" data-feature="${esc(feature.id)}" ${busy ? 'disabled' : ''}>${esc(t('Download, install & enable'))} v${esc(feature.install.version)}</button>`
+              : `<small>${esc(t('Install source is being prepared'))}</small>`
+            return `<div class="mod-row"><span><bdi>${esc(t(feature.label))}</bdi><small>${esc(t('Not installed'))}${notes ? ' · ' + esc(notes) : ''}</small></span>${action}</div>`
+          }
+          if (feature.control === 'language') {
+            return `<div class="mod-row"><span><bdi>${esc(t(feature.label))}</bdi><small>${esc(t('Installed'))}${notes ? ' · ' + esc(notes) : ''}</small></span>
+              <span class="mod-buttons">
+                <button type="button" class="btn ${file.enabled ? '' : 'ghost'}" data-action="mods-language" data-feature="${esc(feature.id)}" data-lang="ar" ${busy || file.conflict || (rivalOn && !file.enabled) ? 'disabled' : ''}>عربي</button>
+                <button type="button" class="btn ${file.enabled ? 'ghost' : ''}" data-action="mods-language" data-feature="${esc(feature.id)}" data-lang="en" ${busy || file.conflict ? 'disabled' : ''}>English</button>
+              </span></div>`
+          }
+          return row(t(feature.label), { kind: 'file', path: file.path }, file.enabled,
+            file.conflict ? conflict : [t('Installed'), notes].filter(Boolean).join(' · '),
+            file.conflict || Boolean(rivalOn && !file.enabled))
+        }).join('')}
+      </div>`).join('')}
+    </section>`
   const on = list.mods.filter(file => file.enabled && !file.conflict && !file.shadowed).length
   return `<div class="mods-page">
     <div class="page-head">
@@ -80,6 +116,7 @@ export function renderMods(list: ModList | undefined, extra: string, nativeOff: 
     ${busy ? `<p class="callout" role="status">${esc(t('Stop the current operation before changing mods.'))}</p>` : ''}
     ${list.warnings.length ? `<details class="mod-warning"><summary>${esc(t('Check your mod folders.'))}</summary>
       ${list.warnings.map(warning => `<bdi class="mod-path">${esc(warning)}</bdi>`).join('')}</details>` : ''}
+    ${catalog}
     <section class="mod-group${disabled ? ' is-off' : ''}">
       ${list.folders.length ? native : `<p class="mod-note">${esc(t('Check the game folder and S.B.T core in Settings → Launcher → Folders.'))}</p>`}
     </section>
@@ -98,8 +135,9 @@ export function renderMods(list: ModList | undefined, extra: string, nativeOff: 
       <button type="button" class="btn" data-tab="Logs">${esc(t('Logs'))}</button></div>
     </div>
     <aside class="side-card">
-      <h2>${esc(t('Add a mod'))}</h2>
-      <p>${esc(t('Only add mods you trust. Copy .dll or .asi files directly into the mods folder.'))}</p>
+      <h2>${esc(t('Add your own mod'))}</h2>
+      <p>${esc(t('Only add mods you trust.'))} ${esc(t('Import a .dll or .asi file into the mods folder.'))}</p>
+      <button type="button" class="btn" id="mods-import" data-action="mods-import" ${busy ? 'disabled' : ''}>${esc(t('Add your own mod'))}</button>
       ${list.folders.some(dir => dir.default) ? openButton('default', t('Open mods folder')) : ''}
       ${refresh}
     </aside></div>

@@ -383,12 +383,27 @@ export function applyGraphicsPreset(id: string): void {
   if (preset && edit) applyWithUndo(edit, t(preset.label), id)
 }
 
-/** Safe Mode: Ultra Low plus the performance overlay and full preparation. */
+/** Safe Mode: Ultra Low, full preparation, and every known black-screen /
+ * crash variable switched off (frame generation unlocker, INT8, native
+ * mods, async compute, performance overlay) with GPU crash diagnostics on,
+ * so a black screen or sudden exit can be isolated in one launch. */
 export function safeModeEdit(): GraphicsPreset {
   const edit = presetEdit('ultra-low')!
   return {
-    launch: { ...edit.launch, perfOverlay: true, prepareMode: 'full', lazyPipelines: false },
-    settings: { ...edit.settings },
+    launch: {
+      ...edit.launch,
+      perfOverlay: false,
+      prepareMode: 'full',
+      lazyPipelines: false,
+      asyncCompute: false,
+      vsync: true,
+      allowTearing: false,
+      useMfgUnlocker: false,
+      dlssInt8: 'off',
+      disableNativeMods: true,
+      gpuCrashDiagnostics: true,
+    },
+    settings: { ...edit.settings, frame_generation: 'off', frame_generator: 'off' },
   }
 }
 

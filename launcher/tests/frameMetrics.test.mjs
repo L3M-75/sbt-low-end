@@ -32,3 +32,20 @@ test('a cap or invalid count cannot change either reading', () => {
   }
   assert.deepEqual(stats, session())
 })
+
+import { summarizeFramePacing } from '../src/frameMetrics.ts'
+
+test('frame pacing summary measures tails, variance and hitches', () => {
+  const stats = session()
+  updateFrameMetrics(stats, report(100, 1667000)) // 16.67ms avg, longest 95
+  updateFrameMetrics(stats, 'times between presents over 100 frames: median 16.0, longest 20.0; total interval 1667000 us')
+  const pacing = summarizeFramePacing(stats.frameWindows)
+  assert.equal(pacing.windows, 2)
+  assert.equal(pacing.frames, 200)
+  assert.ok(Math.abs(pacing.avgFps - 60) < 0.1)
+  assert.equal(pacing.hitchWindows, 1)
+  assert.equal(pacing.longestMs, 95)
+  assert.ok(pacing.low1FpsEstimate > 59 && pacing.low1FpsEstimate < 61)
+  assert.equal(summarizeFramePacing([]), null)
+  assert.equal(summarizeFramePacing(undefined), null)
+})

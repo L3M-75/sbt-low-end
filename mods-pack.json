@@ -1,0 +1,70 @@
+{
+  "pack": "SBT-Mods-Pack",
+  "version": "0.1.6",
+  "note": "Community mods, authors credited, permission confirmed by Ad 2026-12-24. Downloaded by launcher on demand; not in installer.",
+  "mods": [
+    {
+      "file": "moaath-vi_rpc.zip",
+      "author": "мoaaтн",
+      "name": "Activity status (vi_rpc)",
+      "source": "Sawalftech gallery — мoaaтн",
+      "galleryDate": "2026-12-20",
+      "size": 260087,
+      "sha256": "b15f4145fe3dae9b7ea8fa4afd144e80d28e55f137cc8326892cb45b86de4867"
+    },
+    {
+      "file": "moaath-speedometer.zip",
+      "author": "мoaaтн",
+      "name": "Speedometer",
+      "source": "Sawalftech gallery — мoaaтн",
+      "galleryDate": "2026-12-20",
+      "size": 1430633,
+      "sha256": "23073a1625ac439ae7ac0fb8327f6dd5ae5827655bbaf59079176d72126746ee"
+    },
+    {
+      "file": "moaath-handling.zip",
+      "author": "мoaaтн",
+      "name": "Handling launcher",
+      "source": "Sawalftech gallery — мoaaтн",
+      "galleryDate": "2026-12-13",
+      "size": 11767282,
+      "sha256": "efb3a5a4a08fd39192516011742d8200a160546f983fc56639a82e8e99e4d238"
+    },
+    {
+      "file": "moaath-modsdk.rar",
+      "author": "мoaaтн",
+      "name": "modsdk fix",
+      "source": "Sawalftech gallery — мoaaтн",
+      "galleryDate": "2026-12-22",
+      "size": 921775,
+      "sha256": "333a762e2611c289062cb298bf21b261dd6c39cc0f7b52330fcf2f83119b309a"
+    },
+    {
+      "file": "oden-hub.zip",
+      "author": "Oden",
+      "name": "Oden hub (Arabic+menu, online, FG, map, wrestling)",
+      "source": "Sawalftech — #مودات-وادوات-oden",
+      "galleryDate": "2026-12-15",
+      "size": 89557123,
+      "sha256": "515b54c4e5d4049fe269f506657ba0710e9aae2a19baae731f30001cd38d4725"
+    },
+    {
+      "file": "mohammed-carsvimod-v1.1.1.zip",
+      "author": "Mohammed 𓂃 ☁ ⋆",
+      "name": "CarsVIMod v1.1.1",
+      "source": "Sawalftech gallery — Mohammed",
+      "galleryDate": "2026-12-24",
+      "size": 1266695,
+      "sha256": "bde3b2d3d7564185c57586ec91fad04861497cb61285551bed6cea67fa2b786c"
+    },
+    {
+      "file": "ryu-meerabhub.zip",
+      "author": "Ryū",
+      "name": "MeerabHub — تعريبات معراب",
+      "source": "Sawalftech — #تعريبات-معراب",
+      "galleryDate": "2026-12-18",
+      "size": 45383358,
+      "sha256": "97532d319566ffe5195c309e64677a98becdb68bd0114e39fb503904c8f26302"
+    }
+  ]
+}

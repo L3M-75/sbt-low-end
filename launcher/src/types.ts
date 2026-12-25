@@ -238,11 +238,20 @@ export interface PathCheckState {
   detail: string
 }
 
+export interface FrameWindowSample {
+  frames: number
+  frameMs: number
+  medianMs: number | null
+  longestMs: number | null
+}
+
 export interface LiveTelemetry {
   startedAt: number | null
   fps: number | null
   frameMs: number | null
   hasIntervalTotal?: boolean
+  /** Rolling present-interval windows for frame-pacing measurement (spec §7). */
+  frameWindows?: FrameWindowSample[]
 }
 
 export interface Bindings {

@@ -66,6 +66,12 @@ fn request_check(pending: &AtomicBool, preloading: bool) -> bool {
 }
 
 pub(crate) fn uncached_pipeline_created() {
+    // A successful uncached compile proves the driver has faulted its
+    // DXCache in. Open the in-world claim gate even when the startup probe
+    // was skipped for low memory (0.1.5 auto): otherwise late pipelines
+    // wait on workers only, time out, and lighting/post work is dropped,
+    // which presents as a black scene after entering the game.
+    WARM_MAPPED.store(true, Ordering::Relaxed);
     if let Some(worker) = WORKER.get()
         && request_check(&PENDING, crate::pipeline::recovering_preloads())
     {
@@ -457,6 +463,12 @@ pub(crate) fn warm_at_startup() {
     let fresh: Vec<_> = views.iter().filter(|v| !done.contains(v)).collect();
     let skipped = trim_views(&mut done, &fresh, false, take_out);
     let mapped = !needs_probe(&done);
+    if !mapped {
+        tracing::warn!(
+            status,
+            "driver shader cache: probe skipped; claim gate opens after first uncached pipeline"
+        );
+    }
     WARM_MAPPED.store(mapped, Ordering::Relaxed);
     tracing::info!(
         forced, status, views = views.len(), mapped_mb = last_mapped_mb(), warm_mapped = mapped,
