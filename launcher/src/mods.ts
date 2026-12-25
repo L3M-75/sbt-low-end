@@ -108,7 +108,7 @@ export function renderMods(list: ModList | undefined, extra: string, nativeOff: 
   const on = list.mods.filter(file => file.enabled && !file.conflict && !file.shadowed).length
   return `<div class="mods-page">
     <div class="page-head">
-      <div><h1>${esc(!list.mods.length ? t('No native mods found.') : disabled ? t('Mods are off') : t('{0} of {1} mods are on', on, list.mods.length))}</h1>
+      <div><h1>${esc(t('Mods list'))}</h1>
         <p>${esc(t('Changes apply the next time you play.'))}</p></div>
       ${row(t('Native mods'), { kind: 'native' }, !disabled, '', list.noMods)}
     </div>
@@ -117,7 +117,9 @@ export function renderMods(list: ModList | undefined, extra: string, nativeOff: 
     ${list.warnings.length ? `<details class="mod-warning"><summary>${esc(t('Check your mod folders.'))}</summary>
       ${list.warnings.map(warning => `<bdi class="mod-path">${esc(warning)}</bdi>`).join('')}</details>` : ''}
     ${catalog}
-    <section class="mod-group${disabled ? ' is-off' : ''}">
+    <section class="mod-group native-mods${disabled ? ' is-off' : ''}">
+      <div class="mod-folder"><div><strong>${esc(t('Native mods'))}</strong>
+        <p>${esc(!list.mods.length ? t('No native mods found.') : disabled ? t('Mods are off') : t('{0} of {1} mods are on', on, list.mods.length))}</p></div></div>
       ${list.folders.length ? native : `<p class="mod-note">${esc(t('Check the game folder and S.B.T core in Settings → Launcher → Folders.'))}</p>`}
     </section>
     ${visePanel}

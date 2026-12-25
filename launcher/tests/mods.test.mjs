@@ -52,7 +52,8 @@ test('the active headline excludes shadowed duplicates and conflicting native mo
   list.noMods = false
   list.mods.push({ name: '<x>&.asi', enabled: true, path: 'other/<x>&.asi', folder: 'other' })
   const html = renderMods(list, 'other', false, false)
-  assert.match(html, /<h1>1 of 3 mods are on<\/h1>/)
+  assert.match(html, /<h1>Mods list<\/h1>/)
+  assert.match(html, /<p>1 of 3 mods are on<\/p>/)
   assert.match(html, /Duplicate name/)
 })
 

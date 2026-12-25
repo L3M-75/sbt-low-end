@@ -38,3 +38,31 @@
 }
 .mods-catalog .catalog-mod { border-inline-start: 3px solid var(--accent, #c8102e); margin-block-end: 10px; }
 .mods-catalog .catalog-mod .mod-folder small { display: block; color: var(--fg-muted); margin-block: 2px 4px; }
+
+/* 0.1.6 polish (Ad video): readable grouped creator cards, no cut-off. */
+.mods-page { font-size: 16px; }
+.mods-page .page-head h1 { font-size: 28px; }
+.mods-page .page-cols { grid-template-columns: minmax(0, 1fr) 300px; gap: 24px; }
+.mods-page .page-main, .mods-page .side-card { min-width: 0; }
+.mods-page .side-card { overflow: visible; }
+.mods-page .side-card .btn { width: 100%; white-space: normal; margin-block-start: 10px; }
+.mods-catalog { display: grid; gap: 18px; }
+.mods-catalog > .mod-folder strong { font-size: 22px; }
+.mods-catalog .catalog-mod {
+  border: 1px solid var(--border, #3a3a3a);
+  border-inline-start: 4px solid var(--accent, #c8102e);
+  border-radius: 14px; padding: 16px; margin: 0;
+  background: var(--surface); display: grid; gap: 10px;
+}
+.mods-catalog .catalog-mod .mod-folder { background: none; border: 0; padding: 0; min-height: 0; }
+.mods-catalog .catalog-mod .mod-folder strong { font-size: 20px; line-height: 1.4; }
+.mods-catalog .catalog-mod p { font-size: 15.5px; line-height: 1.65; }
+.mods-page .mod-row { font-size: 16.5px; min-height: 58px; padding: 12px 14px; gap: 16px; flex-wrap: wrap; }
+.mods-page .mod-row small, .mods-page .mod-path { font-size: 13.5px; line-height: 1.55; }
+.mods-page .mod-row .btn { font-size: 15px; padding: 10px 16px; white-space: normal; }
+.native-mods { margin-block-start: 22px; }
+.native-mods > .mod-folder strong { font-size: 19px; }
+@media (max-width: 1180px) {
+  .mods-page .page-cols { grid-template-columns: minmax(0, 1fr); }
+  .mods-page .side-card { position: static; }
+}
