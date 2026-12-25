@@ -423,7 +423,7 @@ fn language_key(mut keys: Vec<KeyState>) -> Vec<KeyState> {
     keys
 }
 
-/// In-game mod cards: F1 Meerab, F3 Mohammed, F4 мoaaтн. F2 and F5-F11
+/// In-game mod cards: F1 arabization, F3 cars, F4 handling. F2 and F5-F11
 /// are fixed layer keys and are never given to mods. With F10 open the
 /// menu hears the keys instead. Enabling/disabling mods stays in the
 /// launcher (native mods load before the title starts).

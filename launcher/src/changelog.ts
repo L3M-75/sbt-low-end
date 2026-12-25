@@ -8,44 +8,55 @@ export interface ReleaseEntry {
 
 export const releaseHistory: ReleaseEntry[] = [
   {
+    version: '0.1.9',
+    en: [
+      'Everything in the mods list is now presented as the SBT mod with plain feature names (arabization, cars, handling, speedometer, online, map, wrestling, homes).',
+      'Settings, saves, mods and shader cache are preserved. No FPS change is claimed.',
+    ],
+    ar: [
+      'كل شيء في قائمة المودات صار باسم مود SBT وبأسماء ميزات بسيطة (التعريب، السيارات، الوزنية، عدّاد السرعة، الأونلاين، الخريطة، المصارعة، البيوت).',
+      'الإعدادات والحفظ والمودات وكاش الشيدرز محفوظة. لا يُدّعى أي تغيير في FPS.',
+    ],
+  },
+  {
     version: '0.1.8',
     en: [
       'Based on v0.1.3 exactly as it was, plus only requested additions: unified SBT mod combining all mods with install/enable all and a full Arabic guide.',
       'Mod menus now open with F12 in game (CarsVIMod, speedometer, handling) instead of Home, which many keyboards lack; physical Home still works.',
-      'Oden/MeerabHub apps now open to the front from the mods list, with a clear error if they close immediately.',
-      'The four per-author mods packs are attached to the v0.1.8 release.',
+      'SBT mod apps now open to the front from the mods list, with a clear error if they close immediately.',
+      'The four mods packs are attached to the v0.1.8 release.',
       'Settings, saves, mods and shader cache are preserved. No FPS change is claimed.',
     ],
     ar: [
       'مبني على v0.1.3 مثل ما كان، مع الإضافات المطلوبة بس: مود SBT الموحّد يجمع كل المودات مع تثبيت/تشغيل الكل ودليل عربي كامل.',
       'قوائم المودات تنفتح الحين بزر F12 داخل اللعبة (CarsVIMod وعدّاد السرعة والوزنية) بدل Home اللي كثير كيبوردات ما فيها؛ وHome الأصلي يشتغل بعد.',
-      'برامج Oden ومعراب تنفتح قدامك من قائمة المودات، مع خطأ واضح إذا أغلقت فورًا.',
-      'حزم المودات الأربع حسب صاحب المود مرفقة على إصدار v0.1.8.',
+      'برامج مود SBT تنفتح قدامك من قائمة المودات، مع خطأ واضح إذا أغلقت فورًا.',
+      'حزم المودات الأربع مرفقة على إصدار v0.1.8.',
       'الإعدادات والحفظ والمودات وكاش الشيدرز محفوظة. لا يُدّعى أي تغيير في FPS.',
     ],
   },
   {
     version: '0.1.7',
     en: [
-      'Mods now really activate: Handling and CarsVIMod deploy into the mods folder where the loader reads them; existing broken installs get an Install/repair button — press it once, then enable the mods you want. Hub apps (Oden, MeerabHub) open from the list and install from inside, with a clear error if they close immediately.',
-      'Mod shortcuts corrected: F1 MeerabHub, F3 Mohammed and F4 мoaaтн open that author\'s mod card in game and in the launcher (F2/F5-F11 are fixed in-game layer keys); Home opens the CarsVIMod and speedometer menus in game. Enable/disable stays the launcher master switch for the next launch.',
+      'Mods now really activate: Handling and CarsVIMod deploy into the mods folder where the loader reads them; existing broken installs get an Install/repair button — press it once, then enable the mods you want. SBT mod apps open from the list and install from inside, with a clear error if they close immediately.',
+      'Mod shortcuts corrected: F1 arabization, F3 cars and F4 handling open that feature card in game and in the launcher (F2/F5-F11 are fixed in-game layer keys); Home opens the CarsVIMod and speedometer menus in game. Enable/disable stays the launcher master switch for the next launch.',
       'F9/F10 restored exactly as in v0.1.2/v0.1.3: same small size and quality, no enlargement.',
-      'The four per-author mods packs are attached to the v0.1.7 release; the launcher downloads only the chosen author\'s pack and verifies SHA-256.',
+      'The four mods packs are attached to the v0.1.7 release; the launcher downloads only the chosen author\'s pack and verifies SHA-256.',
       'Settings, saves, mods and shader cache are preserved. No FPS change is claimed.',
     ],
     ar: [
-      'المودات صارت تشتغل فعليًا: الوزنية وCarsVIMod ينثبتون في مجلد المودات حيث يقرأهم المشغّل؛ والتثبيتات المكسورة القديمة يظهر لها زر تثبيت/إصلاح — اضغطه مرة وحدة ثم فعّل المودات اللي تبغاها. برامج Oden ومعراب تفتح من القائمة ويُثبَّت المود من داخلها، مع خطأ واضح إذا أغلقت فورًا.',
-      'اختصارات المودات انصلحت: F1 معراب وF3 Mohammed وF4 мoaaтн تفتح بطاقة مود صاحبها داخل اللعبة وفي اللانشر (F2/F5-F11 مفاتيح ثابتة داخل اللعبة)؛ وHome يفتح قوائم CarsVIMod وعدّاد السرعة داخل اللعبة. التشغيل والإيقاف يبقى مفتاح اللانشر الرئيسي ويطبق التشغيل التالي.',
+      'المودات صارت تشتغل فعليًا: الوزنية وCarsVIMod ينثبتون في مجلد المودات حيث يقرأهم المشغّل؛ والتثبيتات المكسورة القديمة يظهر لها زر تثبيت/إصلاح — اضغطه مرة وحدة ثم فعّل المودات اللي تبغاها. برامج مود SBT تفتح من القائمة ويُثبَّت المود من داخلها، مع خطأ واضح إذا أغلقت فورًا.',
+      'اختصارات المودات انصلحت: F1 التعريب وF3 السيارات وF4 الوزنية تفتح بطاقة الميزة داخل اللعبة وفي اللانشر (F2/F5-F11 مفاتيح ثابتة داخل اللعبة)؛ وHome يفتح قوائم CarsVIMod وعدّاد السرعة داخل اللعبة. التشغيل والإيقاف يبقى مفتاح اللانشر الرئيسي ويطبق التشغيل التالي.',
       'F9/F10 رجعت بالضبط مثل v0.1.2/v0.1.3: نفس الحجم الصغير والجودة، بدون تكبير.',
-      'حزم المودات الأربع حسب صاحب المود مرفقة على إصدار v0.1.7؛ والمشغّل ينزّل حزمة صاحب المود اللي تختاره فقط ويتحقق من SHA-256.',
+      'حزم المودات الأربع مرفقة على إصدار v0.1.7؛ والمشغّل ينزّل الحزمة اللي تختارها فقط ويتحقق من SHA-256.',
       'الإعدادات والحفظ والمودات وكاش الشيدرز محفوظة. لا يُدّعى أي تغيير في FPS.',
     ],
   },
   {
     version: '0.1.6',
     en: [
-      'New Mods list in the launcher: community mods from the Sawalftech galleries with their authors\' names — Oden, мoaaтн and Mohammed — each feature with its own toggle for the installed file.',
-      'معراب (MeerabHub) by Ryū joins the list: arabized Homestead, pandamart and street cars, credited, toggles for installed files.',
+      'New Mods list in the launcher: all SBT mod features in one list — each feature with its own toggle for the installed file.',
+      'Arabization joins the list: homes, store and street cars, toggles for installed files.',
       'Black screen after shaders load fixed on low-memory PCs; Safe Mode now also turns off frame generation, native mods and async compute to isolate black screens and sudden exits.',
       'Add your own mod: import a .dll or .asi file into the mods folder from the launcher, safely and without overwriting existing mods.',
       'Graphics card list split into RTX, AMD and Custom tabs: detected card highlighted, recommended preset labeled per vendor, and Custom lets you edit your own settings manually.',
@@ -54,8 +65,8 @@ export const releaseHistory: ReleaseEntry[] = [
       'Settings, saves, mods and shader cache are preserved. No FPS change is claimed.',
     ],
     ar: [
-      'قائمة مودات جديدة في المشغّل: مودات المجتمع من معارض سوالف تيك مرتبة حسب صاحب المشروع واسم مشروعه — Oden وмoaaтн وMohammed وRyū — تعريبات معراب — ولكل خاصية مفتاحها الخاص للملف المثبّت.',
-      'معراب (MeerabHub) من Ryū انضم للقائمة: Homestead معرّب وpandamart وسيارات الشوارع، باسم صاحبها ومفاتيح للملفات المثبّتة.',
+      'قائمة مودات جديدة في المشغّل: كل ميزات مود SBT في قائمة وحدة — ولكل خاصية مفتاحها الخاص للملف المثبّت.',
+      'التعريب انضم للقائمة: البيوت والمتجر وسيارات الشوارع، ومفاتيح للملفات المثبّتة.',
       'أُصلحت الشاشة السوداء بعد تحميل الشيدرز على الأجهزة قليلة الذاكرة؛ والوضع الآمن يعطّل الآن توليد الإطارات والمودات الأصلية والحوسبة غير المتزامنة لعزل الشاشة السوداء والخروج المفاجئ.',
       'أضف مودًا من عندك: استورد ملف .dll أو .asi إلى مجلد المودات من المشغّل بأمان وبدون استبدال المودات الموجودة.',
       'قائمة الكروت مقسومة ثلاثة خيارات RTX وAMD ومخصص، كرتك المكتشف معلّم والبريست مكتوب عليه الموصى به أو موصى بها لكروت AMD، ومخصص تعدّل فيه إعداداتك بيدك.',

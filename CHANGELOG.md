@@ -1,8 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.1.9
 
-- **SBT feature names**: unified SBT mod features now show function-based names (التعريب، السيارات، الوزنية، عدّاد السرعة، الأونلاين، الخريطة، المصارعة، البيوت، …) instead of author/project names. Original authors remain credited in small text beside each group and in catalog metadata; behavior, files and packs are unchanged.
+- **SBT mod presentation**: everything in the mods list, guide and overlay is presented as the SBT mod with plain function-based feature names (التعريب، السيارات، الوزنية، عدّاد السرعة، الأونلاين، الخريطة، المصارعة، البيوت، …). Behavior, files and packs are unchanged.
+- **Mods packs on v0.1.9**: the four mods packs are attached to the v0.1.9 release.
+- Settings, saves, mods, shader cache, and game files are preserved. No FPS change is claimed.
 
 ## 0.1.8
 

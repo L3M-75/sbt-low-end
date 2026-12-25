@@ -129,7 +129,6 @@ export function renderMods(list: ModList | undefined, extra: string, nativeOff: 
           <span class="author-badge" aria-hidden="true">S</span>
           <div class="author-title">
             <h3><bdi>SBT</bdi> <span aria-hidden="true">—</span> <bdi>${esc(t('Unified mod'))}</bdi></h3>
-            <small>${esc(t('Features by {0}', MODS_CATALOG.map(m => m.author).join(' · ')))}</small>
             <p>${esc(t('All mods in one place: choose what to turn on or off. Changes apply the next time you play.'))}</p>
           </div>
           <span class="author-count">${installedCount}/${allFeatures.length}</span>
@@ -140,7 +139,7 @@ export function renderMods(list: ModList | undefined, extra: string, nativeOff: 
           <button type="button" class="btn ghost" data-action="mods-toggle-all" data-enabled="false" ${busy ? 'disabled' : ''}>${esc(t('Disable all'))}</button>
         </div>
         ${MODS_CATALOG.map(mod => `<section class="sbt-feature-group">
-          <h4><bdi>${esc(t(mod.project))}</bdi> <small>${esc(t('by {0}', mod.author))} · <bdi>${esc(mod.source)}</bdi></small></h4>
+          <h4><bdi>${esc(t(mod.project))}</bdi></h4>
           <ul class="feature-list">${mod.features.map(featureRow).join('')}</ul>
         </section>`).join('')}
       </article>
@@ -166,7 +165,7 @@ export function renderMods(list: ModList | undefined, extra: string, nativeOff: 
           <ul>
             <li>إذا ميزة ما اشتغلت: اضغط «تثبيت/إصلاح» إن ظهر، تأكد إنها مشغّلة، وسكّر اللعبة وافتحها من جديد.</li>
             <li>تقدر تضيف مودك الخاص من قسم «أضف مودًا من عندك» (ملف dll أو asi) ويظهر في القائمة تحت.</li>
-            <li>أسماء الميزات حسب وظيفتها، وأصحاب الميزات الأصليون مذكورون بخط صغير جنب كل مجموعة: Ryū وOden وмoaaтн وMohammed.</li>
+            <li>كل الميزات داخل مود SBT واحد وبأسماء وظيفتها.</li>
           </ul>
         </div>
       </details>

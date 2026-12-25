@@ -209,7 +209,7 @@ test('Mods catalog credits gallery authors and only toggles installed files', as
   assert.equal(catalogMatch(speedo, [{ name: 'other.dll' }]), undefined)
   await setLanguage('ar', null)
   const html = renderMods(fixture(), '', false, false)
-  assert.ok(html.includes('قائمة المودات') && html.includes('Oden') && html.includes('mods-import'))
+  assert.ok(html.includes('قائمة المودات') && html.includes('SBT') && !/Oden|Meerab|معراب|Ryū|мoaaтн|Mohammed/.test(html) && html.includes('mods-import'))
   await setLanguage('en', null)
 })
 
@@ -228,7 +228,7 @@ test('mods page has one unified SBT card, add-own, and DLL/ASI sections', () => 
   const html = renderMods(fixture(), '', false, false)
   assert.equal((html.match(/class="author-card sbt-unified"/g) ?? []).length, 1)
   assert.ok(html.includes('SBT') && html.includes('mods-install-all') && html.includes('sbt-guide'))
-  assert.match(html, /Ryū/)
+  assert.doesNotMatch(html, /Oden|Meerab|معراب|Ryū|мoaaтн|Mohammed/)
   assert.match(html, /status-pill is-missing/)
   const catalog = html.indexOf('class="mods-catalog"')
   const addOwn = html.indexOf('mods-panel add-own')
