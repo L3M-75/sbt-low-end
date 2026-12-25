@@ -10,12 +10,14 @@ export const releaseHistory: ReleaseEntry[] = [
   {
     version: '0.1.8',
     en: [
+      'Based on v0.1.3 exactly as it was, plus only requested additions: unified SBT mod combining all mods with install/enable all and a full Arabic guide.',
       'Mod menus now open with F12 in game (CarsVIMod, speedometer, handling) instead of Home, which many keyboards lack; physical Home still works.',
       'Oden/MeerabHub apps now open to the front from the mods list, with a clear error if they close immediately.',
       'The four per-author mods packs are attached to the v0.1.8 release.',
       'Settings, saves, mods and shader cache are preserved. No FPS change is claimed.',
     ],
     ar: [
+      'مبني على v0.1.3 مثل ما كان، مع الإضافات المطلوبة بس: مود SBT الموحّد يجمع كل المودات مع تثبيت/تشغيل الكل ودليل عربي كامل.',
       'قوائم المودات تنفتح الحين بزر F12 داخل اللعبة (CarsVIMod وعدّاد السرعة والوزنية) بدل Home اللي كثير كيبوردات ما فيها؛ وHome الأصلي يشتغل بعد.',
       'برامج Oden ومعراب تنفتح قدامك من قائمة المودات، مع خطأ واضح إذا أغلقت فورًا.',
       'حزم المودات الأربع حسب صاحب المود مرفقة على إصدار v0.1.8.',
