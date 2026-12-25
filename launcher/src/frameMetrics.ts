@@ -44,10 +44,15 @@ export interface FramePacingSummary {
   avgFps: number
   medianFrameMs: number
   p99FrameMs: number
+  p999FrameMs: number
   /** Window-based estimate: 1000 / p99 window frame time. Not per-frame. */
   low1FpsEstimate: number
+  /** Window-based estimate: 1000 / p99.9 window frame time. Not per-frame. */
+  low01FpsEstimate: number
   varianceMs2: number
+  stdDevMs: number
   hitchWindows: number
+  hitchWindowRatePercent: number
   longestMs: number | null
 }
 
@@ -66,6 +71,8 @@ export function summarizeFramePacing(windows: FrameWindowSample[] | undefined): 
   const mean = totalMs / frames
   const variance = valid.reduce((sum, w) => sum + w.frames * (w.frameMs - mean) ** 2, 0) / frames
   const p99 = percentile(sorted, 0.99)
+  const p999 = percentile(sorted, 0.999)
+  const hitchWindows = valid.filter(w => (w.longestMs ?? 0) > 50).length
   const longest = valid.map(w => w.longestMs).filter((v): v is number => v != null && Number.isFinite(v))
   return {
     windows: valid.length,
@@ -73,9 +80,13 @@ export function summarizeFramePacing(windows: FrameWindowSample[] | undefined): 
     avgFps: frames * 1000 / totalMs,
     medianFrameMs: percentile(sorted, 0.5),
     p99FrameMs: p99,
+    p999FrameMs: p999,
     low1FpsEstimate: 1000 / p99,
+    low01FpsEstimate: 1000 / p999,
     varianceMs2: variance,
-    hitchWindows: valid.filter(w => (w.longestMs ?? 0) > 50).length,
+    stdDevMs: Math.sqrt(variance),
+    hitchWindows,
+    hitchWindowRatePercent: 100 * hitchWindows / valid.length,
     longestMs: longest.length ? Math.max(...longest) : null,
   }
 }

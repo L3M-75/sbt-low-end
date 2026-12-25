@@ -24,6 +24,15 @@ pub enum Notice {
         done: Option<(u64, u64)>,
         warning: Option<String>,
     },
+    /// A selectable list (the SBT mod board): every item on its own line,
+    /// the selected row highlighted, optional detail and footer below.
+    Board {
+        headline: String,
+        items: Vec<String>,
+        selected: usize,
+        detail: Option<String>,
+        footer: String,
+    },
 }
 
 impl Notice {
@@ -47,6 +56,9 @@ impl Notice {
         canvas.outline(Rect::new(0.0, 0.0, width, height), 10.0, 1.0, theme.line);
         if matches!(self, Self::Warning { .. }) {
             warning_icon(&mut canvas, theme, height);
+        }
+        for rect in layout.highlights {
+            canvas.rounded(rect, 6.0, theme.surface);
         }
         for line in layout.lines {
             let colour = match line.tone {
@@ -80,6 +92,13 @@ impl Notice {
                 done,
                 warning,
             } => progress(headline, detail.as_deref(), *done, warning.as_deref()),
+            Self::Board {
+                headline,
+                items,
+                selected,
+                detail,
+                footer,
+            } => board(headline, items, *selected, detail.as_deref(), footer),
         }
     }
 }
@@ -104,6 +123,7 @@ struct Layout<'a> {
     lines: Vec<Line>,
     hints: Vec<(Point, &'a KeyHint)>,
     meter: Option<(Rect, f32)>,
+    highlights: Vec<Rect>,
 }
 
 impl Layout<'_> {
@@ -296,6 +316,54 @@ fn progress(
     layout
 }
 
+fn board(
+    headline: &str,
+    items: &[String],
+    selected: usize,
+    detail: Option<&str>,
+    footer: &str,
+) -> Layout<'static> {
+    const TITLE: TextStyle = TextStyle::new(Face::Heading, 17.0);
+    const ITEM: TextStyle = TextStyle::new(Face::Regular, 15.0);
+    const ITEM_SEL: TextStyle = TextStyle::new(Face::Bold, 15.0);
+    const SMALL: TextStyle = TextStyle::new(Face::Regular, 13.5);
+    const PAD: f32 = 18.0;
+    const WIDTH: f32 = 400.0;
+    const INNER: f32 = WIDTH - 2.0 * PAD;
+    let mut layout = Layout::default();
+    layout.line(PAD, 25.0, text::fit(headline, TITLE, INNER), TITLE, Tone::Normal);
+    let mut y = 38.0;
+    for (i, item) in items.iter().enumerate() {
+        let sel = i == selected;
+        if sel {
+            layout.highlights.push(Rect::new(PAD - 8.0, y, INNER + 16.0, 24.0));
+        }
+        let label = if sel { format!("> {item}") } else { format!("  {item}") };
+        layout.line(
+            PAD,
+            y + 12.0,
+            text::fit(&label, if sel { ITEM_SEL } else { ITEM }, INNER),
+            if sel { ITEM_SEL } else { ITEM },
+            if sel { Tone::Normal } else { Tone::Muted },
+        );
+        y += 24.0;
+    }
+    if let Some(detail) = detail {
+        y += 4.0;
+        for line in text::wrap(detail, SMALL, INNER, 3) {
+            layout.line(PAD, y + 10.0, line, SMALL, Tone::Normal);
+            y += 19.0;
+        }
+    }
+    y += 4.0;
+    for line in text::wrap(footer, SMALL, INNER, 2) {
+        layout.line(PAD, y + 10.0, line, SMALL, Tone::Muted);
+        y += 19.0;
+    }
+    layout.size = Size::new(WIDTH, y + 12.0);
+    layout
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -361,6 +429,25 @@ mod tests {
         assert!(narrow.lines[2].text.ends_with('…'));
         assert!(narrow.size.width <= 300.0);
         check_picture(&notice, 300.0);
+    }
+
+    #[test]
+    fn board_lists_every_item_with_highlight() {
+        let items: Vec<String> = ["الأونلاين", "التعريب", "السيارات", "الوزنية", "عدّاد السرعة", "الخريطة", "المصارعة", "البيوت"]
+            .iter().map(|s| s.to_string()).collect();
+        let notice = Notice::Board {
+            headline: "مود SBT — F12".into(),
+            items,
+            selected: 2,
+            detail: Some("السيارات: قائمة السيارات تفتح بـ F12.".into()),
+            footer: "الأسهم للتنقل، Enter للتفاصيل، F12 للإغلاق.".into(),
+        };
+        let layout = notice.layout(1280.0);
+        // Title + 8 items + detail + footer, none truncated away.
+        assert!(layout.lines.len() >= 11, "{}", layout.lines.len());
+        assert_eq!(layout.highlights.len(), 1);
+        assert!(layout.lines.iter().any(|l| l.text.contains("السيارات")));
+        check_picture(&notice, 1280.0);
     }
 
     #[test]

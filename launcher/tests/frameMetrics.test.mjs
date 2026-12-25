@@ -49,3 +49,15 @@ test('frame pacing summary measures tails, variance and hitches', () => {
   assert.equal(summarizeFramePacing([]), null)
   assert.equal(summarizeFramePacing(undefined), null)
 })
+
+test('frame pacing summary reports 0.1% low estimate and hitch rate', () => {
+  const windows = Array.from({ length: 100 }, (_, i) => ({
+    frames: 60, frameMs: i === 99 ? 100 : 16.67, medianMs: 16, longestMs: i === 99 ? 120 : 20,
+  }))
+  const pacing = summarizeFramePacing(windows)
+  assert.equal(pacing.p999FrameMs, 100)
+  assert.ok(Math.abs(pacing.low01FpsEstimate - 10) < 0.01)
+  assert.equal(pacing.hitchWindows, 1)
+  assert.equal(pacing.hitchWindowRatePercent, 1)
+  assert.ok(pacing.stdDevMs > 0)
+})

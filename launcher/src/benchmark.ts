@@ -106,9 +106,11 @@ export function buildBenchmarkReport(snapshot: BenchmarkSnapshot): string {
       `Average FPS (window-weighted): ${pacing.avgFps.toFixed(1)}`,
       `Median window frame time: ${pacing.medianFrameMs.toFixed(2)} ms`,
       `p99 window frame time: ${pacing.p99FrameMs.toFixed(2)} ms`,
+      `p99.9 window frame time: ${pacing.p999FrameMs.toFixed(2)} ms`,
       `1% low FPS estimate (window-based, not per-frame): ${pacing.low1FpsEstimate.toFixed(1)}`,
-      `Frame-time variance: ${pacing.varianceMs2.toFixed(2)} ms^2`,
-      `Hitch windows (longest frame > 50 ms): ${pacing.hitchWindows}`,
+      `0.1% low FPS estimate (window-based, not per-frame): ${pacing.low01FpsEstimate.toFixed(1)}`,
+      `Frame-time variance: ${pacing.varianceMs2.toFixed(2)} ms^2 (std dev ${pacing.stdDevMs.toFixed(2)} ms)`,
+      `Hitch windows (longest frame > 50 ms): ${pacing.hitchWindows} (${pacing.hitchWindowRatePercent.toFixed(1)}% of windows)`,
       `Longest frame seen: ${pacing.longestMs == null ? 'unknown' : pacing.longestMs.toFixed(1) + ' ms'}`,
     )
   } else {
@@ -138,6 +140,24 @@ export function buildBenchmarkReport(snapshot: BenchmarkSnapshot): string {
     const totalMb = hw.vramBytes / 2 ** 20
     lines.push(`VRAM headroom at peak: ${Math.max(0, 100 - 100 * observed.peakUsedMb / totalMb).toFixed(1)}% of ${Math.round(totalMb)} MiB`)
   }
+
+  lines.push('', '[Stability verdict]')
+  if (pacing) {
+    lines.push(pacing.hitchWindowRatePercent > 5
+      ? 'Frame pacing: frequent hitch windows (>5%); include this report with a crash/stutter report.'
+      : 'Frame pacing: hitch windows within 5% of measured windows.')
+    lines.push(pacing.stdDevMs > pacing.medianFrameMs * 0.5
+      ? 'Frame-time spread: high variance vs median; check shader preparation finished before measuring.'
+      : 'Frame-time spread: variance is not high vs median.')
+  } else {
+    lines.push('Frame pacing: no measurement yet.')
+  }
+  if (observed) {
+    lines.push(observed.overTargetSamples > 0
+      ? `VRAM pressure: ${observed.overTargetSamples} over-target sample(s), max level ${observed.maxPressureLevel}; a lower texture/draw preset may help stability.`
+      : 'VRAM pressure: no over-target samples observed.')
+  }
+  lines.push('Crash rate: not collected automatically; note any crash in Manual benchmark notes below.')
 
   lines.push(
     '',

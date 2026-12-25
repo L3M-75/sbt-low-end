@@ -8,6 +8,17 @@ export interface ReleaseEntry {
 
 export const releaseHistory: ReleaseEntry[] = [
   {
+    version: '0.1.11',
+    en: [
+      'Diagnostics batch: benchmark report now adds p99.9 frame time, 0.1% low FPS estimate, frame-time std dev, hitch-window rate and a stability verdict (frame pacing / VRAM pressure). Measurement only; gameplay, presets and defaults unchanged.',
+      'F12 board fix: full Arabic feature list with highlighted selection, arrows navigate, Enter activates (native menus now, others toggle for next launch). Settings, saves, mods and shader cache are preserved. No FPS change is claimed.',
+    ],
+    ar: [
+      'دفعة تشخيص: تقرير القياس صار يضيف زمن إطار p99.9 وتقدير 0.1% low FPS وانحراف زمن الإطار ونسبة نوافذ التقطيع وحكم ثبات (إيقاع الإطارات / ضغط VRAM). قياس فقط؛ اللعب والبريستات والافتراضيات ما تغيرت.',
+      'إصلاح لوحة F12: قائمة الميزات العربية كاملة مع تمييز المختار، الأسهم للتنقل وEnter للتشغيل (القوائم الأصلية الآن، والباقي للتشغيل الجاي). الإعدادات والحفظ والمودات وكاش الشيدرز محفوظة. لا يُدّعى أي تغيير في FPS.',
+    ],
+  },
+  {
     version: '0.1.10',
     en: [
       'F12 in game opens the SBT main mod board: online, arabic, cars, handling, speedometer, map, wrestling, houses. Arrow keys select, Enter details, F12 closes.',

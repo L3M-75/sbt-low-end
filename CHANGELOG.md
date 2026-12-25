@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.11
+
+- **Diagnostics batch (spec §7/§11/§12)**: benchmark report adds p99.9 window frame time, 0.1% low FPS estimate (window-based, not per-frame), frame-time standard deviation, hitch-window rate, and a stability verdict section (frame-pacing hitch rate, variance vs median, VRAM pressure, explicit note that crash rate is not collected automatically). Measurement only; gameplay, presets and defaults are unchanged.
+- **F12 board fix**: the board now shows the full Arabic feature list (الأونلاين، التعريب، السيارات، الوزنية، عدّاد السرعة، الخريطة، المصارعة، البيوت), one per line with the selected row highlighted; arrows navigate, Enter activates (native menus open/close now via Home pulse; other features toggle their mod file persisted for next launch, stated honestly on the board), with per-feature state shown. Previously it reused the progress notice, which truncates detail to two lines, so only an English detail showed.
+- **Mods packs on v0.1.11**: the four mods packs are attached to the v0.1.11 release. Sawalftech creator galleries checked 2026-12-25: no new/updated mods after 2026-12-24 (Oden, мoaaтн, Mohammed, Ryū credited as before).
+- Settings, saves, mods, shader cache, and game files are preserved. No FPS change is claimed.
+
 ## 0.1.10
 
 - **F12 SBT board**: F12 now opens the SBT main mod board in game (online, arabic, cars/spawn, handling, speedometer, map, wrestling, houses; Up/Down select, Enter details, F12 close) instead of only mirroring to Home, which showed nothing when no native menu responded. F12 still mirrors to Home for native mod menus. Enable/disable stays in the launcher (next launch).
