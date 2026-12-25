@@ -1,6 +1,6 @@
 {
-  "pack": "SBT-Mods-Pack",
-  "version": "0.1.6",
+  "pack": "per-author",
+  "version": "0.1.7",
   "note": "Community mods, authors credited, permission confirmed by Ad 2026-12-24. Downloaded by launcher on demand; not in installer.",
   "mods": [
     {
@@ -65,6 +65,32 @@
       "galleryDate": "2026-12-18",
       "size": 45383358,
       "sha256": "97532d319566ffe5195c309e64677a98becdb68bd0114e39fb503904c8f26302"
+    }
+  ],
+  "packs": [
+    {
+      "file": "SBT-Mods-Oden.zip",
+      "author": "Oden",
+      "size": 89557245,
+      "sha256": "69f61de06a7d404b55ceec4205e706ad094823ed6ac4ba7488e58aba24756b67"
+    },
+    {
+      "file": "SBT-Mods-Moaath.zip",
+      "author": "мoaaтн",
+      "size": 14380253,
+      "sha256": "4016a6c12a015c7e313e076a970860f248d16f14791e5bb334876607bdf07921"
+    },
+    {
+      "file": "SBT-Mods-Mohammed.zip",
+      "author": "Mohammed",
+      "size": 1266851,
+      "sha256": "5e51df397b2f2efe284eb33703db2746b456eee26be9b7521ab997f20da44122"
+    },
+    {
+      "file": "SBT-Mods-Ryu.zip",
+      "author": "Ryū",
+      "size": 45383490,
+      "sha256": "938efa5c0e8dd0b5a8a6d739cf53818a6adf364b1dfe96a355fd00a42065a753"
     }
   ]
 }

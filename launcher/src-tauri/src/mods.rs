@@ -826,37 +826,35 @@ pub fn import_file(config: &Config, source: &Path) -> Result<PathBuf> {
     Ok(target)
 }
 
-/// One-click catalog install from SBT-Mods-Pack.zip: a separate asset on
-/// S.B.T's own GitHub release (not in the installer; ~150 MB), holding the
+/// One-click catalog install from per-author packs (SBT-Mods-<author>.zip):
+/// separate assets on S.B.T's own GitHub release (not in the installer), holding the
 /// Sawalftech gallery mods with author credits in mods-pack.json. Ad
 /// confirmed author permission 2026-12-24. Pack and per-archive SHA-256
 /// are allowlisted here; Discord CDN links are never used. The pack is
 /// cached beside the mods folder and reused after hash verification.
-const MODS_PACK_URL: &str =
-    "https://github.com/L3M-75/sbt-low-end/releases/download/v0.1.6/SBT-Mods-Pack.zip";
-const MODS_PACK_SHA256: &str =
-    "79aa8e1b89ed3ef1873983b04670796afc5e3785e90e7614f4dfd50e977b2fcd";
-struct CatalogInstall { archive: &'static str, sha256: &'static str }
+const MODS_PACK_BASE: &str =
+    "https://github.com/L3M-75/sbt-low-end/releases/download/v0.1.7/";
+struct CatalogInstall { pack: &'static str, pack_sha256: &'static str, archive: &'static str, sha256: &'static str }
 fn catalog_install(feature: &str) -> Option<CatalogInstall> {
     // Mirrors mods-pack.json (author, gallery source, date, size, hash).
-    let (archive, sha256) = match feature {
+    let (pack, pack_sha256, archive, sha256) = match feature {
         "oden-arabic-menu" | "oden-online" | "oden-fg" | "oden-map" | "oden-wrestling" =>
-            ("oden-hub.zip", "515b54c4e5d4049fe269f506657ba0710e9aae2a19baae731f30001cd38d4725"),
+            ("SBT-Mods-Oden.zip", "69f61de06a7d404b55ceec4205e706ad094823ed6ac4ba7488e58aba24756b67", "oden-hub.zip", "515b54c4e5d4049fe269f506657ba0710e9aae2a19baae731f30001cd38d4725"),
         "moaath-handling" =>
-            ("moaath-handling.zip", "efb3a5a4a08fd39192516011742d8200a160546f983fc56639a82e8e99e4d238"),
+            ("SBT-Mods-Moaath.zip", "4016a6c12a015c7e313e076a970860f248d16f14791e5bb334876607bdf07921", "moaath-handling.zip", "efb3a5a4a08fd39192516011742d8200a160546f983fc56639a82e8e99e4d238"),
         "moaath-speedometer" =>
-            ("moaath-speedometer.zip", "23073a1625ac439ae7ac0fb8327f6dd5ae5827655bbaf59079176d72126746ee"),
+            ("SBT-Mods-Moaath.zip", "4016a6c12a015c7e313e076a970860f248d16f14791e5bb334876607bdf07921", "moaath-speedometer.zip", "23073a1625ac439ae7ac0fb8327f6dd5ae5827655bbaf59079176d72126746ee"),
         "moaath-rpc" =>
-            ("moaath-vi_rpc.zip", "b15f4145fe3dae9b7ea8fa4afd144e80d28e55f137cc8326892cb45b86de4867"),
+            ("SBT-Mods-Moaath.zip", "4016a6c12a015c7e313e076a970860f248d16f14791e5bb334876607bdf07921", "moaath-vi_rpc.zip", "b15f4145fe3dae9b7ea8fa4afd144e80d28e55f137cc8326892cb45b86de4867"),
         "moaath-modsdk" =>
-            ("moaath-modsdk.rar", "333a762e2611c289062cb298bf21b261dd6c39cc0f7b52330fcf2f83119b309a"),
+            ("SBT-Mods-Moaath.zip", "4016a6c12a015c7e313e076a970860f248d16f14791e5bb334876607bdf07921", "moaath-modsdk.rar", "333a762e2611c289062cb298bf21b261dd6c39cc0f7b52330fcf2f83119b309a"),
         "mohammed-merged" | "mohammed-cars" =>
-            ("mohammed-carsvimod-v1.1.1.zip", "bde3b2d3d7564185c57586ec91fad04861497cb61285551bed6cea67fa2b786c"),
+            ("SBT-Mods-Mohammed.zip", "5e51df397b2f2efe284eb33703db2746b456eee26be9b7521ab997f20da44122", "mohammed-carsvimod-v1.1.1.zip", "bde3b2d3d7564185c57586ec91fad04861497cb61285551bed6cea67fa2b786c"),
         "meerab-hub" | "meerab-homestead" | "meerab-pandamart" | "meerab-cars" =>
-            ("ryu-meerabhub.zip", "97532d319566ffe5195c309e64677a98becdb68bd0114e39fb503904c8f26302"),
+            ("SBT-Mods-Ryu.zip", "938efa5c0e8dd0b5a8a6d739cf53818a6adf364b1dfe96a355fd00a42065a753", "ryu-meerabhub.zip", "97532d319566ffe5195c309e64677a98becdb68bd0114e39fb503904c8f26302"),
         _ => return None,
     };
-    Some(CatalogInstall { archive, sha256 })
+    Some(CatalogInstall { pack, pack_sha256, archive, sha256 })
 }
 
 fn sha256_hex(bytes: &[u8]) -> String { format!("{:x}", Sha256::digest(bytes)) }
@@ -867,20 +865,20 @@ pub fn install_catalog(config: &Config, feature: &str) -> Result<PathBuf> {
     let dir = open_target(config, "default")?;
     let community = dir.join("community");
     create_dir(&community)?;
-    let pack_path = community.join("SBT-Mods-Pack.zip");
+    let pack_path = community.join(entry.pack);
     let pack = match fs::read(&pack_path) {
-        Ok(bytes) if sha256_hex(&bytes) == MODS_PACK_SHA256 => bytes,
+        Ok(bytes) if sha256_hex(&bytes) == entry.pack_sha256 => bytes,
         _ => {
             let client = reqwest::blocking::Client::builder()
                 .user_agent("S.B.T-Launcher").build()?;
-            let bytes = client.get(MODS_PACK_URL).send()
+            let bytes = client.get(format!("{MODS_PACK_BASE}{}", entry.pack)).send()
                 .and_then(|r| r.error_for_status())
                 .context("Could not download the mods pack from the S.B.T release. Check your connection and try again.")?
                 .bytes().context("Downloading the mods pack failed")?;
             ensure!(bytes.len() <= 512 * 1024 * 1024
-                && sha256_hex(&bytes) == MODS_PACK_SHA256,
+                && sha256_hex(&bytes) == entry.pack_sha256,
                 "Mods pack failed its integrity check and was not installed");
-            let temp = community.join(".SBT-Mods-Pack.zip.installing");
+            let temp = community.join(format!(".{}.installing", entry.pack));
             fs::write(&temp, &bytes)?;
             let _ = fs::remove_file(&pack_path);
             rename_new(&temp, &pack_path)?;
