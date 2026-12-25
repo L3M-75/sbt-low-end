@@ -8,6 +8,17 @@ export interface ReleaseEntry {
 
 export const releaseHistory: ReleaseEntry[] = [
   {
+    version: '0.1.15',
+    en: [
+      'Settings sections Graphics / Display / Controls / Game / Launcher / Advanced each carry a clear description. No setting or preset changed.',
+      'Mods page: ready per-author cards with an Install now button; open and configure each mod yourself. It also shows a scan summary from both loader folders and the last launch load report, so it never looks empty while SBT features are installed.',
+    ],
+    ar: [
+      'أقسام الإعدادات: الرسومات، العرض، التحكم، اللعبة، المشغّل، متقدم — لكل قسم وصف واضح. ما تغيّر أي إعداد أو preset.',
+      'صفحة المودات: بطاقات جاهزة لكل صاحب مود بزر تثبيت الآن، وتفتحه وتضبطه بنفسك. وتعرض ملخص فحص من مجلدي التحميل وتقرير آخر تشغيل، فما تظهر فاضية وميزات SBT مثبتة.',
+    ],
+  },
+  {
     version: '0.1.14',
     en: [
       'Online first: choose your server and Story Mode | Online in the launcher online section, or in the F12 online section in game. The choice is saved and applies next launch.',

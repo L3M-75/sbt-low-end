@@ -292,7 +292,7 @@ export function showRow(row?: HTMLElement): void {
       ? t(copy.description)
       : state.definitions.get(key)?.advanced
         ? t(settingCopy.experimental.description!)
-        : original || t(state.definitions.get(key)?.description ?? '')
+        : original || t(state.definitions.get(key)?.description ?? '') || t('Simple explanation: this option changes how the game or launcher behaves. Hover or select any option to see its explanation here.')
   const reason =
     key === 'aimSensitivity' && !state.bindingsState?.nativeAim
       ? t('Turn on Raw mouse aim first.')

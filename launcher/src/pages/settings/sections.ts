@@ -67,3 +67,13 @@ export const startOnly = new Set([
   'resolution', 'hdr', 'depth_of_field', 'vignette', 'aim_vignette', 'dark_edges',
   'heat_haze', 'reflection_quality', 'prompts',
 ])
+
+/** One-line map of the six settings sections (video parity, SBT wording). */
+export const sectionDescriptions: Record<string, string> = {
+  graphics: 'Presets (Max FPS to Quality, or Custom), upscaling, frame generation and detail.',
+  display: 'Screen mode, resolution, frame cap, brightness, HDR and overlays.',
+  controls: 'Mouse, keyboard, controller and key bindings.',
+  game: 'Game language, camera and in-game fixes.',
+  launcher: 'Appearance, behavior, folders and version.',
+  advanced: 'Rendering, performance, memory and engine overrides. Change carefully.',
+}

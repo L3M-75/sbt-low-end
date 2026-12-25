@@ -1,5 +1,5 @@
 import { prepareRow, rowShortcut, showRow, syncPicker } from './settings/selector'
-import { parents, settingsSections } from './settings/sections'
+import { parents, sectionDescriptions, settingsSections } from './settings/sections'
 import { profileLabel, renderProfileControls } from '../profiles'
 import { settingCopy } from './settings/copy'
 import { pinKeys } from '../runner-settings'
@@ -134,6 +134,7 @@ function renderSettings(): string {
       </button>
       <div popover id="settings-profile-bar">${renderProfileControls()}</div>
     </div>
+    <p class="settings-note" id="settings-section-desc">${tx((typeof sectionDescriptions !== 'undefined' && sectionDescriptions[state.settingsTab]) || 'Presets (Max FPS to Quality, or Custom), upscaling, frame generation and detail.')}</p>
     <div class="settings-scroll" id="settings-scroll">
     <div id="breadcrumb"></div>
     <div id="topbar-meta" class="settings-note"></div>
@@ -338,6 +339,7 @@ function drawSettingsTabContent(): void {
   const sections = settingsSections(state.definitions.values(), state.config?.linux ? pinKeys : [])
   const changed = state.changedOnly ? changedSettings(sections) : undefined
   const parent = parents[state.settingsTab]
+  const desc = el('settings-section-desc'); if (desc) desc.textContent = (typeof tx !== 'undefined' ? tx : String)((typeof sectionDescriptions !== 'undefined' && sectionDescriptions[parents[state.settingsTab] ?? state.settingsTab]) || 'Presets (Max FPS to Quality, or Custom), upscaling, frame generation and detail.')
   const breadcrumb = el('breadcrumb')!
   breadcrumb.innerHTML = parent && !filtering
     ? `<button class="back" data-settings-tab="${parent}">‹ ${tx(settingsTabs.find(tab => tab.id === parent)!.label)}</button>
@@ -407,6 +409,13 @@ function drawSettingsTabContent(): void {
   const preset = top && !prevRow ? (sameView && el('row-info')?.dataset.preset) || 'current' : undefined
   drawGraphicsTop(fit, top)
   const selected = replaceSettingsRows(host, fragment, fallback)
+  // Hover explanation: every option row carries its simple
+  // explanation as a tooltip; selecting/hovering also fills the info pane.
+  for (const row of host.querySelectorAll?.<HTMLElement>('.setting-row[data-row-key]') ?? []) {
+    const desc = row.querySelector('.setting-desc')?.textContent?.trim()
+      || (typeof settingCopy !== 'undefined' ? settingCopy[row.dataset.rowKey!]?.description : undefined)
+    if (desc && !row.title) row.title = desc
+  }
   syncSettingsCounts()
   if (preset) showPreset(preset === 'custom' ? undefined : preset)
   else showRow(selected)

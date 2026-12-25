@@ -23,7 +23,12 @@ pub struct ModList {
     pub community: Vec<CommunityInstall>,
     pub no_mods: bool,
     pub warnings: Vec<String>,
+    pub load_report: Option<LoadReport>,
 }
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct LoadReport { pub loaded: usize, pub failed: usize, pub no_mods: bool }
 
 /// A catalog feature installed under mods/community/<feature>/ — hub apps
 /// (.exe: Oden, MeerabHub, CarsVIMod, Handling) and the documented .rar
@@ -687,13 +692,19 @@ pub fn list(config: &Config) -> ModList {
     };
     // Surface last launch's native mod load failures (core writes
     // mods-load-report.txt beside the executable).
+    let mut load_report = None;
     if let Ok(root) = runner(config) {
         if let Ok(report) = fs::read_to_string(root.join("mods-load-report.txt")) {
+            let (mut loaded, mut failed, mut no_mods) = (0, 0, false);
             for line in report.lines() {
+                if line.starts_with("LOADED") { loaded += 1; }
+                if line.starts_with("FAILED") { failed += 1; }
+                if line.starts_with("NO_MODS") { no_mods = true; }
                 if line.starts_with("FAILED") || line.starts_with("NO_MODS") {
                     warnings.push(format!("آخر تشغيل: مود لم يُحمَّل — {line}"));
                 }
             }
+            load_report = Some(LoadReport { loaded, failed, no_mods });
         }
     }
     let community = runner(config)
@@ -705,6 +716,7 @@ pub fn list(config: &Config) -> ModList {
         vise,
         community,
         warnings,
+        load_report,
         no_mods: env::var("LARP_NO_MODS").is_ok_and(|s| s.trim() == "1"),
     }
 }

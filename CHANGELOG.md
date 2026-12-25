@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.15
+
+- **Settings organization (video parity, SBT identity)**: the six sections Graphics / Display / Controls / Game / Launcher / Advanced now each carry a clear one-line description under the tabs (Arabic included), mapping presets (Max FPS to Quality, or Custom), screen, input, game, launcher and advanced settings. No setting, preset or default changed.
+- **Mods by author (Ad correction)**: the unified mods presentation is removed; MODS now shows one ready card per author (author name, their mod/launcher name, simple details, and an «Install now — <author> mod» button installing from the verified pack), then the user opens/configures it themselves. **Mods page cannot look falsely empty**: the page now shows a scan summary (folders scanned from both loader locations, native DLL/ASI files found, SBT feature apps installed) and the last launch load report (loaded/failed counts from `mods-load-report.txt`). When no native files exist but SBT features are installed, it says so instead of "No native mods found." Extra mods folder Browse/Clear, Logs, Add-your-own import and Refresh remain.
+- **Diagnostics batch (spec §7/§11)**: benchmark report adds severe hitch windows (longest frame > 100 ms) with rate and a window FPS range estimate. Measurement only; no preset/default change, no FPS claim without RTX 2060 SUPER measurement.
+- **Mods packs on v0.1.15**: the four mods packs are attached to the v0.1.15 release. Speedometer 1.2 still needs an authorized Sawalftech gallery download.
+- Settings, saves, mods, shader cache, and game files are preserved. F9/F10 size and layout unchanged.
+
 ## 0.1.14
 
 - **Online first**: new SBT online section in the launcher (choose your server, Story Mode | Online launch mode, both persisted) and the same Story Mode / Online choice at the top of the F12 الأونلاين section in game, persisted beside the executable and applied next launch. Honest limit: the inspected online program is closed and exposes no documented server interface or server list, so no servers are bundled or copied; entering a server still needs the online feature enabled, and the choice is recorded for it.

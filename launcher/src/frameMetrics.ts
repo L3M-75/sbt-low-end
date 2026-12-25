@@ -64,6 +64,9 @@ export interface FramePacingSummary {
   consistentWindowRatePercent: number
   /** Total measured present time across windows, seconds. */
   measuredSeconds: number
+  severeHitchWindows: number
+  severeHitchRatePercent: number
+  fpsRangeEstimate: [number, number]
 }
 
 function percentile(sorted: number[], q: number): number {
@@ -106,5 +109,8 @@ export function summarizeFramePacing(windows: FrameWindowSample[] | undefined): 
     coefficientOfVariation: mean > 0 ? Math.sqrt(variance) / mean : 0,
     consistentWindowRatePercent: 100 * valid.filter(w => w.frameMs <= median * 1.5).length / valid.length,
     measuredSeconds: totalMs / 1000,
+    severeHitchWindows: valid.filter(w => (w.longestMs ?? 0) > 100).length,
+    severeHitchRatePercent: 100 * valid.filter(w => (w.longestMs ?? 0) > 100).length / valid.length,
+    fpsRangeEstimate: [1000 / sorted[sorted.length - 1], 1000 / sorted[0]],
   }
 }

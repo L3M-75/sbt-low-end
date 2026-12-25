@@ -120,6 +120,8 @@ export function buildBenchmarkReport(snapshot: BenchmarkSnapshot): string {
       `Frame-time coefficient of variation: ${pacing.coefficientOfVariation.toFixed(3)} (lower is steadier)`,
       `Consistent windows (within 1.5x median): ${pacing.consistentWindowRatePercent.toFixed(1)}%`,
       `Measured present time: ${pacing.measuredSeconds.toFixed(1)} s`,
+      `Severe hitch windows (longest frame > 100 ms): ${pacing.severeHitchWindows} (${pacing.severeHitchRatePercent.toFixed(1)}% of windows)`,
+      `Window FPS range estimate: ${pacing.fpsRangeEstimate[0].toFixed(1)}-${pacing.fpsRangeEstimate[1].toFixed(1)} FPS`,
     )
   } else {
     lines.push('No present-interval windows yet (play first, then copy this report again)')

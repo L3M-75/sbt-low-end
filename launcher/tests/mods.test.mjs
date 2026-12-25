@@ -210,7 +210,7 @@ test('Mods catalog credits gallery authors and only toggles installed files', as
   await setLanguage('ar', null)
   const html = renderMods(fixture(), '', false, false)
   assert.ok(html.includes('Story Mode') && html.includes('sbt-online-server'))
-  assert.ok(html.includes('قائمة المودات') && html.includes('SBT') && !/Oden|Meerab|معراب|Ryū|мoaaтн|Mohammed/.test(html) && html.includes('mods-import'))
+  assert.ok(html.includes('قائمة المودات') && /Oden/.test(html) && /Ryū/.test(html) && html.includes('mods-import'))
   await setLanguage('en', null)
 })
 
@@ -225,11 +225,11 @@ test('installed hub mods show Open instead of install again', async () => {
   assert.match(html, /Archive saved in the mods folder/)
 })
 
-test('mods page has one unified SBT card, add-own, and DLL/ASI sections', () => {
+test('mods page has per-author cards, add-own, and DLL/ASI sections', () => {
   const html = renderMods(fixture(), '', false, false)
-  assert.equal((html.match(/class="author-card sbt-unified"/g) ?? []).length, 1)
-  assert.ok(html.includes('SBT') && html.includes('mods-install-all') && html.includes('sbt-guide'))
-  assert.doesNotMatch(html, /Oden|Meerab|معراب|Ryū|мoaaтн|Mohammed/)
+  assert.equal((html.match(/class="author-card"/g) ?? []).length, 4)
+  assert.ok(html.includes('Install now'))
+  assert.doesNotMatch(html, /Unified mod|SBT mod guide/)
   assert.match(html, /status-pill is-missing/)
   const catalog = html.indexOf('class="mods-catalog"')
   const addOwn = html.indexOf('mods-panel add-own')
@@ -244,5 +244,25 @@ test('launcher F-keys F1/F3/F4 only; F2/F5-F11 stay in-game layer keys', async (
   const html = renderMods(fixture(), '', false, false)
   for (const k of ['F1','F3','F4']) assert.ok(html.includes(`data-hotkey="${k}"`), k)
   assert.equal((html.match(/hotkey-badge/g) ?? []).length, 3)
-  assert.ok(html.includes('F12 opens the cars'))
+  assert.ok(html.includes('F12 opens the cars and speedometer menus'))
+})
+
+test('scan summary prevents false-empty when SBT features are installed', async () => {
+  await setLanguage('en')
+  const list = { folders: [{ path: 'mods', default: true }], mods: [], warnings: [], noMods: false, vise: null,
+    community: [{ feature: 'x', path: 'mods/community/x', kind: 'hub' }],
+    loadReport: { loaded: 2, failed: 1, noMods: false } }
+  const html = renderMods(list, '', false, false)
+  assert.match(html, /Scanned 1 mod folder\(s\): 0 native mod file\(s\), 1 SBT feature app\(s\) installed\./)
+  assert.match(html, /Last launch loaded 2 mod\(s\), 1 failed\./)
+  assert.doesNotMatch(html, /No native mods found\./)
+})
+
+test('mods page shows per-author install cards, no unified presentation', async () => {
+  await setLanguage('en')
+  const html = renderMods(fixture(), 'other', false, false)
+  for (const name of ['Oden', 'мoaaтн', 'Mohammed', 'Ryū']) assert.ok(html.includes(name), name)
+  assert.match(html, /Install now — Oden mod/)
+  assert.match(html, /data-action="mods-install" data-feature="mohammed-merged"/)
+  assert.doesNotMatch(html, /Unified mod|SBT mod guide|Install all/)
 })
