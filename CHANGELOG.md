@@ -2,6 +2,7 @@
 
 ## 0.1.6
 
+- **Manual update check after rollback/skip**: checking manually now always offers the latest version even if it was skipped or rolled back from — the skipped marker is cleared and the Download & install button/banner show again, with a clear message.
 - **Mod keyboard shortcuts**: F1 MeerabHub (Ryū), F2 Oden, F3 Mohammed CarsVI, F4 handling, F5 speedometer (Home still cycles styles in game), F6 vi_rpc, F7 modsdk, F8 mods folder — shown as key badges in the mods list; pressing the key in the launcher opens/enables that mod. F9/F10 remain the in-game overlays.
 
 Community mods ship as four per-author packs (SBT-Mods-Oden.zip, SBT-Mods-Moaath.zip, SBT-Mods-Mohammed.zip, SBT-Mods-Ryu.zip) on this release instead of one ~150 MB pack; installing a mod downloads only its author's pack, with pack + per-mod SHA-256 verification.

@@ -221,8 +221,23 @@ async function checkForUpdates(manual: boolean): Promise<void> {
   try {
     const info = await invoke<UpdateInfo>('check_update')
     state.updateInfo = info
+    // A manual check is an explicit request to see the latest version, so it
+    // overrides Skip/rollback suppression: clear the skipped marker for this
+    // version (persisted) and any session dismissal, otherwise the banner,
+    // rail label and Download & install button stay hidden even though the
+    // check found the update.
+    const wasSkipped = manual && info.updateAvailable && info.latestVersion === state.skippedVersion
+    if (manual && info.updateAvailable) {
+      if (state.dismissedVersion === info.latestVersion) state.dismissedVersion = ''
+      if (wasSkipped) {
+        state.skippedVersion = ''
+        void saveConfig(undefined, { key: 'skippedUpdateVersion', value: '' }).catch(() => { /* offer still shows this session */ })
+      }
+    }
     if (manual) showCheckResult(info.updateAvailable
-      ? t('S.B.T {0} is available', info.latestVersion)
+      ? wasSkipped
+        ? t('You skipped S.B.T {0}. You can still download it here.', info.latestVersion)
+        : t('S.B.T {0} is available', info.latestVersion)
       : t("You're up to date"))
     // Opt-in automatic updates: only from the startup check, only once per
     // version per launch, never for a skipped version, and never while the

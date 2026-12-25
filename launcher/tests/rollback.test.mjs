@@ -338,6 +338,19 @@ test('Later is session-only, Skip persists, and manual checks always give feedba
   await automatic
   assert.equal(s.skippedVersion, '0.7.2')
   assert.equal(s.dismissedVersion, undefined)
+  // Manual check for the same skipped/rolled-back-from version must offer it
+  // again: clear the skipped marker (persisted) and say so.
+  s.dismissedVersion = '0.7.2'
+  const manualSame = s.checkForUpdates(true)
+  s.requests.at(-1).resolve({ updateAvailable: true, latestVersion: '0.7.2' })
+  await manualSame
+  assert.equal(s.skippedVersion, '')
+  assert.equal(s.dismissedVersion, '')
+  assert.match(result.textContent, /skipped S\.B\.T 0\.7\.2/)
+  await tick()
+  assert.equal(s.requests.at(-1).command, 'save_config')
+  assert.equal(s.requests.at(-1).args.config.skippedUpdateVersion, '')
+  s.requests.at(-1).resolve()
   const retry = s.checkForUpdates(true)
   s.requests.at(-1).resolve({ updateAvailable: true, latestVersion: '0.7.3' })
   await retry
