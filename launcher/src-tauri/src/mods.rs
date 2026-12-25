@@ -1041,7 +1041,7 @@ pub fn guard_enabled_mods(config: &Config) -> Vec<String> {
     for folder in &folders {
         let Ok(items) = scan(&folder.path, None) else { continue };
         let enabled: Vec<&ViseItem> = items.iter().filter(|i| i.enabled).collect();
-        let has = |name: &str| enabled.iter().any(|i| i.name.eq_ignore_ascii_case(name));
+        let has_modsdk = enabled.iter().any(|i| i.name.eq_ignore_ascii_case("modsdk.dll"));
         for item in enabled {
             let lower = item.name.to_ascii_lowercase();
             let mut missing: Option<String> = None;
@@ -1051,7 +1051,7 @@ pub fn guard_enabled_mods(config: &Config) -> Vec<String> {
                 for dep in ["modsdk.dll", "modsdk/imgui.dll", "modsdk/natives.tsv",
                             "modsdk/mods/moaath_speed/mod.toml",
                             "modsdk/mods/moaath_speed/MoaathSpeed.dll"] {
-                    let present = if dep == "modsdk.dll" { has(dep) }
+                    let present = if dep == "modsdk.dll" { has_modsdk }
                         else { folder.path.join(dep).is_file() };
                     if !present { missing = Some(dep.into()); break; }
                 }
