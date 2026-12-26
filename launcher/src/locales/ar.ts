@@ -2179,4 +2179,7 @@ export default {
   "Handling launcher": "لانشر الوزنية",
   "CarsVIMod app": "تطبيق CarsVIMod",
   "MeerabHub app": "تطبيق معراب (MeerabHub)",
+  "Old mods clean-reinstall failed; your old files were restored.": "فشل تنظيف المودات القديمة وإعادة تثبيتها؛ رجّعنا ملفاتك القديمة مثل ما كانت.",
+  "Retry clean reinstall": "إعادة محاولة التنظيف والتثبيت",
+  "Old mods were cleaned and reinstalled correctly: {0}": "نظّفنا المودات القديمة وأعدنا تثبيتها صح: {0}",
 } satisfies Record<string, string>

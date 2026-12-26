@@ -13,11 +13,27 @@ function modsLocked(): boolean {
   return state.modsBusy || isBusyProcess() || state.stopping || state.runtimeBusy || state.updateInstalling
 }
 
+// One-time v0.1.18 clean-reinstall of old-version mods (backend flag
+// makes it run once; failure restores old files and offers retry/dismiss).
+let migrationChecked = false
+let migrationError = ''
+async function runMigration(): Promise<void> {
+  const report = await invoke<{ ran: boolean; removed: string[]; reinstalled: string[] }>(
+    'migrate_mods', { config: state.config })
+  migrationError = ''
+  if (report.ran && report.reinstalled.length)
+    setNotice(t('Old mods were cleaned and reinstalled correctly: {0}', report.reinstalled.join(', ')))
+}
+
 async function refreshMods(): Promise<void> {
   const id = ++state.modsRequest
   const root = state.config.paths.larpExe
   const extra = state.config.paths.modsDir
   try {
+    if (!migrationChecked) {
+      migrationChecked = true
+      try { await runMigration() } catch (error) { migrationError = String(error) }
+    }
     const next = await invoke<ModList>('list_mods', { config: state.config })
     if (id !== state.modsRequest || root !== state.config.paths.larpExe || extra !== state.config.paths.modsDir) return
     state.mods = next
@@ -76,7 +92,7 @@ async function chooseModFolder(clear: boolean): Promise<void> {
 }
 
 function renderModsPage(): string {
-  return renderMods(state.mods, state.config.paths.modsDir, state.config.launch.disableNativeMods, modsLocked())
+  return renderMods(state.mods, state.config.paths.modsDir, state.config.launch.disableNativeMods, modsLocked(), migrationError)
 }
 
 // Launcher-only F1/F3/F4 open/enable the matching mod (F2 and F5-F11 are
@@ -126,6 +142,15 @@ async function runModAction(name: string, triggerBtn?: HTMLButtonElement): Promi
   switch (name) {
     case 'mods-refresh':
       await refreshMods()
+      break
+    case 'mods-migration-retry':
+      await changeMods(async () => { await runMigration() })
+      break
+    case 'mods-migration-dismiss':
+      await changeMods(async () => {
+        await invoke('dismiss_mods_migration', { config: state.config })
+        migrationError = ''
+      })
       break
     case 'mods-open':
       await invoke('open_mods_folder', { config: state.config, kind: triggerBtn?.dataset.folder })

@@ -914,6 +914,16 @@ fn install_catalog_mod(state: State<'_, Launcher>, config: Config, feature: Stri
 }
 
 #[tauri::command]
+fn migrate_mods(state: State<'_, Launcher>, config: Config) -> Reply<mods::MigrationReport> {
+    change_mod(&state, || mods::migrate_mods_clean_reinstall(&config))
+}
+
+#[tauri::command]
+fn dismiss_mods_migration(config: Config) -> Reply<()> {
+    reply(mods::dismiss_mods_migration(&config))
+}
+
+#[tauri::command]
 fn launch_catalog_hub(config: Config, feature: String) -> Reply<PathBuf> {
     reply(mods::launch_catalog_hub(&config, &feature))
 }
@@ -1099,6 +1109,8 @@ fn main() {
             toggle_mod,
             import_mod,
             install_catalog_mod,
+            migrate_mods,
+            dismiss_mods_migration,
             launch_catalog_hub,
             open_mods_folder,
             toggle_vise,

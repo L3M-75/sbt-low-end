@@ -707,9 +707,27 @@ pub fn list(config: &Config) -> ModList {
             load_report = Some(LoadReport { loaded, failed, no_mods });
         }
     }
-    let community = runner(config)
+    // Old-location installs count as installed: community extractions in
+    // the default AND extra mods folders, plus Handling's launcher exe
+    // beside the native files (its main button opens that exe).
+    let mut community = runner(config)
         .map(|root| community_installs(&root.join("mods").join("community")))
         .unwrap_or_default();
+    if let Ok(Some(extra)) = extra_dir(config) {
+        for install in community_installs(&extra.join("community")) {
+            if !community.iter().any(|c| c.feature == install.feature) {
+                community.push(install);
+            }
+        }
+    }
+    if let Ok(root) = runner(config) {
+        let exe = root.join("mods").join("Handling.exe");
+        if exe.is_file() && !community.iter().any(|c| c.feature == "moaath-handling") {
+            community.push(CommunityInstall {
+                feature: "moaath-handling".into(), path: exe, kind: "hub".into(),
+            });
+        }
+    }
     ModList {
         folders,
         mods,
@@ -872,7 +890,7 @@ pub fn import_file(config: &Config, source: &Path) -> Result<PathBuf> {
 /// are allowlisted here; Discord CDN links are never used. The pack is
 /// cached beside the mods folder and reused after hash verification.
 const MODS_PACK_BASE: &str =
-    "https://github.com/L3M-75/sbt-low-end/releases/download/v0.1.17/";
+    "https://github.com/L3M-75/sbt-low-end/releases/download/v0.1.18/";
 struct CatalogInstall { pack: &'static str, pack_sha256: &'static str, archive: &'static str, sha256: &'static str }
 fn catalog_install(feature: &str) -> Option<CatalogInstall> {
     // Mirrors mods-pack.json (author, gallery source, date, size, hash).
@@ -1187,6 +1205,274 @@ pub fn install_catalog(config: &Config, feature: &str) -> Result<PathBuf> {
 }
 
 
+/// One-time clean-reinstall migration (v0.1.18, Ad report): mods installed
+/// by old versions can sit in old locations and show «غير مثبتة». On first
+/// launch after updating, SBT-managed catalog files are quarantined,
+/// reinstalled from the verified packs into the current locations, and
+/// verified with the same exact detection the UI uses. Only catalog files
+/// are touched — user-added mods, saves, settings and game files are
+/// never removed. Any failure restores the quarantine and leaves the
+/// migration flag unset, so nothing is half-deleted silently.
+const MIGRATION_FLAG: &str = "sbt-mods-migration-0.1.18.done";
+const MIGRATION_LOG: &str = "sbt-mods-migration-0.1.18.log";
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct MigrationReport {
+    pub ran: bool,
+    pub removed: Vec<String>,
+    pub reinstalled: Vec<String>,
+}
+
+fn migration_journal(config: &Config, line: &str) {
+    let dir = &config.paths.data_dir;
+    if dir.as_os_str().is_empty() { return; }
+    let _ = create_dir(dir);
+    if let Ok(mut file) = fs::OpenOptions::new().create(true).append(true)
+        .open(dir.join(MIGRATION_LOG)) {
+        use io::Write as _;
+        let _ = writeln!(file, "{line}");
+    }
+}
+
+fn managed_native_name(name: &str) -> Option<&'static str> {
+    // Exact catalog filenames only (parked .disabled/.off copies included).
+    let lower = name.to_ascii_lowercase();
+    let base = lower.strip_suffix(".disabled")
+        .or_else(|| lower.strip_suffix(".off")).unwrap_or(&lower);
+    match base {
+        "handling.asi" | "handling.exe" => Some("moaath-handling"),
+        "moaathspeed.dll" | "modsdk.dll" => Some("moaath-speedometer"),
+        "vi_rpc.asi" => Some("moaath-rpc"),
+        "carsvimod.dll" => Some("mohammed-merged"),
+        _ => None,
+    }
+}
+
+/// Scan known old/current SBT-managed locations. Returns the exact paths
+/// that may be removed and the catalog features to reinstall afterwards
+/// (author main launcher/app plus side files that were present).
+fn managed_scan(mods_dir: &Path, extra: Option<&Path>)
+    -> (Vec<PathBuf>, Vec<&'static str>) {
+    let mut removals: Vec<PathBuf> = Vec::new();
+    let mut features: Vec<&'static str> = Vec::new();
+    let mut note = |feature: &'static str| {
+        if !features.contains(&feature) { features.push(feature); }
+    };
+    let mut scan_root = |root: &Path, removals: &mut Vec<PathBuf>, note: &mut dyn FnMut(&'static str)| {
+        let mut handling = false;
+        let mut speedo = false;
+        let mut cars = false;
+        if let Ok(entries) = fs::read_dir(root) {
+            for entry in entries.flatten() {
+                let path = entry.path();
+                let Some(name) = path.file_name().and_then(|n| n.to_str()) else { continue };
+                if path.is_file() {
+                    if let Some(feature) = managed_native_name(name) {
+                        match feature {
+                            "moaath-handling" => handling = true,
+                            "moaath-speedometer" => speedo = true,
+                            "mohammed-merged" => cars = true,
+                            _ => {}
+                        }
+                        note(feature);
+                        removals.push(path);
+                    }
+                }
+            }
+        }
+        // Companion trees belong to the catalog only beside their own file.
+        for (dir_name, present, feature) in [
+            ("CarsVIMod", cars, "mohammed-merged"),
+            ("modsdk", speedo, "moaath-speedometer"),
+        ] {
+            let dir = root.join(dir_name);
+            if present && dir.is_dir() {
+                note(feature);
+                removals.push(dir);
+            }
+        }
+        if handling {
+            let header = root.join("header.png");
+            if header.is_file() { removals.push(header); }
+        }
+    };
+    scan_root(mods_dir, &mut removals, &mut note);
+    if let Some(extra) = extra {
+        if extra != mods_dir { scan_root(extra, &mut removals, &mut note); }
+    }
+    // community/<feature>/ extractions and cached packs/archives.
+    for root in std::iter::once(mods_dir).chain(extra.into_iter()) {
+        let community = root.join("community");
+        if !community.is_dir() { continue; }
+        for &feature in CATALOG_FEATURES {
+            let dir = community.join(feature);
+            if dir.is_dir() && fs::read_dir(&dir).is_ok_and(|mut d| d.next().is_some()) {
+                // Reinstall the author's main app; side files only when
+                // their own folder was present.
+                let main = match feature {
+                    f if f.starts_with("oden-") => "oden-arabic-menu",
+                    f if f.starts_with("meerab-") => "meerab-hub",
+                    f if f.starts_with("mohammed-") => "mohammed-merged",
+                    "moaath-speedometer" | "moaath-rpc" | "moaath-modsdk" => feature,
+                    _ => "moaath-handling",
+                };
+                note(main);
+                removals.push(dir);
+            }
+        }
+        if let Ok(entries) = fs::read_dir(&community) {
+            for entry in entries.flatten() {
+                let path = entry.path();
+                let Some(name) = path.file_name().and_then(|n| n.to_str()) else { continue };
+                if path.is_file() && (name.starts_with("SBT-Mods-") && name.ends_with(".zip")
+                    || name.ends_with(".installing")) {
+                    removals.push(path);
+                }
+            }
+        }
+    }
+    removals.sort();
+    removals.dedup();
+    (removals, features)
+}
+
+fn move_tree(from: &Path, to: &Path) -> Result<()> {
+    if fs::rename(from, to).is_ok() { return Ok(()); }
+    // Cross-volume fallback: copy, then remove the original.
+    if from.is_dir() {
+        create_dir(to)?;
+        for entry in fs::read_dir(from)?.flatten() {
+            move_tree(&entry.path(), &to.join(entry.file_name()))?;
+        }
+        fs::remove_dir(from).with_context(|| format!("Removing {}", from.display()))?;
+    } else {
+        fs::copy(from, to).with_context(|| format!("Copying {}", from.display()))?;
+        fs::remove_file(from).with_context(|| format!("Removing {}", from.display()))?;
+    }
+    Ok(())
+}
+
+fn quarantine(removals: &[PathBuf], quarantine_dir: &Path)
+    -> Result<Vec<(PathBuf, PathBuf)>> {
+    create_dir(quarantine_dir)?;
+    let mut moved = Vec::new();
+    for (index, path) in removals.iter().enumerate() {
+        let name = path.file_name().map(|n| n.to_string_lossy().into_owned())
+            .unwrap_or_else(|| "item".into());
+        let target = quarantine_dir.join(format!("{index:03}-{name}"));
+        if let Err(error) = move_tree(path, &target) {
+            // Roll back what already moved; never half-delete silently.
+            for (from, to) in moved.iter().rev() {
+                let _ = move_tree(to, from);
+            }
+            return Err(error).context(format!(
+                "تعذّر نقل ملف المود القديم {} — توقّف التنظيف وما انحذف شيء",
+                path.display()));
+        }
+        moved.push((path.clone(), target));
+    }
+    Ok(moved)
+}
+
+fn restore_quarantine(moved: &[(PathBuf, PathBuf)]) {
+    for (from, to) in moved.iter().rev() {
+        if let Some(parent) = from.parent() { let _ = create_dir(parent); }
+        let _ = move_tree(to, from);
+    }
+}
+
+/// Exact installed check mirroring the UI: own native file in a mods
+/// folder, or own hub app under community/<feature>/ (repair: archive).
+fn feature_present(config: &Config, mods_dir: &Path, feature: &str) -> bool {
+    let native_names: &[&str] = match feature {
+        "moaath-handling" => &["Handling.asi", "Handling.exe"],
+        "moaath-speedometer" => &["modsdk.dll", "MoaathSpeed.dll"],
+        "moaath-rpc" => &["vi_rpc.asi"],
+        "mohammed-merged" | "mohammed-cars" => &["CarsVIMod.dll"],
+        _ => &[],
+    };
+    let roots: Vec<PathBuf> = std::iter::once(mods_dir.to_path_buf())
+        .chain(extra_dir(config).ok().flatten()).collect();
+    if roots.iter().any(|root| native_names.iter().any(|name|
+        root.join(name).is_file()
+            || root.join(format!("{name}.disabled")).is_file())) {
+        return true;
+    }
+    roots.iter().any(|root| {
+        let community = root.join("community");
+        std::iter::once(feature).chain(hub_siblings(feature).iter().copied())
+            .any(|id| {
+                let dir = community.join(id);
+                if feature == "moaath-modsdk" {
+                    find_in(&dir, "rar", 0).is_some()
+                } else {
+                    find_in(&dir, "exe", 0).is_some()
+                }
+            })
+    })
+}
+
+pub fn migrate_mods_clean_reinstall(config: &Config) -> Result<MigrationReport> {
+    let data_dir = &config.paths.data_dir;
+    ensure!(!data_dir.as_os_str().is_empty(), "Launcher data folder is unknown");
+    let flag = data_dir.join(MIGRATION_FLAG);
+    if flag.is_file() {
+        return Ok(MigrationReport { ran: false, removed: vec![], reinstalled: vec![] });
+    }
+    let mods_dir = open_target(config, "default")?;
+    let extra = extra_dir(config)?;
+    let (removals, features) = managed_scan(&mods_dir, extra.as_deref());
+    if removals.is_empty() {
+        create_dir(data_dir)?;
+        fs::write(&flag, "no managed mods found\n")?;
+        migration_journal(config, "migration: nothing managed found, marked done");
+        return Ok(MigrationReport { ran: true, removed: vec![], reinstalled: vec![] });
+    }
+    for path in &removals {
+        migration_journal(config, &format!("migration: quarantine {}", path.display()));
+    }
+    let quarantine_dir = data_dir.join("mods-migration-quarantine");
+    let moved = quarantine(&removals, &quarantine_dir)?;
+    let removed: Vec<String> = removals.iter().map(|p| p.display().to_string()).collect();
+    let reinstall = (|| -> Result<Vec<String>> {
+        let mut done = Vec::new();
+        for &feature in &features {
+            install_catalog(config, feature).with_context(|| format!(
+                "فشل إعادة تثبيت المود {feature} من الحزمة — رجّعنا ملفاتك القديمة مثل ما كانت"))?;
+            ensure!(feature_present(config, &mods_dir, feature),
+                "أعدنا تثبيت المود {feature} بس ما ظهر كمثبّت — رجّعنا ملفاتك القديمة");
+            migration_journal(config, &format!("migration: reinstalled {feature}"));
+            done.push(feature.to_string());
+        }
+        Ok(done)
+    })();
+    match reinstall {
+        Ok(reinstalled) => {
+            let _ = fs::remove_dir_all(&quarantine_dir);
+            create_dir(data_dir)?;
+            fs::write(&flag, format!("reinstalled: {}\n", reinstalled.join(", ")))?;
+            migration_journal(config, "migration: complete, quarantine purged");
+            Ok(MigrationReport { ran: true, removed, reinstalled })
+        }
+        Err(error) => {
+            restore_quarantine(&moved);
+            let _ = fs::remove_dir_all(&quarantine_dir);
+            migration_journal(config, &format!("migration: failed, restored: {error:#}"));
+            Err(error)
+        }
+    }
+}
+
+pub fn dismiss_mods_migration(config: &Config) -> Result<()> {
+    let data_dir = &config.paths.data_dir;
+    ensure!(!data_dir.as_os_str().is_empty(), "Launcher data folder is unknown");
+    create_dir(data_dir)?;
+    fs::write(data_dir.join(MIGRATION_FLAG), "dismissed by user\n")?;
+    migration_journal(config, "migration: dismissed by user");
+    Ok(())
+}
+
 /// Pre-launch guard: an enabled mod whose dependencies are missing crashes
 /// the game with an unspecified "file not found". Verify known dependency
 /// sets, auto-disable broken mods (rename to .disabled), and return clear
@@ -1350,6 +1636,58 @@ mod tests {
             );
             fs::write(self.root.join(PROXY), proxy).unwrap();
         }
+    }
+
+
+    #[test]
+    fn migration_scan_finds_old_managed_files_and_keeps_user_mods() -> Result<()> {
+        let f = Fixture::new();
+        let mods = f.root.join("mods");
+        fs::create_dir_all(mods.join("community/oden-arabic-menu"))?;
+        fs::create_dir_all(mods.join("CarsVIMod"))?;
+        fs::create_dir_all(mods.join("modsdk"))?;
+        for file in ["Handling.asi", "Handling.exe", "CarsVIMod.dll",
+                     "modsdk.dll", "vi_rpc.asi.disabled", "my-own-mod.dll",
+                     "community/oden-arabic-menu/Oden.exe",
+                     "community/SBT-Mods-Oden.zip"] {
+            fs::write(mods.join(file), b"x")?;
+        }
+        let (removals, features) = managed_scan(&mods, None);
+        assert!(features.contains(&"oden-arabic-menu"));
+        assert!(features.contains(&"moaath-handling"));
+        assert!(features.contains(&"moaath-speedometer"));
+        assert!(features.contains(&"moaath-rpc"));
+        assert!(features.contains(&"mohammed-merged"));
+        assert!(!removals.iter().any(|p| p.ends_with("my-own-mod.dll")),
+            "user-added mod must never be removed: {removals:?}");
+        assert!(removals.iter().any(|p| p.ends_with("CarsVIMod")));
+        assert!(removals.iter().any(|p| p.ends_with("modsdk")));
+        Ok(())
+    }
+
+    #[test]
+    fn migration_quarantine_restores_and_flag_prevents_rerun() -> Result<()> {
+        let f = Fixture::new();
+        let mut config = f.config.clone();
+        config.paths.data_dir = f.root.join("data");
+        fs::create_dir_all(&config.paths.data_dir)?;
+        // Nothing managed: migration marks itself done and never re-runs.
+        let first = migrate_mods_clean_reinstall(&config)?;
+        assert!(first.ran && first.removed.is_empty());
+        let second = migrate_mods_clean_reinstall(&config)?;
+        assert!(!second.ran, "flag must prevent re-run");
+        // Quarantine + restore round-trip preserves user files.
+        let mods = f.root.join("mods");
+        fs::create_dir_all(&mods)?;
+        fs::write(mods.join("Handling.asi"), b"old")?;
+        fs::write(mods.join("keep.dll"), b"mine")?;
+        let (removals, _) = managed_scan(&mods, None);
+        let moved = quarantine(&removals, &config.paths.data_dir.join("q"))?;
+        assert!(!mods.join("Handling.asi").exists());
+        assert!(mods.join("keep.dll").exists());
+        restore_quarantine(&moved);
+        assert_eq!(fs::read(mods.join("Handling.asi"))?, b"old");
+        Ok(())
     }
 
     #[test]

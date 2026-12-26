@@ -2178,4 +2178,7 @@ export default {
   "Handling launcher": "Handling launcher",
   "CarsVIMod app": "CarsVIMod app",
   "MeerabHub app": "MeerabHub app",
+  "Old mods clean-reinstall failed; your old files were restored.": "Old mods clean-reinstall failed; your old files were restored.",
+  "Retry clean reinstall": "Retry clean reinstall",
+  "Old mods were cleaned and reinstalled correctly: {0}": "Old mods were cleaned and reinstalled correctly: {0}",
 } satisfies Record<string, string>

@@ -1,6 +1,6 @@
 # S.B.T
 
-**Low-End Performance · charcoal-and-yellow launcher frame · English / [العربية](README_AR.md)**
+**Low-End Performance · charcoal-and-red launcher frame · English / [العربية](README_AR.md)**
 
 S.B.T is a low-end-focused, open-source Windows x64 fork based on **Vodka
 v0.8.1**, itself a fork of `larp`, an Xbox Series compatibility layer. It
@@ -8,7 +8,7 @@ keeps the advanced in-game features, redesigned launcher and F9/F10 overlays,
 and adds conservative presets, Safe Mode, clearer explanations, and a local
 benchmark report for weaker PCs.
 
-The charcoal-and-yellow S presentation is an independent S.B.T identity. It
+The charcoal-and-red S presentation is an independent S.B.T identity. It
 does not claim to be endorsed by any government, game developer, publisher,
 Vodka, or larp.
 
@@ -166,7 +166,7 @@ To import LarpCity saves, open **Saves**. The launcher backs up your current S.B
 
 ### Mods
 
-Each mod author has his own section on the Mods page. A section shows Installed only when that author's own launcher/app file is actually present; otherwise it shows Not installed with a big yellow Install now button. The main button installs only that author's launcher/app; side files are optional downloads inside the same author's section, each with its own button, and are never bundled into the main button. Launcher updates arrive inside the author's own launcher. كل صاحب مود له قسمه لحاله: الزر الرئيسي يثبّت لانشر/تطبيق صاحب المود بس، والملفات الجانبية اختيارية كل ملف بزر لحاله داخل قسمه. There is no Online section in S.B.T: no server entry and no Story Mode/Online choice in the launcher or the F12 menu. قسم الأونلاين محذوف من S.B.T.
+Each mod author has his own section on the Mods page. A section shows Installed only when that author's own launcher/app file is actually present; otherwise it shows Not installed with a big red Install now button. The main button installs only that author's launcher/app; side files are optional downloads inside the same author's section, each with its own button, and are never bundled into the main button. Launcher updates arrive inside the author's own launcher. كل صاحب مود له قسمه لحاله: الزر الرئيسي يثبّت لانشر/تطبيق صاحب المود بس، والملفات الجانبية اختيارية كل ملف بزر لحاله داخل قسمه. There is no Online section in S.B.T: no server entry and no Story Mode/Online choice in the launcher or the F12 menu. قسم الأونلاين محذوف من S.B.T.
 
 
 Open **Mods → Folders** in the launcher and select **Open folder**. Copy trusted `.dll` or `.asi` files directly into the `mods` folder beside `sbt.exe`. Return to the launcher to refresh the list. Mods can access your files and run code on your PC.

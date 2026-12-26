@@ -352,3 +352,19 @@ test('installed state is exact per author and per side file', async () => {
   assert.match(html, /data-author-section="mohammed"[\s\S]*?status-pill is-installed/)
   assert.match(html, /data-author-section="oden"[\s\S]*?status-pill is-missing/)
 })
+
+test('old-location installs are recognized; migration failure offers retry/dismiss', async () => {
+  await setLanguage('en')
+  const base = { folders: [{ path: 'mods', default: true }], mods: [], warnings: [],
+    noMods: false, vise: null, community: [], loadReport: null }
+  // Handling launcher exe in the mods folder (old location) counts.
+  let html = renderMods({ ...base, community: [
+    { feature: 'moaath-handling', path: 'mods/Handling.exe', kind: 'hub' }] }, '', false, false)
+  assert.match(html, /data-author-section="moaath"[\s\S]*?status-pill is-installed/)
+  assert.match(html, /data-action="mods-launch-hub" data-feature="moaath-handling"/)
+  // Migration failure: clear error with retry and dismiss, nothing hidden.
+  html = renderMods(base, '', false, false, 'download failed')
+  assert.match(html, /clean-reinstall failed; your old files were restored/)
+  assert.match(html, /data-action="mods-migration-retry"/)
+  assert.match(html, /data-action="mods-migration-dismiss"/)
+})

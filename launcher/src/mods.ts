@@ -27,7 +27,7 @@ export type ModChange =
   | { kind: 'file'; path: string }
   | { kind: 'plugin' | 'script'; name: string }
 
-export function renderMods(list: ModList | undefined, extra: string, nativeOff: boolean, busy: boolean) {
+export function renderMods(list: ModList | undefined, extra: string, nativeOff: boolean, busy: boolean, migrationError = '') {
   const refresh = `<button type="button" class="btn" id="mods-refresh" data-action="mods-refresh">${icons.refresh}${esc(t('Refresh'))}</button>`
   if (!list) return refresh
   const openButton = (kind: string, label: string, style = '') =>
@@ -149,6 +149,7 @@ export function renderMods(list: ModList | undefined, extra: string, nativeOff: 
       ${row(t('Native mods'), { kind: 'native' }, !disabled, '', list.noMods)}
     </div>
     <div class="mods-stack">
+    ${migrationError ? `<div class="callout" role="alert"><p class="callout-text">${esc(t('Old mods clean-reinstall failed; your old files were restored.'))} <bdi>${esc(migrationError)}</bdi></p><div class="mod-buttons"><button type="button" class="btn" data-action="mods-migration-retry">${esc(t('Retry clean reinstall'))}</button><button type="button" class="btn ghost" data-action="mods-migration-dismiss">${esc(t('Dismiss'))}</button></div></div>` : ''}
     ${busy ? `<p class="callout" role="status">${esc(t('Stop the current operation before changing mods.'))}</p>` : ''}
     ${scanSummary}
     ${list.warnings.length ? `<details class="mod-warning"><summary>${esc(t('Check your mod folders.'))}</summary>

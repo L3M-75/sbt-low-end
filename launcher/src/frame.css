@@ -1,7 +1,9 @@
-/* 0.1.17 frame: flat charcoal window, yellow accent, top tab bar.
-   Imported last so it overrides the old sidebar/red shell everywhere.
-   Layout is LTR (dir=ltr on .frame-shell); Arabic copy keeps its own
-   bidi direction inside paragraphs via unicode-bidi: plaintext. */
+/* 0.1.17 frame, 0.1.18 maximized fix: flat charcoal window, top tab bar,
+   video layout/positions/sizing in SBT's own dark/red identity (Ad
+   2026-12-25: old board colors, video shape). Imported last so it
+   overrides the old sidebar shell everywhere. Layout is LTR (dir=ltr on
+   .frame-shell); Arabic copy keeps its own bidi direction inside
+   paragraphs via unicode-bidi: plaintext. */
 
 .frame-shell {
   --bg: #1b1b1b;
@@ -13,8 +15,11 @@
   --fg: #f2f2f2;
   --fg-muted: #b5b5b5;
   --fg-subtle: #8f8f8f;
-  --accent: #ffd400;
-  --accent-fg: #141414;
+  --accent: #e0525a;
+  --accent-fg: #ffffff;
+  --accent-hi: #f06870;
+  --slab: linear-gradient(180deg, #c92b36, #9e1b27 62%);
+  --sbt-red: #e0525a;
   --line: #333333;
   --frame: #1b1b1b;
   --r: 6px;
@@ -148,7 +153,7 @@
   background: var(--accent); border-color: var(--accent); color: #141414;
   font-size: 15px; font-weight: 900; padding: 11px 22px; border-radius: 6px;
 }
-.frame-shell .btn.install-now:hover:not(:disabled) { background: #ffe14d; }
+.frame-shell .btn.install-now:hover:not(:disabled) { background: #dd3542; }
 .frame-shell .btn.open-app {
   background: #333333; border-color: #4a4a4a; color: #f0f0f0;
   font-size: 14px; font-weight: 700; padding: 10px 20px;
@@ -220,7 +225,7 @@
 .frame-shell .settings-note { margin: 0; color: var(--fg-muted); font-size: 12.5px; }
 .frame-shell .preset-warning { color: #ffb454; font-size: 12.5px; margin: 2px 0; }
 
-/* Preset strip: one row of angled cards, active card yellow. */
+/* Preset strip: one row of angled cards, active card SBT red. */
 .frame-shell .looks {
   display: flex; gap: 6px; padding: 2px 0 8px;
   overflow-x: auto; scrollbar-width: thin;
@@ -430,13 +435,13 @@
 .frame-shell .progress-fill { height: 100%; background: var(--accent); }
 .frame-shell .launch-group { margin-left: auto; display: inline-flex; align-items: stretch; gap: 6px; }
 .frame-shell .btn-launch {
-  background: linear-gradient(90deg, #2c2c2c calc(100% - 36px), var(--accent) calc(100% - 36px));
+  background: linear-gradient(90deg, #2c2c2c calc(100% - 36px), #c92b36 calc(100% - 40px));
   border: 1px solid #454545; color: #fff;
   font-size: 16px; font-weight: 900; font-style: italic; letter-spacing: .06em;
   padding: 10px 52px 10px 22px; border-radius: 6px; text-transform: uppercase;
 }
 .frame-shell .btn-launch:hover:not(:disabled) {
-  background: linear-gradient(90deg, #363636 calc(100% - 36px), #ffe14d calc(100% - 36px));
+  background: linear-gradient(90deg, #363636 calc(100% - 36px), #dd3542 calc(100% - 40px));
 }
 .frame-shell .btn-launch svg { width: 14px; height: 14px; }
 .frame-shell #launch-more {
@@ -544,4 +549,135 @@
   .frame-shell .page-cols { grid-template-columns: minmax(0, 1fr); }
   .frame-shell .page-cols > .side-card { position: static; }
   .frame-shell .runtime-row, .frame-shell .fact-item { flex-wrap: wrap; }
+}
+
+/* ---------- 0.1.18: maximized layout + video sizing, SBT red identity ----------
+   Root cause of the maximized break: sbt-shell.css turns settings
+   categories into a vertical sidebar column (.settings-shell grid
+   196px + .tabs/.tab-track flex-direction: column) and only restores a
+   row under @media (max-width: 1180px). The 0.1.17 frame overrode
+   display/gap but not flex-direction, so windowed looked right and
+   maximized stacked the section links vertically in empty space.
+   These rules pin the horizontal video arrangement at every width and
+   cap the content column so rows keep video proportions on big screens. */
+.frame-shell { font-size: 15px; }
+.frame-shell .canvas-inner {
+  width: 100%; max-width: 1560px; margin-inline: auto;
+  padding: 14px 22px 20px;
+}
+.frame-shell .topbar, .frame-shell .actionbar, .frame-shell #section-tabs {
+  padding-inline: max(16px, calc((100% - 1560px) / 2 + 22px));
+}
+.frame-shell .settings-shell { display: flex; flex-direction: column; }
+.frame-shell .settings-shell > .tabs {
+  display: flex; flex-direction: row; flex-wrap: wrap; align-items: center;
+  gap: 10px 18px; height: auto; padding: 4px 0 2px;
+  border: 0; overflow: visible;
+}
+.frame-shell .settings-shell .tab-track {
+  display: flex; flex-direction: row; flex-wrap: wrap; align-items: center;
+  gap: 4px 20px; flex: none; margin: 0; overflow: visible;
+}
+.frame-shell .settings-shell .tab {
+  justify-content: center; padding: 6px 2px; border-radius: 0;
+  font-size: 15px; font-weight: 650; white-space: nowrap; text-align: center;
+}
+.frame-shell .settings-shell .tab[aria-selected="true"] {
+  background: none; color: #fff; border-bottom: 3px solid var(--accent);
+}
+.frame-shell .settings-shell .tabs .grow { display: block; flex: 1 1 auto; }
+.frame-shell .settings-shell .search-wrap { width: auto; flex: none; }
+.frame-shell .search-wrap .input { width: 230px; height: 40px; font-size: 14.5px; }
+.frame-shell .pf { height: 40px; font-size: 14px; padding: 6px 14px; }
+.frame-shell .settings-note { font-size: 14px; }
+.frame-shell #canvas .settings-layout {
+  grid-template-columns: minmax(0, 1fr) 320px; gap: 18px;
+}
+.frame-shell .setting-row {
+  grid-template-columns: minmax(220px, 1fr) minmax(280px, 420px);
+  min-height: 52px; padding: 8px 16px; gap: 24px;
+}
+.frame-shell .setting-label { font-size: 15.5px; font-weight: 650; line-height: 1.4; }
+.frame-shell .setting-desc { font-size: 13px; line-height: 1.5; }
+.frame-shell .setting-control-cell { width: 100%; }
+.frame-shell .setting-control-cell .dropdown-trigger,
+.frame-shell .setting-control-cell select,
+.frame-shell .select-native {
+  min-width: 240px; min-height: 40px; font-size: 14.5px; font-weight: 600;
+}
+.frame-shell .picker { width: 100%; max-width: 380px; }
+.frame-shell .picker button { width: 34px; height: 40px; font-size: 16px; flex: none; }
+.frame-shell .switch-track { width: 46px; height: 25px; }
+.frame-shell .switch-track::after { width: 19px; height: 19px; margin: 3px; }
+.frame-shell .switch input:checked + .switch-track { background: var(--slab); }
+.frame-shell .switch input:checked + .switch-track::after {
+  transform: translateX(21px); background: #fff;
+}
+.frame-shell .seg-btn {
+  transform: none; min-height: 40px; padding: 6px 18px;
+  font-size: 15px; font-weight: 650;
+}
+.frame-shell .seg-btn[aria-checked="true"],
+.frame-shell #row-console .seg-btn[aria-checked="true"] {
+  background: var(--slab); color: #fff; font-weight: 800; transform: none;
+}
+.frame-shell #row-console .seg-btn { height: 40px; transform: none; font-size: 15px; }
+.frame-shell #row-console .seg-btn > * { transform: none; }
+.frame-shell .looks .look { flex: 1 0 150px; min-height: 58px; padding: 12px 20px 12px 22px; }
+.frame-shell .look-label { font-size: 16.5px; }
+.frame-shell .looks .look[aria-checked="true"] { background: var(--slab); color: #fff; }
+.frame-shell .look-badge { background: #fff; color: #9e1b27; }
+.frame-shell .look[aria-checked="true"] .look-badge { background: #fff; color: #9e1b27; }
+.frame-shell .top-nav .nv { font-size: 14px; padding: 8px 16px; }
+.frame-shell .top-nav .nv[aria-selected="true"] { background: var(--slab); color: #fff; }
+.frame-shell .top-nav .badge { background: var(--accent); color: #fff; }
+.frame-shell .top-nav .nv[aria-selected="true"] .badge { background: #fff; color: #9e1b27; }
+.frame-shell .language-toggle button[aria-pressed="true"] {
+  background: var(--slab); color: #fff;
+}
+.frame-shell .page-head h1 { font-size: 26px; }
+.frame-shell .page-head p { font-size: 14px; }
+.frame-shell .adv-section-title, .frame-shell .section-title { font-size: 14px; }
+.frame-shell #row-info h2 { font-size: 17px; }
+.frame-shell #row-info p { font-size: 13.5px; line-height: 1.65; }
+.frame-shell .costs > div { font-size: 13.5px; }
+.frame-shell .btn { font-size: 14px; padding: 9px 16px; }
+.frame-shell .btn.primary { background: var(--slab); border-color: #9e1b27; color: #fff; }
+.frame-shell .btn.install-now {
+  background: var(--slab); border-color: #9e1b27; color: #fff;
+  font-size: 16.5px; padding: 13px 26px;
+}
+.frame-shell .btn.install-now:hover:not(:disabled) {
+  background: linear-gradient(180deg, #dd3542, #b0202e 62%);
+}
+.frame-shell .link-btn { color: var(--accent); font-size: 13.5px; }
+.frame-shell #topbar-launch {
+  background: linear-gradient(90deg, #2c2c2c calc(100% - 40px), #c92b36 calc(100% - 40px));
+  color: #fff; transform: none; height: 54px; min-width: 200px;
+  padding: 0 60px 0 26px; border: 1px solid #454545; border-radius: 6px;
+  font-size: 21px; font-weight: 900; font-style: italic; letter-spacing: .05em;
+}
+.frame-shell #topbar-launch:hover:not(:disabled) {
+  background: linear-gradient(90deg, #363636 calc(100% - 40px), #dd3542 calc(100% - 40px));
+}
+.frame-shell #topbar-launch > * { transform: none; }
+.frame-shell #topbar-launch svg { width: 16px; height: 16px; }
+.frame-shell #topbar-launch:disabled {
+  background: #262626; color: var(--fg-subtle);
+}
+.frame-shell #topbar-launch.is-running {
+  background: linear-gradient(90deg, #2c2c2c calc(100% - 40px), #9e1b27 calc(100% - 40px));
+  color: #fff; box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+.frame-shell #launch-more { transform: none; height: 54px; background: #2c2c2c; }
+.frame-shell #launch-more > * { transform: none; }
+.frame-shell .actionbar { min-height: 66px; }
+.frame-shell .rail-update-ver { font-size: 13.5px; }
+.frame-shell .foot-status strong { font-size: 14px; }
+@media (max-width: 980px) {
+  .frame-shell #canvas .settings-layout { grid-template-columns: minmax(0, 1fr); }
+  .frame-shell .setting-row { grid-template-columns: minmax(0, 1fr) minmax(0, auto); }
+  .frame-shell .setting-control-cell .dropdown-trigger,
+  .frame-shell .setting-control-cell select,
+  .frame-shell .select-native { min-width: 0; }
 }
