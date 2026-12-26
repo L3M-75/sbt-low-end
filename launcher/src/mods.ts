@@ -1,7 +1,6 @@
 import { icons } from './controls'
 import { t } from './i18n'
 import { MODS_CATALOG, catalogMatch } from './mods-catalog'
-import { renderOnlineSection } from './online'
 import { esc, renderSwitch } from './ui'
 
 type ModFile = { name: string; enabled: boolean; conflict: boolean }
@@ -74,24 +73,42 @@ export function renderMods(list: ModList | undefined, extra: string, nativeOff: 
       ${group('script', vise.scriptsDir, vise.scripts)}
       ${vise.scripts.length ? `<p class="mod-note">${esc(t('Scripts require vise-luau.asi.'))} ${vise.watch ? '' : esc(t('Live reload is off.'))}</p>` : ''}
     </section>` : ''
+  const featureInstalled = (f: (typeof MODS_CATALOG)[number]['features'][number]) =>
+    Boolean(catalogMatch(f, list.mods) || list.community?.some(c => c.feature === f.id))
   const authorCard = (mod: (typeof MODS_CATALOG)[number]) => {
-    const installFeature = mod.features.find(f => f.install)
-    const installed = mod.features.some(f => catalogMatch(f, list.mods) || list.community?.some(c => c.feature === f.id))
-    const hubFeature = mod.features.find(f => list.community?.some(c => c.feature === f.id && c.kind === 'hub'))
-    return `<article class="author-card">
+    const main = mod.features.find(f => f.id === mod.launcherFeature)
+    const side = mod.sideFeatures
+      .map(id => mod.features.find(f => f.id === id)).filter(Boolean) as typeof mod.features
+    const mainInstalled = main ? featureInstalled(main) : false
+    const installed = mod.features.some(featureInstalled)
+    // Main button installs ONLY this author's launcher/app. Side files are
+    // separate optional downloads below, never bundled into it.
+    const mainButtons = main ? (mainInstalled
+      ? `<button type="button" class="btn ghost" data-action="mods-launch-hub" data-feature="${esc(main.id)}" ${busy ? 'disabled' : ''}>${esc(t('Open the mod app'))}</button>`
+      : `<button type="button" class="btn" data-action="mods-install" data-feature="${esc(main.id)}" data-install-scope="launcher-only" ${busy ? 'disabled' : ''}>${esc(t(mod.installLabel, mod.author))}</button>`) : ''
+    const sideSection = side.length ? `
+      <div class="side-files">
+        <h4>${esc(t('Optional side files'))}</h4>
+        <p class="mod-note">${esc(t('Optional. Install only if you want it; it is not part of the main launcher button.'))}</p>
+        ${side.map(f => `<div class="side-file-row">
+          <span><bdi>${esc(t(f.label))}</bdi>
+            <span class="status-pill ${featureInstalled(f) ? 'is-installed' : 'is-missing'}">${esc(t(featureInstalled(f) ? 'Installed' : 'Not installed'))}</span></span>
+          <button type="button" class="btn ghost" data-action="mods-install" data-feature="${esc(f.id)}" data-install-scope="optional-side-file" ${busy ? 'disabled' : ''}>${esc(t('Install optional file — {0}', t(f.label)))}</button>
+        </div>`).join('')}
+      </div>` : `
+      <p class="mod-note">${esc(t('Everything else from {0} is inside his app — no separate side files here.', mod.author))}</p>`
+    return `<article class="author-card" data-author-section="${esc(mod.id)}">
       <header class="author-head">
         <span class="author-badge" aria-hidden="true">${esc(mod.author.trim().charAt(0) || 'S')}</span>
         <div class="author-title">
-          <h3><bdi>${esc(mod.author)}</bdi> <span aria-hidden="true">—</span> <bdi>${esc(t(mod.project))}</bdi></h3>
+          <h3><bdi>${esc(mod.author)}</bdi> <span aria-hidden="true">—</span> <bdi>${esc(t(mod.launcherName))}</bdi></h3>
           <p>${esc(t(mod.description))}</p>
           <p>${mod.features.map(f => esc(t(f.label)) + (f.hotkey ? ` <kbd class="hotkey-badge" data-hotkey="${esc(f.hotkey)}" dir="ltr">${esc(f.hotkey)}</kbd>` : '')).join(' · ')}</p>
         </div>
         <span class="status-pill ${installed ? 'is-installed' : 'is-missing'}">${esc(t(installed ? 'Installed' : 'Not installed'))}</span>
       </header>
-      <div class="mod-buttons">
-        ${installFeature && !hubFeature ? `<button type="button" class="btn" data-action="mods-install" data-feature="${esc(installFeature.id)}" ${busy ? 'disabled' : ''}>${esc(t('Install now — {0} mod', mod.author))}</button>` : ''}
-        ${hubFeature ? `<button type="button" class="btn ghost" data-action="mods-launch-hub" data-feature="${esc(hubFeature.id)}" ${busy ? 'disabled' : ''}>${esc(t('Open the mod app'))}</button>` : ''}
-      </div>
+      <div class="mod-buttons">${mainButtons}</div>
+      ${sideSection}
       <p class="mod-note">${esc(t('After installing, open and configure it yourself. Changes apply the next time you play.'))} ${esc(t('In game F12 opens the cars and speedometer menus.'))}${mod.features.some(f => list.community?.some(c => c.feature === f.id && c.kind === 'archive')) ? ' ' + esc(t('Archive saved in the mods folder.')) : ''}</p>
     </article>`
   }
@@ -100,6 +117,7 @@ export function renderMods(list: ModList | undefined, extra: string, nativeOff: 
         <span class="mods-eyebrow">MODS</span>
         <h2>${esc(t('Mods list'))}</h2>
         <p>${esc(t('Ready mods by their authors. Install the one you want, then open and configure it yourself.'))}</p>
+        <p>${esc(t("Each author has his own section. The main button installs only that author's launcher/app; side files are optional downloads you may install or skip. Launcher updates arrive inside the author's own launcher."))}</p>
       </header>
       ${MODS_CATALOG.map(authorCard).join('')}
     </section>`
@@ -120,7 +138,6 @@ export function renderMods(list: ModList | undefined, extra: string, nativeOff: 
     ${scanSummary}
     ${list.warnings.length ? `<details class="mod-warning"><summary>${esc(t('Check your mod folders.'))}</summary>
       ${list.warnings.map(warning => `<bdi class="mod-path">${esc(warning)}</bdi>`).join('')}</details>` : ''}
-    ${renderOnlineSection(busy)}
     ${catalog}
     <section class="mods-panel add-own">
       <header class="mods-section-head compact"><span class="mods-eyebrow">+</span><h2>${esc(t('Add your own mod'))}</h2>

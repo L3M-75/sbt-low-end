@@ -872,12 +872,12 @@ pub fn import_file(config: &Config, source: &Path) -> Result<PathBuf> {
 /// are allowlisted here; Discord CDN links are never used. The pack is
 /// cached beside the mods folder and reused after hash verification.
 const MODS_PACK_BASE: &str =
-    "https://github.com/L3M-75/sbt-low-end/releases/download/v0.1.12/";
+    "https://github.com/L3M-75/sbt-low-end/releases/download/v0.1.16/";
 struct CatalogInstall { pack: &'static str, pack_sha256: &'static str, archive: &'static str, sha256: &'static str }
 fn catalog_install(feature: &str) -> Option<CatalogInstall> {
     // Mirrors mods-pack.json (author, gallery source, date, size, hash).
     let (pack, pack_sha256, archive, sha256) = match feature {
-        "oden-arabic-menu" | "oden-online" | "oden-fg" | "oden-map" | "oden-wrestling" =>
+        "oden-arabic-menu" | "oden-fg" | "oden-map" | "oden-wrestling" =>
             ("SBT-Mods-Oden.zip", "69f61de06a7d404b55ceec4205e706ad094823ed6ac4ba7488e58aba24756b67", "oden-hub.zip", "515b54c4e5d4049fe269f506657ba0710e9aae2a19baae731f30001cd38d4725"),
         "moaath-handling" =>
             ("SBT-Mods-Moaath.zip", "4016a6c12a015c7e313e076a970860f248d16f14791e5bb334876607bdf07921", "moaath-handling.zip", "efb3a5a4a08fd39192516011742d8200a160546f983fc56639a82e8e99e4d238"),
@@ -899,7 +899,7 @@ fn catalog_install(feature: &str) -> Option<CatalogInstall> {
 fn sha256_hex(bytes: &[u8]) -> String { format!("{:x}", Sha256::digest(bytes)) }
 
 const CATALOG_FEATURES: &[&str] = &[
-    "oden-arabic-menu", "oden-online", "oden-fg", "oden-map", "oden-wrestling",
+    "oden-arabic-menu", "oden-fg", "oden-map", "oden-wrestling",
     "moaath-handling", "moaath-speedometer", "moaath-rpc", "moaath-modsdk",
     "mohammed-merged", "mohammed-cars",
     "meerab-hub", "meerab-homestead", "meerab-pandamart", "meerab-cars",
@@ -941,8 +941,8 @@ fn community_installs(community: &Path) -> Vec<CommunityInstall> {
 /// author must find it instead of claiming the mod is not installed.
 fn hub_siblings(feature: &str) -> &'static [&'static str] {
     match feature {
-        "oden-arabic-menu" | "oden-online" | "oden-fg" | "oden-map" | "oden-wrestling" =>
-            &["oden-arabic-menu", "oden-online", "oden-fg", "oden-map", "oden-wrestling"],
+        "oden-arabic-menu" | "oden-fg" | "oden-map" | "oden-wrestling" =>
+            &["oden-arabic-menu", "oden-fg", "oden-map", "oden-wrestling"],
         "meerab-hub" | "meerab-homestead" | "meerab-pandamart" | "meerab-cars" =>
             &["meerab-hub", "meerab-homestead", "meerab-pandamart", "meerab-cars"],
         "mohammed-merged" | "mohammed-cars" => &["mohammed-merged", "mohammed-cars"],
@@ -1032,7 +1032,20 @@ fn spawn_hub(exe: &Path, dir: &Path) -> Result<Option<u32>> {
 /// feature id; only an .exe already extracted under mods/community/ runs.
 pub fn launch_catalog_hub(config: &Config, feature: &str) -> Result<PathBuf> {
     ensure!(CATALOG_FEATURES.contains(&feature), "Unknown mod");
-    let community = open_target(config, "default")?.join("community");
+    let mods_dir = open_target(config, "default")?;
+    // Handling's launcher sits beside Handling.asi in mods/, not community/.
+    if feature == "moaath-handling" {
+        let exe = strip_verbatim(&mods_dir.join("Handling.exe"));
+        ensure!(metadata(&exe)?.is_some(),
+            "This mod is not installed yet. Install it first, then open it.");
+        if let Some(code) = spawn_hub(&exe, &mods_dir)? {
+            anyhow::bail!(
+                "The mod app closed immediately (exit code {code}). Check that antivirus did not block it, try running S.B.T as administrator, or reinstall it from the mods list. File: {}",
+                exe.display());
+        }
+        return Ok(exe);
+    }
+    let community = mods_dir.join("community");
     let exe = std::iter::once(feature)
         .chain(hub_siblings(feature).iter().copied())
         .find_map(|id| find_in(&community.join(id), "exe", 0))

@@ -134,40 +134,22 @@ pub struct SbtFeature {
     /// Enter pulses Home to open/close the feature's own menu now.
     pub native_menu: bool,
 }
-pub const SBT_CATEGORIES: [&str; 6] = ["الكل", "الأونلاين", "التعريب", "السيارات", "الوزنية والعداد", "البيوت والمتجر"];
-/// Launch mode chosen in the الأونلاين section / launcher, persisted beside
-/// the executable as `sbt-online-mode.txt` ("story" | "online"). The online
-/// feature itself still loads before the title starts, so the choice applies
-/// on the next launch; no server list is bundled because the inspected
-/// online program is closed and exposes no documented server interface.
-fn online_mode() -> &'static str {
-    std::env::current_exe().ok().and_then(|e| e.parent().map(|d| d.join("sbt-online-mode.txt")))
-        .and_then(|f| std::fs::read_to_string(f).ok())
-        .map(|t| if t.trim() == "online" { "online" } else { "story" }).unwrap_or("story")
-}
-fn set_online_mode(mode: &str) {
-    if let Some(f) = std::env::current_exe().ok().and_then(|e| e.parent().map(|d| d.join("sbt-online-mode.txt"))) {
-        let _ = std::fs::write(f, mode);
-    }
-}
-pub const SBT_FEATURES: [SbtFeature; 17] = [
-    SbtFeature { name: "Story Mode", how: "ابدأ القصة. اختيارك ينحفظ ويطبق التشغيل الجاي.", category: 1, match_fragments: &[], native_menu: false },
-    SbtFeature { name: "Online", how: "ابدأ الأونلاين بالسيرفر المختار من المشغّل. فعّل ميزة الأونلاين تحت، واختيارك ينحفظ ويطبق التشغيل الجاي.", category: 1, match_fragments: &[], native_menu: false },
-    SbtFeature { name: "الأونلاين", how: "وضع الأونلاين حتى 30 لاعب. اختر السيرفر من قسم الأونلاين في المشغّل، وفعّلها من هنا، ويطبق التشغيل الجاي.", category: 1, match_fragments: &["online"], native_menu: false },
-    SbtFeature { name: "التعريب والقائمة", how: "لغة اللعبة بالعربي مع قائمة المود. يثبّت من برنامج التعريب في المشغّل، والتفعيل/الإيقاف يطبق التشغيل الجاي.", category: 2, match_fragments: &["meerab", "oden"], native_menu: false },
-    SbtFeature { name: "الخريطة", how: "الخريطة التفاعلية داخل اللعبة. فعّلها من هنا ويطبق التشغيل الجاي.", category: 2, match_fragments: &["oden-map", "interactive-map"], native_menu: false },
-    SbtFeature { name: "المصارعة", how: "مود المصارعة. فعّله من هنا ويطبق التشغيل الجاي.", category: 2, match_fragments: &["wrestling"], native_menu: false },
-    SbtFeature { name: "توليد الإطارات", how: "توليد إطارات إضافية لرفع السلاسة، وقد يأثر على الأداء. فعّله من هنا ويطبق التشغيل الجاي.", category: 2, match_fragments: &["framegen", "oden-fg"], native_menu: false },
-    SbtFeature { name: "السيارات", how: "قائمة السيارات: استدعاء وتخصيص السيارات. Enter يفتح قائمة المود الآن داخل اللعبة.", category: 3, match_fragments: &["carsvimod"], native_menu: true },
-    SbtFeature { name: "تخصيص السيارات", how: "ألوان وقطع وتضبيط السيارات من قائمة السيارات. Enter يفتحها الآن داخل اللعبة.", category: 3, match_fragments: &["carsvimod"], native_menu: true },
-    SbtFeature { name: "سيارات الشوارع", how: "سيارات شوارع إضافية. تثبّت من برنامج التعريب في المشغّل، والتفعيل/الإيقاف يطبق التشغيل الجاي.", category: 3, match_fragments: &["meerab-cars", "streetcars"], native_menu: false },
-    SbtFeature { name: "الوزنية", how: "قائمة تعديل الوزنية والتعليق. Enter يفتح قائمة المود الآن داخل اللعبة.", category: 4, match_fragments: &["handling"], native_menu: true },
-    SbtFeature { name: "عدّاد السرعة", how: "عدّاد سرعة بثلاثة أشكال. Enter يبدّل الشكل أو يوقفه الآن داخل اللعبة.", category: 4, match_fragments: &["moaathspeed", "speedometer"], native_menu: true },
-    SbtFeature { name: "حالة النشاط", how: "حالة نشاطك أثناء اللعب. فعّلها من هنا ويطبق التشغيل الجاي.", category: 4, match_fragments: &["vi_rpc"], native_menu: false },
-    SbtFeature { name: "الإصلاح", how: "إصلاح مكتبة المودات. يثبّت أو يُصلح من المشغّل.", category: 4, match_fragments: &["modsdk"], native_menu: false },
-    SbtFeature { name: "البيوت", how: "شراء وتزيين البيوت، أثاث وحيوانات وكراجات. تثبّت من برنامج التعريب في المشغّل، والتفعيل/الإيقاف يطبق التشغيل الجاي.", category: 5, match_fragments: &["homestead"], native_menu: false },
-    SbtFeature { name: "المتجر", how: "المتجر داخل اللعبة. يثبّت من برنامج التعريب في المشغّل، والتفعيل/الإيقاف يطبق التشغيل الجاي.", category: 5, match_fragments: &["pandamart"], native_menu: false },
-    SbtFeature { name: "التعريب — لغة اللعبة", how: "اختر عربي أو English من المشغّل. التفعيل/الإيقاف يطبق التشغيل الجاي.", category: 2, match_fragments: &["meerabhub"], native_menu: false },
+pub const SBT_CATEGORIES: [&str; 5] = ["الكل", "التعريب", "السيارات", "الوزنية والعداد", "البيوت والمتجر"];
+pub const SBT_FEATURES: [SbtFeature; 14] = [
+    SbtFeature { name: "التعريب والقائمة", how: "لغة اللعبة بالعربي مع قائمة المود. يثبّت من برنامج التعريب في المشغّل، والتفعيل/الإيقاف يطبق التشغيل الجاي.", category: 1, match_fragments: &["meerab", "oden"], native_menu: false },
+    SbtFeature { name: "الخريطة", how: "الخريطة التفاعلية داخل اللعبة. فعّلها من هنا ويطبق التشغيل الجاي.", category: 1, match_fragments: &["oden-map", "interactive-map"], native_menu: false },
+    SbtFeature { name: "المصارعة", how: "مود المصارعة. فعّله من هنا ويطبق التشغيل الجاي.", category: 1, match_fragments: &["wrestling"], native_menu: false },
+    SbtFeature { name: "توليد الإطارات", how: "توليد إطارات إضافية لرفع السلاسة، وقد يأثر على الأداء. فعّله من هنا ويطبق التشغيل الجاي.", category: 1, match_fragments: &["framegen", "oden-fg"], native_menu: false },
+    SbtFeature { name: "السيارات", how: "قائمة السيارات: استدعاء وتخصيص السيارات. Enter يفتح قائمة المود الآن داخل اللعبة.", category: 2, match_fragments: &["carsvimod"], native_menu: true },
+    SbtFeature { name: "تخصيص السيارات", how: "ألوان وقطع وتضبيط السيارات من قائمة السيارات. Enter يفتحها الآن داخل اللعبة.", category: 2, match_fragments: &["carsvimod"], native_menu: true },
+    SbtFeature { name: "سيارات الشوارع", how: "سيارات شوارع إضافية. تثبّت من برنامج التعريب في المشغّل، والتفعيل/الإيقاف يطبق التشغيل الجاي.", category: 2, match_fragments: &["meerab-cars", "streetcars"], native_menu: false },
+    SbtFeature { name: "الوزنية", how: "قائمة تعديل الوزنية والتعليق. Enter يفتح قائمة المود الآن داخل اللعبة.", category: 3, match_fragments: &["handling"], native_menu: true },
+    SbtFeature { name: "عدّاد السرعة", how: "عدّاد سرعة بثلاثة أشكال. Enter يبدّل الشكل أو يوقفه الآن داخل اللعبة.", category: 3, match_fragments: &["moaathspeed", "speedometer"], native_menu: true },
+    SbtFeature { name: "حالة النشاط", how: "حالة نشاطك أثناء اللعب. فعّلها من هنا ويطبق التشغيل الجاي.", category: 3, match_fragments: &["vi_rpc"], native_menu: false },
+    SbtFeature { name: "الإصلاح", how: "إصلاح مكتبة المودات. يثبّت أو يُصلح من المشغّل.", category: 3, match_fragments: &["modsdk"], native_menu: false },
+    SbtFeature { name: "البيوت", how: "شراء وتزيين البيوت، أثاث وحيوانات وكراجات. تثبّت من برنامج التعريب في المشغّل، والتفعيل/الإيقاف يطبق التشغيل الجاي.", category: 4, match_fragments: &["homestead"], native_menu: false },
+    SbtFeature { name: "المتجر", how: "المتجر داخل اللعبة. يثبّت من برنامج التعريب في المشغّل، والتفعيل/الإيقاف يطبق التشغيل الجاي.", category: 4, match_fragments: &["pandamart"], native_menu: false },
+    SbtFeature { name: "التعريب — لغة اللعبة", how: "اختر عربي أو English من المشغّل. التفعيل/الإيقاف يطبق التشغيل الجاي.", category: 1, match_fragments: &["meerabhub"], native_menu: false },
 ];
 static BOARD_OPEN: AtomicU32 = AtomicU32::new(0);
 static BOARD_TAB: AtomicU32 = AtomicU32::new(0);
@@ -254,16 +236,14 @@ fn board_render() {
         let f = &SBT_FEATURES[i];
         let state = feature_state(f);
         if i == sel_feature { selected = rows.len(); }
-        let mode_row = f.match_fragments.is_empty();
-        let chosen = mode_row && ((f.name == "Online") == (online_mode() == "online"));
         rows.push(Row::Setting(Setting {
             label: f.name.into(),
-            control: if mode_row { Control::Switch(chosen) } else { match state {
+            control: match state {
                 FeatureState::Missing => Control::Fixed("غير مثبّتة".into()),
                 _ => Control::Switch(state == FeatureState::Enabled),
-            } },
+            },
             changed: false,
-            tag: Some(Tag::from(if mode_row { if chosen { "مختار" } else { "غير مختار" } } else { state_text(state) })),
+            tag: Some(Tag::from(state_text(state))),
         }));
     }
     let feature = &SBT_FEATURES[sel_feature];
@@ -283,13 +263,11 @@ fn board_render() {
         scroll: 0.0,
         info: Info {
             title: feature.name.into(),
-            notice: (state == FeatureState::Missing && !feature.match_fragments.is_empty())
+            notice: (state == FeatureState::Missing)
                 .then(|| "غير مثبّتة بعد. ثبّتها من قائمة مود SBT في المشغّل أولًا.".into()),
             about: feature.how.into(),
             facts: vec![
-                ("الحالة".into(), if feature.match_fragments.is_empty() {
-                    if (feature.name == "Online") == (online_mode() == "online") { "مختار" } else { "غير مختار" }
-                } else { state_text(state) }.into()),
+                ("الحالة".into(), state_text(state).into()),
                 ("فتح قائمة المود".into(), if feature.native_menu { "Enter الآن".into() } else { "من المشغّل".into() }),
                 ("تشغيل/إيقاف".into(), "الأسهم يمين/يسار، يطبق التشغيل الجاي".into()),
             ],
@@ -359,12 +337,6 @@ pub fn sbt_board_toggle_feature() {
     if !sbt_board_open() { return; }
     let sel = (BOARD_SEL.load(Ordering::Relaxed) as usize) % SBT_FEATURES.len();
     let feature = &SBT_FEATURES[sel];
-    if feature.match_fragments.is_empty() {
-        set_online_mode(if feature.name == "Online" { "online" } else { "story" });
-        set_status(format!("{}: اخترته، وينحفظ ويطبق التشغيل الجاي.", feature.name));
-        board_render();
-        return;
-    }
     match feature_file(feature) {
         None => set_status(format!("{}: غير مثبّتة بعد. ثبّتها من قائمة مود SBT في المشغّل أولًا.", feature.name)),
         Some((path, enabled)) => {
@@ -391,12 +363,6 @@ pub fn sbt_board_select() -> bool {
     if !sbt_board_open() { return false; }
     let sel = (BOARD_SEL.load(Ordering::Relaxed) as usize) % SBT_FEATURES.len();
     let feature = &SBT_FEATURES[sel];
-    if feature.match_fragments.is_empty() {
-        set_online_mode(if feature.name == "Online" { "online" } else { "story" });
-        set_status(format!("{}: اخترته، وينحفظ ويطبق التشغيل الجاي.", feature.name));
-        board_render();
-        return false;
-    }
     match feature_file(feature) {
         Some((_, true)) if feature.native_menu => {
             // Close the menu first so the native menu is visible.
@@ -426,8 +392,8 @@ mod board_tests {
     use super::*;
     #[test]
     fn board_lists_all_features_and_toggles() {
-        assert_eq!(SBT_FEATURES.len(), 17);
-        for name in ["Story Mode", "Online", "الأونلاين", "التعريب والقائمة", "السيارات", "الوزنية", "عدّاد السرعة", "الخريطة", "المصارعة", "البيوت", "المتجر", "توليد الإطارات"] {
+        assert_eq!(SBT_FEATURES.len(), 14);
+        for name in ["التعريب والقائمة", "السيارات", "الوزنية", "عدّاد السرعة", "الخريطة", "المصارعة", "البيوت", "المتجر", "توليد الإطارات"] {
             assert!(SBT_FEATURES.iter().any(|f| f.name == name), "{name}");
         }
         BOARD_OPEN.store(0, Ordering::Relaxed);
@@ -437,8 +403,8 @@ mod board_tests {
         sbt_board_move(1);
         assert_eq!(BOARD_SEL.load(Ordering::Relaxed), 1);
         sbt_board_move(-2);
-        assert_eq!(BOARD_SEL.load(Ordering::Relaxed), 16);
-        sbt_board_tab(); // الأونلاين: first feature is Story Mode
+        assert_eq!(BOARD_SEL.load(Ordering::Relaxed), 13);
+        sbt_board_tab(); // التعريب: first feature is التعريب والقائمة
         assert_eq!(BOARD_SEL.load(Ordering::Relaxed), 0);
         sbt_board_move(1);
         assert_eq!(BOARD_SEL.load(Ordering::Relaxed), 1);
@@ -447,8 +413,10 @@ mod board_tests {
         let _ = sbt_board_select();
         sbt_board_toggle_feature();
         assert!(!sbt_board_toggle() && !sbt_board_open());
+        assert!(!SBT_CATEGORIES.contains(&"الأونلاين"));
+        assert!(SBT_FEATURES.iter().all(|f| !["Story Mode", "Online", "الأونلاين"].contains(&f.name)));
         // Every feature is in exactly one non-الكل category.
         for f in &SBT_FEATURES { assert!((1..SBT_CATEGORIES.len()).contains(&f.category)); }
-        assert_eq!(tab_features(0).len(), 17);
+        assert_eq!(tab_features(0).len(), 14);
     }
 }

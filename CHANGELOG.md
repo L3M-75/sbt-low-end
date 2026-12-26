@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.16
+
+- **Each author his own section (Ad rule)**: MODS now gives every author his own clearly separated section (Oden, мoaaтн, Mohammed, Ryū معراب) with his name, his launcher/app name and a simple description. The main button installs only that author's launcher/app alone («تثبيت تطبيق/لانشر <صاحبه>»); after installing it becomes Open app. Side files are separate optional downloads inside the same author's section («ملفات جانبية اختيارية»), each with its own install button and installed state — мoaaтн: speedometer, activity status, repair/modsdk — and are never bundled into the main launcher button. Oden, Mohammed and Ryū keep everything inside their own app, so no separate side files are invented for them. Launcher updates arrive inside the author's own launcher, so no S.B.T update is needed for those alone; a new author side file is added in a later S.B.T update inside that author's section as an optional download.
+- **Online section removed (Ad direction)**: the SBT Online section is gone from the launcher and from the F12 menu — no server entry and no Story Mode/Online choice in SBT, and Oden's section no longer presents an online feature. Oden's own app remains installable and openable from his author section unchanged; author packs and hashes are untouched.
+- **Handling launcher opens**: Open app now also finds мoaaтн's Handling.exe beside Handling.asi in the mods folder.
+- **Mods packs on v0.1.16**: the four mods packs are attached to the v0.1.16 release (same verified archives/hashes as v0.1.15) and the launcher downloads them from v0.1.16. Speedometer 1.2 is staged but not yet included: its archive layout changed (`mods/0_modsdk…`), so it needs a backend install mapping plus a Windows test before it replaces the current speedometer download.
+- Settings, saves, mods, shader cache, and game files are preserved. F9/F10 size and layout unchanged. No preset/default change, no FPS claim.
+
 ## 0.1.15
 
 - **Settings organization (video parity, SBT identity)**: the six sections Graphics / Display / Controls / Game / Launcher / Advanced now each carry a clear one-line description under the tabs (Arabic included), mapping presets (Max FPS to Quality, or Custom), screen, input, game, launcher and advanced settings. No setting, preset or default changed.

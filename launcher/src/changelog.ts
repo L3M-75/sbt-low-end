@@ -8,6 +8,19 @@ export interface ReleaseEntry {
 
 export const releaseHistory: ReleaseEntry[] = [
   {
+    version: '0.1.16',
+    en: [
+      'Each author his own section: the main button installs only that author\'s launcher/app, and side files are optional downloads with their own buttons inside his section (мoaaтн: speedometer, activity status, repair).',
+      'Launcher updates arrive inside the author\'s own launcher; a new side file is added in a later S.B.T update as an optional download. No preset or default changed.',
+      'The Online section was removed from the launcher and the F12 menu: no server entry and no Story Mode/Online choice in S.B.T. Oden\'s own app stays in his section unchanged.',
+    ],
+    ar: [
+      'كل صاحب مود له قسمه لحاله: الزر الرئيسي يثبّت لانشر/تطبيق صاحب المود بس، والملفات الجانبية اختيارية كل ملف بزر لحاله داخل قسمه (мoaaтн: عدّاد السرعة، حالة النشاط، الإصلاح).',
+      'تحديث اللانشر يوصلك داخل لانشر صاحبه نفسه، والملف الجانبي الجديد ينضاف في تحديث S.B.T الجاي كتنزيل اختياري. ما تغيّر أي preset أو إعداد افتراضي.',
+      'قسم الأونلاين انحذف من المشغّل ومن قائمة F12: ما عاد فيه اختيار سيرفر أو Story Mode/Online داخل S.B.T، وتطبيق Oden باقي في قسمه مثل ما هو.',
+    ],
+  },
+  {
     version: '0.1.15',
     en: [
       'Settings sections Graphics / Display / Controls / Game / Launcher / Advanced each carry a clear description. No setting or preset changed.',

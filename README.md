@@ -166,6 +166,9 @@ To import LarpCity saves, open **Saves**. The launcher backs up your current S.B
 
 ### Mods
 
+Each mod author has his own section on the Mods page. The main button installs only that author's launcher/app; side files are optional downloads inside the same author's section, each with its own button, and are never bundled into the main button. Launcher updates arrive inside the author's own launcher. كل صاحب مود له قسمه لحاله: الزر الرئيسي يثبّت لانشر/تطبيق صاحب المود بس، والملفات الجانبية اختيارية كل ملف بزر لحاله داخل قسمه. There is no Online section in S.B.T: no server entry and no Story Mode/Online choice in the launcher or the F12 menu. قسم الأونلاين محذوف من S.B.T.
+
+
 Open **Mods → Folders** in the launcher and select **Open folder**. Copy trusted `.dll` or `.asi` files directly into the `mods` folder beside `sbt.exe`. Return to the launcher to refresh the list. Mods can access your files and run code on your PC.
 
 Close the game before switching mods on or off. The next launch uses the enabled files. Check **System → Logs** for load errors. The optional extra folder is searched first. Duplicate names can be skipped, and ViceHook manages nearby ASI files.

@@ -6,7 +6,7 @@ import { frameGenProvider, launchHook, runtimePlan, vendor, warnNeuralRendering 
 
 registerHooks({
   resolve(specifier, context, next) {
-    return next(/^(\.\/locales\/|\.\/(controls|ui|i18n|mods-catalog|online)$)/.test(specifier) ? specifier + '.ts' : specifier, context)
+    return next(/^(\.\/locales\/|\.\/(controls|ui|i18n|mods-catalog)$)/.test(specifier) ? specifier + '.ts' : specifier, context)
   },
 })
 const { renderMods } = await import('../src/mods.ts')
@@ -209,7 +209,9 @@ test('Mods catalog credits gallery authors and only toggles installed files', as
   assert.equal(catalogMatch(speedo, [{ name: 'other.dll' }]), undefined)
   await setLanguage('ar', null)
   const html = renderMods(fixture(), '', false, false)
-  assert.ok(html.includes('Story Mode') && html.includes('sbt-online-server'))
+  assert.doesNotMatch(html, /Story Mode|sbt-online|online-mode|الأونلاين/)
+  assert.ok(!MODS_CATALOG.flatMap(m => m.features).some(f => f.id === 'oden-online'))
+  assert.doesNotMatch(MODS_CATALOG[0].description, /online/i)
   assert.ok(html.includes('قائمة المودات') && /Oden/.test(html) && /Ryū/.test(html) && html.includes('mods-import'))
   await setLanguage('en', null)
 })
@@ -228,7 +230,7 @@ test('installed hub mods show Open instead of install again', async () => {
 test('mods page has per-author cards, add-own, and DLL/ASI sections', () => {
   const html = renderMods(fixture(), '', false, false)
   assert.equal((html.match(/class="author-card"/g) ?? []).length, 4)
-  assert.ok(html.includes('Install now'))
+  assert.ok(html.includes('Install Oden app'))
   assert.doesNotMatch(html, /Unified mod|SBT mod guide/)
   assert.match(html, /status-pill is-missing/)
   const catalog = html.indexOf('class="mods-catalog"')
@@ -262,7 +264,48 @@ test('mods page shows per-author install cards, no unified presentation', async 
   await setLanguage('en')
   const html = renderMods(fixture(), 'other', false, false)
   for (const name of ['Oden', 'мoaaтн', 'Mohammed', 'Ryū']) assert.ok(html.includes(name), name)
-  assert.match(html, /Install now — Oden mod/)
+  assert.match(html, /Install Oden app/)
   assert.match(html, /data-action="mods-install" data-feature="mohammed-merged"/)
   assert.doesNotMatch(html, /Unified mod|SBT mod guide|Install all/)
+})
+
+test('each author has his own section; main button is launcher-only, side files optional', async () => {
+  await setLanguage('en')
+  const html = renderMods(fixture(), '', false, false)
+  for (const id of ['oden', 'moaath', 'mohammed', 'meerab'])
+    assert.ok(html.includes(`data-author-section="${id}"`), id)
+  // Main buttons: exactly one per author, launcher/app feature only.
+  const main = [...html.matchAll(/data-action="mods-install" data-feature="([^"]+)" data-install-scope="launcher-only"/g)].map(m => m[1])
+  assert.deepEqual(main, ['oden-arabic-menu', 'moaath-handling', 'mohammed-merged', 'meerab-hub'])
+  assert.match(html, /Install мoaaтн launcher/)
+  assert.match(html, /Install Mohammed 𓂃 ☁ ⋆ app/)
+  assert.match(html, /Install Ryū \(معراب\) app/)
+  // Side files: only мoaaтн's real separate files, each its own button.
+  const side = [...html.matchAll(/data-action="mods-install" data-feature="([^"]+)" data-install-scope="optional-side-file"/g)].map(m => m[1])
+  assert.deepEqual(side, ['moaath-speedometer', 'moaath-rpc', 'moaath-modsdk'])
+  assert.equal((html.match(/Optional side files/g) ?? []).length, 1)
+  // No side file is bundled into a main button, and hub-inside features
+  // get no invented separate download.
+  for (const id of side) assert.ok(!main.includes(id), id)
+  for (const id of ['oden-fg', 'oden-map', 'meerab-homestead', 'mohammed-cars'])
+    assert.doesNotMatch(html, new RegExp(`data-action="mods-install" data-feature="${id}"`))
+  assert.match(html, /Everything else from Oden is inside his app/)
+  assert.match(html, /side files are optional downloads you may install or skip/)
+  assert.match(html, /Launcher updates arrive inside the author/)
+})
+
+test('author sections state the rule in Arabic and side files show installed state', async () => {
+  await setLanguage('ar', null)
+  const list = { ...fixture(), mods: [{ name: 'vi_rpc.asi', enabled: true, path: 'mods/vi_rpc.asi', folder: 'mods' }],
+    community: [{ feature: 'moaath-modsdk', path: 'mods/community/moaath-modsdk/moaath-modsdk.rar', kind: 'archive' }] }
+  const html = renderMods(list, '', false, false)
+  assert.ok(html.includes('كل صاحب مود له قسمه لحاله'))
+  assert.ok(html.includes('الملفات الجانبية اختيارية'))
+  assert.match(html, /تثبيت لانشر/)
+  assert.match(html, /تثبيت تطبيق .?Oden/)
+  assert.match(html, /باقي أشياء .?Oden.? داخل تطبيقه نفسه/)
+  // Installed side files still offer their own button (reinstall/repair).
+  assert.match(html, /data-feature="moaath-rpc" data-install-scope="optional-side-file"/)
+  assert.match(html, /data-feature="moaath-modsdk" data-install-scope="optional-side-file"/)
+  await setLanguage('en', null)
 })

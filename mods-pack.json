@@ -1,7 +1,7 @@
 {
   "pack": "per-author",
-  "version": "0.1.8",
-  "note": "Community mods, authors credited, permission confirmed by Ad 2026-12-24. Downloaded by launcher on demand; not in installer.",
+  "version": "0.1.16",
+  "note": "Community mods, authors credited, permission confirmed by Ad 2026-12-24. Downloaded by launcher on demand from the v0.1.16 release; not in installer. Each author has his own section: main button installs only his launcher/app, side files are optional individual downloads. Speedometer 1.2 staged, not yet included (archive layout changed to mods/0_modsdk; needs backend mapping + Windows test).",
   "mods": [
     {
       "file": "moaath-vi_rpc.zip",
@@ -42,7 +42,7 @@
     {
       "file": "oden-hub.zip",
       "author": "Oden",
-      "name": "Oden hub (Arabic+menu, online, FG, map, wrestling)",
+      "name": "Oden hub (Arabic+menu, FG, map, wrestling)",
       "source": "Sawalftech — #مودات-وادوات-oden",
       "galleryDate": "2026-12-15",
       "size": 89557123,
