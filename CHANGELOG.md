@@ -1,11 +1,5 @@
 # Changelog
 
-## 0.1.19
-
-- **Compile fix, ships the 0.1.18 work**: v0.1.18 failed to compile on GitHub Actions (anyhow `Context` applied to a `Result<_, anyhow::Error>` in the mods-migration quarantine path), so it never produced an installer. Fixed by attaching the context to the error itself; an unused-`mut` warning in the migration scan is also fixed. Everything listed under 0.1.18 below — maximized layout fix, SBT dark/red identity, bigger controls, old-mods clean-reinstall migration — ships in v0.1.19. The one-time migration flag keeps its 0.1.18 name, so it still runs exactly once for everyone.
-- **Mods packs on v0.1.19**: the four mods packs are attached to the v0.1.19 release (same verified archives/hashes) and the launcher downloads them from v0.1.19. Speedometer 1.2 still staged, not included.
-- Settings, saves, mods, shader cache, and game files are preserved. No setting, preset value or default changed; F9/F10 untouched. No FPS claim.
-
 ## 0.1.18
 
 - **Maximized layout fixed (Ad video report)**: at full screen the settings section links stacked vertically in a huge empty area, search/profile floated under them, rows stretched full width and the info card squeezed at the edge. Root cause: the old shell CSS turns categories into a vertical sidebar column and only restores a row under 1180px; the new frame had not pinned flex-direction. Now section links are always one horizontal row with Find a setting + profile on the same line right, content is capped and centered (1560px) so rows keep their proportions at 1920x1080 and 2560x1440, the info/VRAM card stays a fixed 320px right column, and the bottom bar stays pinned. Windowed sizes keep the same arrangement.

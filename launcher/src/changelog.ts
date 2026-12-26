@@ -8,23 +8,6 @@ export interface ReleaseEntry {
 
 export const releaseHistory: ReleaseEntry[] = [
   {
-    version: '0.1.19',
-    en: [
-      'Build fix: v0.1.18 failed to compile, so everything below ships in v0.1.19.',
-      'Maximized layout fixed: section links stay one horizontal row with search and profile on the same line, content is capped and centered on large screens, and the VRAM + info card stays a fixed right column.',
-      'SBT dark/red colors from the old board, with the layout and sizing from the video: active tab, active preset, Series pills, PLAY and the big Install now button use the SBT red accent.',
-      'Old mods clean-reinstall: on first launch, catalog mods installed by old versions are cleaned and reinstalled correctly so they show Installed; your own mods, saves and settings are never touched, and any failure restores the old files.',
-      'Bigger, clearer type and controls: labels, preset cards, steppers, toggles and the info card are easier to read and hit. No setting or preset changed.',
-    ],
-    ar: [
-      'إصلاح بناء: v0.1.18 ما اكتمل بناؤه، فكل اللي تحت وصل في v0.1.19.',
-      'انصلح انكسار الواجهة عند تكبير النافذة: أقسام الإعدادات صف أفقي واحد دائمًا والبحث والبروفايل على نفس السطر، والمحتوى محصور ومتوسّط في الشاشات الكبيرة، وبطاقة VRAM والشرح ثابتة يمين.',
-      'الألوان ألوان SBT الداكنة/الحمراء من البورد القديم، والشكل والمقاسات نفس الفيديو: التبويب المفعّل والبريست المفعّل وSeries وPLAY وزر «تثبيت الآن» الكبير بالأحمر حق SBT.',
-      'تنظيف المودات القديمة وإعادة تثبيتها: أول تشغيل ينظّف مودات الكتالوج المثبتة من نسخ قديمة ويعيد تثبيتها صح عشان تظهر «مثبتة»؛ موداتك الخاصة وحفظك وإعداداتك ما تنلمس، وإذا فشل شيء ترجع ملفاتك القديمة.',
-      'خطوط وخيارات أكبر وأوضح: العناوين والبريستات والأسهم والمفاتيح وبطاقة الشرح أسهل في القراءة والضغط. ما تغيّر أي إعداد أو preset.',
-    ],
-  },
-  {
     version: '0.1.18',
     en: [
       'Maximized layout fixed: section links stay one horizontal row with search and profile on the same line, content is capped and centered on large screens, and the VRAM + info card stays a fixed right column.',

@@ -1,7 +1,7 @@
 {
   "pack": "per-author",
-  "version": "0.1.19",
-  "note": "Community mods, authors credited, permission confirmed by Ad 2026-12-24. Downloaded by launcher on demand from the v0.1.19 release; not in installer. Each author has his own section: main button installs only his launcher/app, side files are optional individual downloads. Speedometer 1.2 staged, not yet included (archive layout changed to mods/0_modsdk; needs backend mapping + Windows test).",
+  "version": "0.1.18",
+  "note": "Community mods, authors credited, permission confirmed by Ad 2026-12-24. Downloaded by launcher on demand from the v0.1.18 release; not in installer. Each author has his own section: main button installs only his launcher/app, side files are optional individual downloads. Speedometer 1.2 staged, not yet included (archive layout changed to mods/0_modsdk; needs backend mapping + Windows test).",
   "mods": [
     {
       "file": "moaath-vi_rpc.zip",
