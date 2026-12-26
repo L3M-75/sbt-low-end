@@ -62,6 +62,21 @@ export function buildBenchmarkReport(snapshot: BenchmarkSnapshot): string {
       ? hw.additionalAdapters.map(a => `Additional adapter: ${clean(a.gpu)} (${gib(a.vramBytes)}, driver ${clean(a.driverVersion)})`)
       : ['Additional adapters: none reported']),
     '',
+    '[Hardware support]',
+    // Spec §15: clear unsupported/below-floor reporting, measurement only.
+    hw?.vramBytes ? (hw.vramBytes >= 8 * 2 ** 30
+      ? 'VRAM floor: at or above the 8 GiB supported floor.'
+      : 'VRAM floor: below the 8 GiB supported floor; Ultra Low / Safe presets and a benchmark report are recommended.')
+      : 'VRAM floor: unknown (GPU not detected yet).',
+    hw?.ramBytes ? (hw.ramBytes >= 16 * 2 ** 30
+      ? 'System RAM: 16 GiB or more.'
+      : 'System RAM: below 16 GiB; shader preparation and streaming compete for memory, keep other apps closed.')
+      : 'System RAM: unknown.',
+    hw?.logicalCores ? (hw.logicalCores >= 4
+      ? 'CPU threads: 4 or more logical threads.'
+      : 'CPU threads: below 4 logical threads; expect CPU-bound frame pacing.')
+      : 'CPU threads: unknown.',
+    '',
     '[Preset]',
     `Active preset: ${clean(snapshot.preset ?? 'Custom')}`,
     `Recommended preset: ${clean(snapshot.recommendedPreset)}`,
@@ -123,6 +138,9 @@ export function buildBenchmarkReport(snapshot: BenchmarkSnapshot): string {
       `Measured present time: ${pacing.measuredSeconds.toFixed(1)} s`,
       `Severe hitch windows (longest frame > 100 ms): ${pacing.severeHitchWindows} (${pacing.severeHitchRatePercent.toFixed(1)}% of windows)`,
       `Window FPS range estimate: ${pacing.fpsRangeEstimate[0].toFixed(1)}-${pacing.fpsRangeEstimate[1].toFixed(1)} FPS`,
+      `Median window FPS: ${pacing.medianFps.toFixed(1)}`,
+      `Windows below 30 FPS: ${pacing.below30FpsWindowRatePercent.toFixed(1)}%, below 60 FPS: ${pacing.below60FpsWindowRatePercent.toFixed(1)}%`,
+      `Hitch windows per measured minute: ${pacing.hitchWindowsPerMinute.toFixed(2)}`,
     )
   } else {
     lines.push('No present-interval windows yet (play first, then copy this report again)')
@@ -141,6 +159,15 @@ export function buildBenchmarkReport(snapshot: BenchmarkSnapshot): string {
       `Skipped: ${shaders.skipped ?? 'unknown'}`,
       `Completion: ${shaders.done != null && shaders.total > 0 ? (100 * shaders.done / shaders.total).toFixed(1) + '%' : 'unknown'}${shaders.done != null ? ` (${Math.max(0, shaders.total - shaders.done)} remaining)` : ''}`,
       shaders.skipped ? 'Health: skipped entries present; Safe Mode + log helps isolate.' : 'Health: no skipped entries reported.',
+      // Spec §10: cache verdict from measured hit/skipped rates only.
+      shaders.cached != null && shaders.total > 0
+        ? (100 * shaders.cached / shaders.total >= 90
+          ? 'Cache verdict: warm cache (hit ratio 90% or more); startup should be at its fastest.'
+          : 'Cache verdict: cache still warming (hit ratio below 90%); repeat after a full preparation before judging startup time.')
+        : 'Cache verdict: hit ratio unknown.',
+      shaders.skipped != null && shaders.total > 0
+        ? `Skipped rate: ${(100 * shaders.skipped / shaders.total).toFixed(2)}% of entries.`
+        : 'Skipped rate: unknown.',
     )
   } else {
     lines.push('No shader preparation stats yet this session')

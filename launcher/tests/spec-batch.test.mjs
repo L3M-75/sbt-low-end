@@ -11,7 +11,7 @@ const modsCss = read('../src/mods.css')
 
 test('launcher does not poll settings.ini while playing, hidden, or unfocused', () => {
   assert.match(main, /document\.hidden \|\| !document\.hasFocus\(\) \|\| state\.process\?\.active/)
-  assert.match(main, /document\.hidden \|\| !state\.process\?\.active/)
+  assert.match(main, /document\.hidden \|\| !document\.hasFocus\(\) \|\| !state\.process\?\.active/)
 })
 
 test('benchmark report includes system RAM and VRAM load verdict', () => {
@@ -33,4 +33,13 @@ test('mod install shows progress bar with stage and percent', () => {
   assert.match(modsPage, /mods-progress/)
   assert.match(modsCss, /prefers-reduced-motion: reduce/)
   assert.match(modsCss, /\.author-cards \{ grid-template-columns: repeat\(auto-fit/)
+})
+
+test('benchmark report includes hardware support, pacing targets, cache verdict', () => {
+  assert.match(benchmark, /\[Hardware support\]/)
+  assert.match(benchmark, /below the 8 GiB supported floor/)
+  assert.match(benchmark, /Windows below 30 FPS:/)
+  assert.match(benchmark, /Hitch windows per measured minute:/)
+  assert.match(benchmark, /Cache verdict: warm cache/)
+  assert.match(main, /!document\.hasFocus\(\) \|\| !state\.process\?\.active/)
 })

@@ -500,6 +500,8 @@ function wireEvents(): void {
   window.addEventListener('focus', () => {
     if (state.tab === 'Mods') void refreshMods()
     void refreshSettings()
+    updateTopbarLiveChip()
+    updateShaderDrawer()
   })
 
   window.setInterval(() => {
@@ -513,7 +515,7 @@ function wireEvents(): void {
   }, 2500)
 
   window.setInterval(() => {
-    if (document.hidden || !state.process?.active || !state.telemetry.startedAt) return
+    if (document.hidden || !document.hasFocus() || !state.process?.active || !state.telemetry.startedAt) return
     updateTopbarLiveChip()
     updateShaderDrawer()
   }, 1000)

@@ -8,6 +8,21 @@ export interface ReleaseEntry {
 
 export const releaseHistory: ReleaseEntry[] = [
   {
+    version: '0.1.20',
+    en: [
+      'Spec batch: benchmark report adds median window FPS, windows below 30/60 FPS, and hitch windows per minute.',
+      'Clear hardware support lines: VRAM vs the 8 GiB floor, RAM below 16 GiB warning, CPU threads, plus a warm/still-warming shader cache verdict.',
+      'Lower launcher resource use while you play: live chip stops updating while unfocused and refreshes on return.',
+      'No setting or preset changed; F9/F10 untouched.',
+    ],
+    ar: [
+      'دفعة بنود: تقرير القياس صار يوضح FPS الوسيط ونسبة النوافذ تحت 30/60 FPS وعدد التقطيعات بالدقيقة.',
+      'حكم واضح على العتاد: VRAM مقابل حد 8GB، تحذير إذا RAM أقل من 16GB، خيوط المعالج، وحالة كاش الشيدر دافئ أو لسه يسخّن.',
+      'استهلاك أقل للمشغّل أثناء اللعب: المؤشر الحي يوقف التحديث إذا النافذة غير مفعّلة ويتحدّث أول ما ترجع.',
+      'ما تغيّر أي إعداد أو preset، وF9/F10 مثل ما هي.',
+    ],
+  },
+  {
     version: '0.1.19',
     en: [
       'Lower resource use: the launcher stops polling settings.ini from disk while you play, while hidden, or while unfocused, so it does not compete with the game; refocus refreshes immediately.',

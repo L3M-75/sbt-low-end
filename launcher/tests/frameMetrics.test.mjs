@@ -61,3 +61,23 @@ test('frame pacing summary reports 0.1% low estimate and hitch rate', () => {
   assert.equal(pacing.hitchWindowRatePercent, 1)
   assert.ok(pacing.stdDevMs > 0)
 })
+
+test('frame pacing summary reports target rates and hitches per minute', () => {
+  const windows = [
+    { frames: 60, frameMs: 1000 / 60, medianMs: null, longestMs: 20 },
+    { frames: 30, frameMs: 1000 / 30, medianMs: null, longestMs: 80 },
+    { frames: 20, frameMs: 50, medianMs: null, longestMs: 120 },
+  ]
+  const summary = summarizeFramePacing(windows)
+  assert.ok(Math.abs(summary.medianFps - 30) < 0.01)
+  assert.ok(Math.abs(summary.below30FpsWindowRatePercent - 100 / 3) < 0.01)
+  assert.ok(Math.abs(summary.below60FpsWindowRatePercent - 200 / 3) < 0.01)
+  // 2 hitch windows over (1000+1000+1000) ms measured = 40/min.
+  assert.ok(Math.abs(summary.hitchWindowsPerMinute - 40) < 0.01)
+})
+
+test('frame window ring stays bounded without copying', () => {
+  const stats = session()
+  for (let i = 0; i < 700; i++) updateFrameMetrics(stats, report(60, 1000000))
+  assert.equal(stats.frameWindows.length, 600)
+})

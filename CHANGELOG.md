@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.20
+
+- **Spec batch — frame pacing targets (spec §7)**: benchmark report adds median window FPS, % of windows below 30/60 FPS, and hitch windows per measured minute, so a preset can be judged against a target instead of averages alone. Measurement only.
+- **Hardware support reporting (spec §15/§3)**: benchmark report now states clearly whether VRAM is at/above the 8 GiB supported floor, whether system RAM is below 16 GiB (shader preparation/streaming compete for memory), and whether CPU threads are below 4 — unknown values are reported as unknown, never guessed.
+- **Shader cache verdict (spec §10)**: report adds a warm/still-warming cache verdict from the measured hit ratio (90%+) and the skipped-entry rate, so startup time is not judged on a cold cache.
+- **Launcher resource use**: the 1 s live chip/shader drawer no longer update the DOM while the launcher is unfocused (the game has focus), refreshing immediately on refocus; frame-window samples use an in-place bounded ring instead of copying a 600-entry array per sample. No preset/default change.
+- **Mods packs on v0.1.20**: the four mods packs are attached to the v0.1.20 release (same verified archives/hashes) and the launcher downloads them from v0.1.20. Speedometer 1.2 still staged, not included.
+- Settings, saves, mods, shader cache, and game files are preserved. F9/F10 untouched. No FPS claim.
+
 ## 0.1.19
 
 - **Spec batch — resource use (Ad direction)**: the launcher no longer polls settings.ini from disk every 2.5 s while the game is running, the window is hidden, or it is unfocused, and the 1 s live chip stops while hidden — the launcher stops competing with the game for CPU/disk; returning focus refreshes immediately. Measurement only otherwise; no preset/default change.

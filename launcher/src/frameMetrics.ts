@@ -21,7 +21,10 @@ export function updateFrameMetrics(stats: LiveTelemetry, text: string): boolean 
       medianMs: median ? Number(median[1]) : null,
       longestMs: longest ? Number(longest[1]) : null,
     }
-    stats.frameWindows = [...(stats.frameWindows ?? []), sample].slice(-MAX_WINDOWS)
+    // In-place ring: no fresh 600-entry array copy per sample (spec §3).
+    const windows = stats.frameWindows ?? (stats.frameWindows = [])
+    windows.push(sample)
+    if (windows.length > MAX_WINDOWS) windows.splice(0, windows.length - MAX_WINDOWS)
     return true
   }
 
@@ -67,6 +70,13 @@ export interface FramePacingSummary {
   severeHitchWindows: number
   severeHitchRatePercent: number
   fpsRangeEstimate: [number, number]
+  /** 1000 / median window frame time. */
+  medianFps: number
+  /** % of windows averaging below 30 / 60 FPS (spec §7 targets). */
+  below30FpsWindowRatePercent: number
+  below60FpsWindowRatePercent: number
+  /** Hitch windows per measured minute; 0 when nothing measured. */
+  hitchWindowsPerMinute: number
 }
 
 function percentile(sorted: number[], q: number): number {
@@ -112,5 +122,9 @@ export function summarizeFramePacing(windows: FrameWindowSample[] | undefined): 
     severeHitchWindows: valid.filter(w => (w.longestMs ?? 0) > 100).length,
     severeHitchRatePercent: 100 * valid.filter(w => (w.longestMs ?? 0) > 100).length / valid.length,
     fpsRangeEstimate: [1000 / sorted[sorted.length - 1], 1000 / sorted[0]],
+    medianFps: 1000 / median,
+    below30FpsWindowRatePercent: 100 * valid.filter(w => w.frameMs > 1000 / 30).length / valid.length,
+    below60FpsWindowRatePercent: 100 * valid.filter(w => w.frameMs > 1000 / 60).length / valid.length,
+    hitchWindowsPerMinute: totalMs > 0 ? hitchWindows * 60000 / totalMs : 0,
   }
 }
