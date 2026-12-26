@@ -67,7 +67,7 @@ test('each editable launcher, title, path and binding setting has exactly one se
   const expected = [
     ...[...launchFields, ...pathFields, ...definitions].map(f => f.key),
     ...actions, ...Object.keys(bindingDefaults),
-    'theme', 'palette', 'language', 'uiScale', 'version', 'experimental', 'keybinds', 'preset', 'driverProfile',
+    'theme', 'palette', 'language', 'uiScale', 'version', 'experimental', 'keybinds', 'driverProfile',
     'rememberWindowState', 'desktopShortcut',
   ]
   const keys = sections.flatMap(s => s.keys)
@@ -403,13 +403,14 @@ test('a malformed bindings file can be reset after confirmation, preserving the 
   assert.deepEqual(calls, [['Keybinds reset', true, 'broken']])
 })
 
-test('picker labels reflect controller events and TAA flags, and preset help describes its scope', async () => {
+test('picker labels reflect controller events and TAA flags, and quick-settings preset help is gone', async () => {
   const { settingCopy } = await import('../src/pages/settings/copy.ts')
   assert.deepEqual(sprintModeOptions.map(({ value, label }) => [value, label]),
     [['tap', 'Tap A'], ['holda', 'Hold A'], ['click', 'Click LS'], ['hold', 'Hold LS']])
   assert.deepEqual(segmentedTitleControls.taa.map(({ value, label }) => [value, label]),
     [['default', 'Auto'], ['0', 'Off'], ['1', 'On'], ['2', 'On (alternate)']])
-  assert.match(settingCopy.preset.description, /console profile.*output resolution.*upscaling.*frame generation.*textures.*draw distance.*density.*frame cap.*except frame generation shows Custom/i)
+  assert.equal(settingCopy.preset, undefined)
+  assert.equal(settingCopy.console.label, 'Console quality')
   assert.equal(settingCopy.rain_fix.label, 'Rain fix override (F10)')
   assert.match(settingCopy.sync_interval.description, /limit is off/)
   assert.match(settingCopy.sprintMode.description, /controller layout/)

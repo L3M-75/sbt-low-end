@@ -872,7 +872,7 @@ pub fn import_file(config: &Config, source: &Path) -> Result<PathBuf> {
 /// are allowlisted here; Discord CDN links are never used. The pack is
 /// cached beside the mods folder and reused after hash verification.
 const MODS_PACK_BASE: &str =
-    "https://github.com/L3M-75/sbt-low-end/releases/download/v0.1.16/";
+    "https://github.com/L3M-75/sbt-low-end/releases/download/v0.1.17/";
 struct CatalogInstall { pack: &'static str, pack_sha256: &'static str, archive: &'static str, sha256: &'static str }
 fn catalog_install(feature: &str) -> Option<CatalogInstall> {
     // Mirrors mods-pack.json (author, gallery source, date, size, hash).

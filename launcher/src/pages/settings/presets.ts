@@ -1,6 +1,5 @@
 import { icons, launchFields } from '../../controls'
-import { activeConsoleProfile, gpuWarnings, needsMoreVram, graphicsPresets, matchesPreset, presetHistory, recommendedPreset } from '../../graphics-presets'
-import { settingCopy } from './copy'
+import { activeConsoleProfile, needsMoreVram, presetHistory } from '../../graphics-presets'
 import { t } from '../../i18n'
 import { getFieldDimState, isBusyProcess, isNvidiaGpu, renderSegmentedHtml, runtimeInstallStatus, selectedFrameGenProvider, settingValue, tx } from '../../render'
 import { state } from '../../state'
@@ -64,24 +63,3 @@ function renderDlssRuntimeCallouts(): string {
 }
 
 export { renderDlssRuntimeCallouts }
-
-export function renderPresetRow(): string {
-  const presets = graphicsPresets()
-  const current = presets.find(matchesPreset)
-  const history = presetHistory(current?.id)
-  const reset = presets.find(item => item.id === history?.id) ?? presets.find(item => item.id === 'balanced')!
-  const recommended = recommendedPreset()
-  const pending = state.hardwarePending || !state.settingsLoaded
-  const buttons = presets.map(item => `<button type="button" class="seg-btn" role="radio" id="graphics-${item.id}"
-    data-action="graphics-preset" data-profile="${item.id}" title="${tx(item.hint)}" aria-checked="${item === current}"
-    tabindex="${item === (current ?? reset) ? 0 : -1}"${pending ? ' disabled' : ''}>${tx(item.label)}${item.id === recommended?.id ? ` · ${tx('Recommended')}` : ''}</button>`).join('')
-  const warnings = gpuWarnings().map(warning => `<p class="setting-desc preset-warning" role="note">${tx(warning)}</p>`).join('')
-  return `<div class="setting-row" data-row-key="preset">
-    <div class="setting-info"><span class="setting-label">${tx('Quality preset')}</span>
-      <p class="setting-desc">${tx(settingCopy.preset.description!)}</p>${warnings}</div>
-    <div class="setting-control-cell">
-      ${history?.undo ? `<button type="button" class="link-btn" data-action="undo-preset">${tx('Undo')}</button>` : ''}
-      <button class="revert-btn" data-action="graphics-preset" data-profile="balanced"${pending ? ' disabled' : ''}>${tx('Default')}</button>
-      <div class="segmented preset-segmented" role="radiogroup" aria-label="${tx('Quality preset')}">${buttons}</div>
-    </div></div>`
-}

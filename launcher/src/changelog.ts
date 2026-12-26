@@ -8,6 +8,19 @@ export interface ReleaseEntry {
 
 export const releaseHistory: ReleaseEntry[] = [
   {
+    version: '0.1.17',
+    en: [
+      'New launcher frame: SETTINGS / SAVES / MODS / SYSTEM tab bar with a yellow active tab, angled preset strip, setting rows with VRAM + info card on the right, and the big PLAY block in the bottom bar. The old sidebar is gone; no setting or preset changed.',
+      'The shortcut/quick-settings panel is deleted completely; that area is now the preset strip plus setting rows and the info card. Top-right support is Support SBT (Ko-fi).',
+      'Mods installed state is exact: Installed only when that author\'s own launcher/app file is really there; otherwise Not installed with a big yellow Install now button, then Open app after installing.',
+    ],
+    ar: [
+      'واجهة جديدة للمشغّل: شريط SETTINGS وSAVES وMODS وSYSTEM والتبويب المفعّل أصفر، صف بريستات مائل، صفوف إعدادات وبطاقة VRAM وشرح الخيار على اليمين، وزر PLAY الكبير في الشريط السفلي. الشريط الجانبي القديم انحذف، وما تغيّر أي إعداد أو preset.',
+      'الإعدادات المختصرة انحذفت كاملة، وصار مكانها صف البريستات وصفوف الإعدادات وبطاقة الشرح. زر الدعم فوق على اليمين صار «دعم SBT».',
+      'حالة تثبيت المودات صارت دقيقة: «مثبّتة» بس إذا ملف لانشر صاحب المود موجود فعلًا، وغير المثبّت يظهر «غير مثبّتة» مع زر «تثبيت الآن» أصفر كبير، وبعد التثبيت يصير «فتح التطبيق».',
+    ],
+  },
+  {
     version: '0.1.16',
     en: [
       'Each author his own section: the main button installs only that author\'s launcher/app, and side files are optional downloads with their own buttons inside his section (мoaaтн: speedometer, activity status, repair).',

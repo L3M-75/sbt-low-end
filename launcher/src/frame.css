@@ -1,0 +1,547 @@
+/* 0.1.17 frame: flat charcoal window, yellow accent, top tab bar.
+   Imported last so it overrides the old sidebar/red shell everywhere.
+   Layout is LTR (dir=ltr on .frame-shell); Arabic copy keeps its own
+   bidi direction inside paragraphs via unicode-bidi: plaintext. */
+
+.frame-shell {
+  --bg: #1b1b1b;
+  --bg-elevated: #202020;
+  --surface: #2a2a2a;
+  --surface-hover: #333333;
+  --border: #3a3a3a;
+  --border-strong: #4a4a4a;
+  --fg: #f2f2f2;
+  --fg-muted: #b5b5b5;
+  --fg-subtle: #8f8f8f;
+  --accent: #ffd400;
+  --accent-fg: #141414;
+  --line: #333333;
+  --frame: #1b1b1b;
+  --r: 6px;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: #1b1b1b;
+  color: var(--fg);
+  font-size: 14px;
+  overflow: hidden;
+}
+.frame-shell p, .frame-shell .mod-note, .frame-shell .setting-desc,
+.frame-shell .author-title p, .frame-shell .page-head p {
+  unicode-bidi: plaintext;
+  text-align: start;
+}
+
+/* ---------- Top bar ---------- */
+.frame-shell .topbar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  height: 46px;
+  padding: 0 8px 0 14px;
+  background: #161616;
+  border-bottom: 1px solid #2c2c2c;
+}
+.frame-shell .brand {
+  display: flex; align-items: center; gap: 8px; flex: none;
+}
+.frame-shell .brand-mark { width: 22px; height: 22px; border-radius: 4px; }
+.frame-shell .brand-text b {
+  font-size: 17px; font-weight: 900; font-style: italic; letter-spacing: .04em;
+}
+.frame-shell .top-nav { display: flex; align-items: center; gap: 4px; }
+.frame-shell .top-nav .nv {
+  position: relative;
+  border: 0; background: none; cursor: pointer;
+  color: #e8e8e8; font: inherit; font-size: 13px; font-weight: 800;
+  letter-spacing: .05em; padding: 6px 14px; border-radius: 5px;
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.frame-shell .top-nav .nv:hover { background: #262626; }
+.frame-shell .top-nav .nv[aria-selected="true"] {
+  background: var(--accent); color: #141414;
+}
+.frame-shell .top-nav .badge {
+  min-width: 16px; height: 16px; padding: 0 4px; border-radius: 999px;
+  background: var(--accent); color: #141414;
+  font-size: 10px; font-weight: 900; line-height: 16px; text-align: center;
+}
+.frame-shell .top-nav .nv[aria-selected="true"] .badge { background: #141414; color: var(--accent); }
+.frame-shell .top-utils {
+  margin-left: auto; display: flex; align-items: center; gap: 8px; min-width: 0;
+}
+.frame-shell .top-util, .frame-shell .rail-link.support-sbt {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: #262626; border: 1px solid #383838; border-radius: 5px;
+  color: #d8d8d8; font: inherit; font-size: 12px; font-weight: 600;
+  padding: 5px 10px; cursor: pointer; max-width: 220px;
+}
+.frame-shell .top-util:hover, .frame-shell .rail-link.support-sbt:hover { background: #303030; }
+.frame-shell .top-util svg, .frame-shell .rail-link-icon svg { width: 14px; height: 14px; flex: none; }
+.frame-shell #rail-game-path {
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.frame-shell .rail-link-text { display: inline-flex; gap: 6px; align-items: baseline; }
+.frame-shell .rail-link-text small { display: none; }
+.frame-shell .language-toggle {
+  display: inline-flex; background: #262626; border: 1px solid #383838;
+  border-radius: 5px; overflow: hidden;
+}
+.frame-shell .language-toggle button {
+  border: 0; background: none; color: #b5b5b5; font: inherit;
+  font-size: 12px; font-weight: 700; padding: 5px 10px; cursor: pointer;
+}
+.frame-shell .language-toggle button[aria-pressed="true"] {
+  background: var(--accent); color: #141414;
+}
+.frame-shell .win-controls { display: inline-flex; gap: 2px; margin-left: 4px; }
+.frame-shell .win-btn {
+  width: 38px; height: 30px; border: 0; border-radius: 4px;
+  background: none; color: #cfcfcf; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.frame-shell .win-btn:hover { background: #2e2e2e; }
+.frame-shell .win-btn.close:hover { background: #c42b1c; color: #fff; }
+.frame-shell .win-btn svg { width: 12px; height: 12px; }
+
+/* ---------- Body / canvas ---------- */
+.frame-shell .shell-main {
+  flex: 1; min-height: 0; display: flex; flex-direction: column;
+}
+.frame-shell .canvas { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; }
+.frame-shell .canvas-inner {
+  max-width: none; min-height: 100%;
+  padding: 12px 18px 18px;
+  display: flex; flex-direction: column; gap: 10px;
+}
+.frame-shell .notice {
+  border: 1px solid #7a3b2e; background: #2a1d1a; color: #e8d8d2;
+  border-radius: 5px; padding: 7px 12px; font-size: 12.5px; line-height: 1.45;
+}
+.frame-shell .notice.error { border-color: #8a3324; }
+.frame-shell .page-head {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  gap: 16px; margin: 2px 0 4px;
+}
+.frame-shell .page-head h1 {
+  font-size: 20px; font-weight: 800; font-style: italic; margin: 0 0 2px;
+}
+.frame-shell .page-head p { margin: 0; color: var(--fg-muted); font-size: 12.5px; }
+
+/* ---------- Buttons / controls ---------- */
+.frame-shell .btn {
+  background: #333333; border: 1px solid #454545; color: #f0f0f0;
+  border-radius: 5px; font: inherit; font-size: 13px; font-weight: 600;
+  padding: 7px 14px; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 7px;
+  white-space: nowrap;
+}
+.frame-shell .btn:hover:not(:disabled) { background: #3d3d3d; }
+.frame-shell .btn:disabled { opacity: .45; cursor: default; }
+.frame-shell .btn.ghost { background: #2a2a2a; }
+.frame-shell .btn.primary {
+  background: var(--accent); border-color: var(--accent); color: #141414; font-weight: 800;
+}
+.frame-shell .btn.sm { padding: 5px 10px; font-size: 12.5px; }
+.frame-shell .btn.install-now {
+  background: var(--accent); border-color: var(--accent); color: #141414;
+  font-size: 15px; font-weight: 900; padding: 11px 22px; border-radius: 6px;
+}
+.frame-shell .btn.install-now:hover:not(:disabled) { background: #ffe14d; }
+.frame-shell .btn.open-app {
+  background: #333333; border-color: #4a4a4a; color: #f0f0f0;
+  font-size: 14px; font-weight: 700; padding: 10px 20px;
+}
+.frame-shell .link-btn {
+  background: none; border: 0; color: var(--accent); font: inherit;
+  font-size: 12.5px; font-weight: 700; cursor: pointer; padding: 2px 4px;
+}
+.frame-shell .input, .frame-shell select, .frame-shell .dropdown-trigger {
+  background: #262626; border: 1px solid #3d3d3d; color: #f0f0f0;
+  border-radius: 5px; font: inherit; font-size: 13px; padding: 6px 10px;
+}
+.frame-shell .switch { position: relative; display: inline-flex; flex: none; }
+.frame-shell .switch input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+.frame-shell .switch-track {
+  width: 38px; height: 20px; border-radius: 999px; background: #454545;
+  transition: background .15s; pointer-events: none;
+}
+.frame-shell .switch-track::after {
+  content: ""; display: block; width: 16px; height: 16px; margin: 2px;
+  border-radius: 50%; background: #d8d8d8; transition: transform .15s;
+}
+.frame-shell .switch input:checked + .switch-track { background: var(--accent); }
+.frame-shell .switch input:checked + .switch-track::after {
+  transform: translateX(18px); background: #141414;
+}
+.frame-shell .switch input:disabled + .switch-track { opacity: .4; }
+.frame-shell input[type="range"] { accent-color: var(--accent); }
+.frame-shell kbd, .frame-shell .hotkey-badge {
+  background: #333; border: 1px solid #4a4a4a; border-bottom-width: 2px;
+  border-radius: 4px; padding: 0 5px; font-size: 11px; font-family: inherit;
+}
+
+/* ---------- Settings ---------- */
+.frame-shell .settings-shell { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+.frame-shell .settings-shell > .tabs {
+  display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+}
+.frame-shell .tab-track { position: relative; display: flex; gap: 16px; }
+.frame-shell .tab-track .ul { display: none; }
+.frame-shell .tab-track .tab {
+  border: 0; background: none; cursor: pointer; color: #b5b5b5;
+  font: inherit; font-size: 13px; font-weight: 600; padding: 4px 1px;
+  border-bottom: 2px solid transparent;
+}
+.frame-shell .tab-track .tab:hover { color: #fff; }
+.frame-shell .tab-track .tab[aria-selected="true"] {
+  color: #fff; border-bottom-color: var(--accent);
+}
+.frame-shell #section-tabs { padding: 8px 18px 0; }
+.frame-shell .settings-shell .grow { flex: 1; }
+.frame-shell .search-wrap { position: relative; display: inline-flex; align-items: center; }
+.frame-shell .search-wrap .input { width: 190px; padding-left: 28px; }
+.frame-shell .search-icon {
+  position: absolute; left: 8px; display: inline-flex; color: #8f8f8f; pointer-events: none;
+}
+.frame-shell .search-icon svg { width: 13px; height: 13px; }
+.frame-shell .search-clear {
+  position: absolute; right: 4px; border: 0; background: none; color: #b5b5b5;
+  cursor: pointer; display: inline-flex; padding: 3px;
+}
+.frame-shell .search-clear svg { width: 12px; height: 12px; }
+.frame-shell .pf {
+  background: #262626; border: 1px solid #3d3d3d; color: #f0f0f0;
+  border-radius: 5px; font: inherit; font-size: 12.5px; font-weight: 600;
+  padding: 6px 10px; cursor: pointer; display: inline-flex; gap: 6px; align-items: center;
+}
+.frame-shell .pf svg { width: 12px; height: 12px; }
+.frame-shell .settings-note { margin: 0; color: var(--fg-muted); font-size: 12.5px; }
+.frame-shell .preset-warning { color: #ffb454; font-size: 12.5px; margin: 2px 0; }
+
+/* Preset strip: one row of angled cards, active card yellow. */
+.frame-shell .looks {
+  display: flex; gap: 6px; padding: 2px 0 8px;
+  overflow-x: auto; scrollbar-width: thin;
+}
+.frame-shell .looks .look {
+  flex: 1 0 128px; min-height: 44px; text-align: left; cursor: pointer;
+  background: #333333; color: #e8e8e8; border: 0;
+  clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+  padding: 10px 18px 10px 20px;
+  display: flex; flex-direction: column; justify-content: center; gap: 1px;
+  font: inherit;
+}
+.frame-shell .looks .look:hover:not(:disabled) { background: #3e3e3e; }
+.frame-shell .looks .look[aria-checked="true"] { background: var(--accent); color: #141414; }
+.frame-shell .look-label {
+  font-size: 14.5px; font-weight: 800; font-style: italic; white-space: nowrap;
+  display: inline-flex; align-items: center; gap: 7px;
+}
+.frame-shell .look-hint { display: none; }
+.frame-shell .look-badge {
+  font-size: 9.5px; font-style: normal; font-weight: 800; letter-spacing: .04em;
+  background: #141414; color: var(--accent); border-radius: 3px; padding: 1px 5px;
+  white-space: nowrap;
+}
+.frame-shell .look[aria-checked="true"] .look-badge { background: #141414; color: var(--accent); }
+
+.frame-shell .settings-layout {
+  display: grid; grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 14px; align-items: start; min-height: 0;
+}
+.frame-shell .settings-content { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.frame-shell .settings-group { display: flex; flex-direction: column; gap: 4px; }
+.frame-shell .adv-section-title, .frame-shell .section-title {
+  font-size: 12px; font-weight: 800; letter-spacing: .06em;
+  color: #d8d8d8; margin: 12px 0 4px; text-transform: uppercase;
+}
+.frame-shell .setting-row {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center; gap: 18px;
+  min-height: 42px; padding: 6px 14px;
+  background: #262626; border: 1px solid transparent; border-radius: 6px;
+}
+.frame-shell .setting-row:hover { background: #2b2b2b; }
+.frame-shell .setting-row.focused { border-color: #4a4a4a; background: #2d2d2d; }
+.frame-shell .setting-label { font-size: 13.5px; font-weight: 600; min-width: 0; }
+.frame-shell .setting-desc { color: var(--fg-subtle); font-size: 12px; }
+.frame-shell .setting-control-cell {
+  display: inline-flex; align-items: center; gap: 8px; justify-content: flex-end;
+  min-width: 0;
+}
+.frame-shell .setting-control-cell .dropdown-trigger,
+.frame-shell .setting-control-cell select { min-width: 190px; text-align: center; }
+.frame-shell .picker { display: inline-flex; align-items: center; gap: 2px; }
+.frame-shell .picker button {
+  width: 26px; height: 30px; border: 1px solid #3d3d3d; background: #333;
+  color: #e8e8e8; cursor: pointer; font: inherit;
+}
+.frame-shell .picker button:first-child { border-radius: 5px 0 0 5px; }
+.frame-shell .picker button:last-child { border-radius: 0 5px 5px 0; }
+.frame-shell .inspector {
+  position: sticky; top: 0;
+  display: flex; flex-direction: column; gap: 10px; min-width: 0;
+}
+.frame-shell #vram-card:empty, .frame-shell #row-info:empty { display: none; }
+.frame-shell .fit-meter, .frame-shell #row-info, .frame-shell #inspector-notes:not(:empty) {
+  background: #262626; border: 1px solid #383838; border-radius: 8px; padding: 12px 14px;
+}
+.frame-shell #row-info h2 { font-size: 15px; margin: 0 0 6px; }
+.frame-shell #row-info p { margin: 0 0 8px; color: var(--fg-muted); font-size: 12.5px; line-height: 1.55; }
+.frame-shell .costs { margin: 0; display: grid; gap: 4px; }
+.frame-shell .costs > div { display: flex; justify-content: space-between; gap: 12px; font-size: 12.5px; }
+.frame-shell .costs dt { color: var(--fg-muted); }
+.frame-shell .costs dd { margin: 0; font-weight: 700; }
+.frame-shell .fit-track {
+  height: 6px; border-radius: 999px; background: #3a3a3a; overflow: hidden; position: relative;
+}
+.frame-shell .settings-tools { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.frame-shell .sync-pill { color: var(--fg-subtle); font-size: 12px; }
+
+/* ---------- Mods ---------- */
+.frame-shell .mods-page { display: flex; flex-direction: column; gap: 10px; font-size: 14px; }
+.frame-shell .mods-stack {
+  display: grid; grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 14px; align-items: start;
+}
+.frame-shell .mods-catalog, .frame-shell .native-mods,
+.frame-shell .extra-folder, .frame-shell .mod-group { grid-column: 1; min-width: 0; }
+.frame-shell .add-own {
+  grid-column: 2; grid-row: 1; position: sticky; top: 0;
+  background: #262626; border: 1px solid #383838; border-radius: 8px; padding: 14px;
+}
+.frame-shell .mods-section-head { margin: 0 0 10px; }
+.frame-shell .mods-section-head h2 { font-size: 17px; font-weight: 800; font-style: italic; margin: 0 0 4px; }
+.frame-shell .mods-section-head p { margin: 0 0 4px; color: var(--fg-muted); font-size: 12.5px; line-height: 1.55; }
+.frame-shell .mods-eyebrow { display: none; }
+.frame-shell .mods-catalog { display: flex; flex-direction: column; gap: 10px; }
+.frame-shell .author-card {
+  background: #232323; border: 1px solid #383838; border-radius: 8px;
+  padding: 14px 16px; display: flex; flex-direction: column; gap: 10px;
+}
+.frame-shell .author-head { display: flex; gap: 12px; align-items: flex-start; }
+.frame-shell .author-badge {
+  flex: none; width: 34px; height: 34px; border-radius: 6px;
+  background: #333; color: var(--accent);
+  display: inline-flex; align-items: center; justify-content: center;
+  font-weight: 900; font-size: 16px;
+}
+.frame-shell .author-title { flex: 1; min-width: 0; }
+.frame-shell .author-title h3 { margin: 0 0 3px; font-size: 16px; }
+.frame-shell .author-title p { margin: 0 0 2px; color: var(--fg-muted); font-size: 12.5px; line-height: 1.55; }
+.frame-shell .status-pill {
+  flex: none; border-radius: 999px; padding: 3px 12px;
+  font-size: 12px; font-weight: 800; border: 1px solid;
+}
+.frame-shell .status-pill.is-installed {
+  color: #4ade80; border-color: #2e9e5b; background: rgba(46, 158, 91, .14);
+}
+.frame-shell .status-pill.is-missing {
+  color: #ff8a94; border-color: #8a3a42; background: rgba(196, 43, 28, .12);
+}
+.frame-shell .mod-buttons { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.frame-shell .side-files {
+  border-top: 1px solid #333; padding-top: 10px;
+  display: flex; flex-direction: column; gap: 6px;
+}
+.frame-shell .side-files h4 { margin: 0; font-size: 13px; }
+.frame-shell .side-file-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  background: #262626; border-radius: 6px; padding: 8px 12px; flex-wrap: wrap;
+}
+.frame-shell .side-file-row > span {
+  display: inline-flex; align-items: center; gap: 10px; min-width: 0; font-weight: 600;
+}
+.frame-shell .mod-note { color: var(--fg-muted); font-size: 12.5px; line-height: 1.55; margin: 0; }
+.frame-shell .mod-warning {
+  border: 1px solid #8a6d1f; background: #2a2415; border-radius: 6px;
+  padding: 9px 14px; font-size: 13px;
+}
+.frame-shell .mod-warning summary { cursor: pointer; font-weight: 700; }
+.frame-shell .mods-panel.native-mods, .frame-shell .mod-group {
+  background: #232323; border: 1px solid #383838; border-radius: 8px; padding: 12px 16px;
+}
+.frame-shell .mod-folder {
+  display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  padding: 10px 14px; background: #262626; border-radius: 6px; flex-wrap: wrap;
+}
+.frame-shell .mod-folder p { margin: 2px 0 0; color: var(--fg-muted); font-size: 12.5px; }
+.frame-shell .mod-path {
+  display: block; color: var(--fg-subtle); font-size: 12px;
+  overflow-wrap: anywhere; margin-top: 2px;
+}
+.frame-shell .mod-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  min-height: 42px; padding: 7px 14px; background: #262626; border-radius: 6px;
+  margin-top: 4px; cursor: pointer; font-weight: 600;
+}
+.frame-shell .mod-row small { display: block; color: var(--fg-subtle); font-weight: 400; font-size: 12px; }
+.frame-shell .callout {
+  border: 1px solid #8a6d1f; background: #2a2415; border-radius: 6px;
+  padding: 9px 14px; margin: 0; font-size: 13px;
+}
+.frame-shell .add-own-actions { flex-direction: column; align-items: stretch; }
+.frame-shell .add-own-actions .btn { justify-content: center; }
+
+/* ---------- Saves / System generic panels ---------- */
+.frame-shell .card, .frame-shell .side-card, .frame-shell .onboarding-card,
+.frame-shell .hero-card, .frame-shell .quick-card {
+  background: #232323; border: 1px solid #383838; border-radius: 8px; padding: 14px 16px;
+}
+.frame-shell .setup-row, .frame-shell .runtime-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  background: #262626; border-radius: 6px; padding: 10px 14px; margin-top: 4px;
+  flex-wrap: wrap;
+}
+.frame-shell .console-output, .frame-shell .console-surface {
+  background: #141414; border: 1px solid #333; border-radius: 6px;
+  font-family: ui-monospace, Consolas, monospace; font-size: 12.5px;
+}
+
+/* ---------- Bottom bar ---------- */
+.frame-shell .actionbar {
+  flex: none; display: flex; align-items: center; gap: 14px;
+  min-height: 52px; padding: 6px 14px;
+  background: #202020; border-top: 1px solid #333333;
+}
+.frame-shell .rail-update-btn {
+  background: none; border: 0; color: #e8e8e8; font: inherit; cursor: pointer;
+  display: inline-flex; flex-direction: column; align-items: flex-start; gap: 0;
+  padding: 2px 4px; text-align: left;
+}
+.frame-shell .rail-update-ver { font-size: 12.5px; font-weight: 800; }
+.frame-shell .rail-update-label { font-size: 11px; color: var(--fg-muted); }
+.frame-shell .foot-status {
+  background: none; border: 0; color: var(--fg-muted); font: inherit;
+  display: inline-flex; gap: 8px; align-items: baseline; cursor: pointer;
+  min-width: 0; text-align: left;
+}
+.frame-shell .foot-status strong { color: #e8e8e8; font-size: 13px; white-space: nowrap; }
+.frame-shell .foot-status span {
+  font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.frame-shell .key-hints { display: inline-flex; gap: 12px; color: var(--fg-subtle); font-size: 11.5px; }
+.frame-shell .shader-progress { display: flex; align-items: center; gap: 10px; }
+.frame-shell .progress-track {
+  width: 160px; height: 6px; border-radius: 999px; background: #3a3a3a; overflow: hidden;
+}
+.frame-shell .progress-fill { height: 100%; background: var(--accent); }
+.frame-shell .launch-group { margin-left: auto; display: inline-flex; align-items: stretch; gap: 6px; }
+.frame-shell .btn-launch {
+  background: linear-gradient(90deg, #2c2c2c calc(100% - 36px), var(--accent) calc(100% - 36px));
+  border: 1px solid #454545; color: #fff;
+  font-size: 16px; font-weight: 900; font-style: italic; letter-spacing: .06em;
+  padding: 10px 52px 10px 22px; border-radius: 6px; text-transform: uppercase;
+}
+.frame-shell .btn-launch:hover:not(:disabled) {
+  background: linear-gradient(90deg, #363636 calc(100% - 36px), #ffe14d calc(100% - 36px));
+}
+.frame-shell .btn-launch svg { width: 14px; height: 14px; }
+.frame-shell #launch-more {
+  background: #2c2c2c; border: 1px solid #454545; color: #e8e8e8;
+  border-radius: 6px; padding: 0 10px; cursor: pointer;
+}
+.frame-shell #launch-more svg { width: 14px; height: 14px; }
+.frame-shell .action-menu {
+  background: #262626; border: 1px solid #454545; border-radius: 8px;
+  padding: 6px; color: #f0f0f0; min-width: 230px;
+}
+.frame-shell .action-menu button {
+  display: flex; align-items: center; gap: 9px; width: 100%;
+  background: none; border: 0; color: inherit; font: inherit; font-size: 13px;
+  padding: 8px 10px; border-radius: 5px; cursor: pointer; text-align: left;
+}
+.frame-shell .action-menu button:hover:not(:disabled) { background: #333; }
+.frame-shell .action-menu svg { width: 14px; height: 14px; }
+.frame-shell .update-banner {
+  flex: none; background: #2a2415; border-top: 1px solid #8a6d1f;
+  padding: 9px 16px; font-size: 13px;
+}
+
+/* Palette drawer keeps working, restyled to the frame. */
+.palette-drawer { background: #202020; color: #f2f2f2; border-left: 1px solid #3a3a3a; }
+
+.frame-shell ::-webkit-scrollbar { width: 10px; height: 10px; }
+.frame-shell ::-webkit-scrollbar-thumb { background: #3d3d3d; border-radius: 999px; }
+.frame-shell ::-webkit-scrollbar-track { background: transparent; }
+.frame-shell :focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+@media (max-width: 980px) {
+  .frame-shell .settings-layout { grid-template-columns: minmax(0, 1fr); }
+  .frame-shell .inspector { position: static; }
+  .frame-shell .mods-stack { grid-template-columns: minmax(0, 1fr); }
+  .frame-shell .add-own { grid-column: 1; grid-row: auto; position: static; }
+  .frame-shell #rail-game-path, .frame-shell .rail-link-text { display: none; }
+  .frame-shell .key-hints { display: none; }
+}
+
+/* Preset strip tools (fit note, Undo, Safe Mode) under the strip. */
+.frame-shell .preset-tools {
+  display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  min-height: 22px; margin: 2px 0 6px; color: var(--fg-muted); font-size: 12.5px;
+}
+.frame-shell .preset-tools:empty { display: none; }
+.frame-shell .preset-warning { color: #ffb84d; font-size: 12.5px; margin: 4px 0; }
+
+/* Saves / System: main column + right side card, rows with actions right. */
+.frame-shell .page-cols {
+  display: grid; grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 28px; align-items: start;
+}
+.frame-shell .page-main { min-width: 0; }
+.frame-shell .page-cols > .side-card { position: sticky; top: 0; min-width: 0; }
+.frame-shell .card-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+.frame-shell .card-title { font-size: 17px; font-weight: 800; font-style: italic; margin: 0; padding: 14px 0 6px; }
+.frame-shell .runtime-row, .frame-shell .fact-item, .frame-shell .component-row {
+  display: flex; align-items: center; gap: 14px;
+  padding: 11px 0; border-bottom: 1px solid #333;
+}
+.frame-shell .runtime-info { flex: 1; min-width: 0; }
+.frame-shell .runtime-title { margin: 0; font-size: 15px; font-weight: 600; }
+.frame-shell .runtime-detail, .frame-shell .runtime-files-note {
+  margin: 2px 0 0; color: var(--fg-muted); font-size: 12.5px; line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.frame-shell .runtime-actions { display: flex; gap: 8px; align-items: center; flex: none; margin-left: auto; }
+.frame-shell .save-path { font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
+.frame-shell .save-warning { color: #ffb84d; }
+.frame-shell .empty-state { color: var(--fg-muted); font-size: 13.5px; padding: 18px 0; }
+.frame-shell .flat-rows > * { border-bottom: 1px solid #333; }
+.frame-shell .experimental-warning { color: #ffb84d; font-size: 12.5px; }
+.frame-shell .pkg { color: var(--fg-muted); font-size: 12.5px; }
+.frame-shell .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #555; }
+.frame-shell .dot.ok { background: #57c785; }
+.frame-shell .dot.warn { background: #ffb84d; }
+.frame-shell .dot.bad { background: #ff6b6b; }
+
+/* Settings rows: label left, control center-right, no clipping. */
+.frame-shell .setting-info { min-width: 0; }
+.frame-shell .setting-label-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.frame-shell .select-wrap { position: relative; display: inline-flex; align-items: center; }
+.frame-shell .select-native {
+  appearance: none; background: #2c2c2c; color: #f0f0f0;
+  border: 1px solid #454545; border-radius: 6px; padding: 6px 28px 6px 10px; font: inherit; font-size: 13px;
+}
+.frame-shell .select-chevron { position: absolute; right: 8px; pointer-events: none; color: var(--fg-muted); }
+.frame-shell .palette-trigger {
+  display: inline-flex; align-items: center; gap: 8px; background: #2c2c2c;
+  border: 1px solid #454545; border-radius: 6px; color: #f0f0f0; padding: 6px 10px; cursor: pointer;
+}
+
+/* Launch notices: shader drawer, crash card, callouts in frame style. */
+.frame-shell .shader-drawer, .frame-shell #crash-card, .frame-shell .callout {
+  background: #242424; border: 1px solid #3a3a3a; border-radius: 8px;
+  padding: 12px 14px; margin: 10px 0;
+}
+.frame-shell .shader-counters { display: flex; gap: 26px; flex-wrap: wrap; margin: 8px 0 0; }
+.frame-shell .shader-counter dt { color: var(--fg-muted); font-size: 11.5px; text-transform: uppercase; }
+.frame-shell .shader-counter dd { margin: 2px 0 0; font-size: 16px; font-weight: 700; }
+.frame-shell .callout-text { margin: 0; font-size: 13px; line-height: 1.55; }
+
+@media (max-width: 980px) {
+  .frame-shell .page-cols { grid-template-columns: minmax(0, 1fr); }
+  .frame-shell .page-cols > .side-card { position: static; }
+  .frame-shell .runtime-row, .frame-shell .fact-item { flex-wrap: wrap; }
+}

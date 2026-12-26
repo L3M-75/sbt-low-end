@@ -73,19 +73,32 @@ export function renderMods(list: ModList | undefined, extra: string, nativeOff: 
       ${group('script', vise.scriptsDir, vise.scripts)}
       ${vise.scripts.length ? `<p class="mod-note">${esc(t('Scripts require vise-luau.asi.'))} ${vise.watch ? '' : esc(t('Live reload is off.'))}</p>` : ''}
     </section>` : ''
+  // Installed state is exact per item. A feature counts only when its own
+  // file is present: its exact native filename, its own extracted hub app
+  // (kind 'hub' — a leftover archive never counts), or, for the repair
+  // archive feature, its own saved archive. Sibling features and broad
+  // filename fragments must not mark an author installed.
   const featureInstalled = (f: (typeof MODS_CATALOG)[number]['features'][number]) =>
-    Boolean(catalogMatch(f, list.mods) || list.community?.some(c => c.feature === f.id))
+    Boolean(catalogMatch(f, list.mods) || list.community?.some(c =>
+      c.feature === f.id && c.kind === (f.control === 'repair' ? 'archive' : 'hub')))
+  // The author's main launcher/app: exact file, or the same hub app
+  // extracted under a sibling feature folder by an older build.
+  const mainInstalledOf = (mod: (typeof MODS_CATALOG)[number],
+    main: (typeof MODS_CATALOG)[number]['features'][number] | undefined) =>
+    Boolean(main && (featureInstalled(main) || list.community?.some(c =>
+      c.kind === 'hub' && mod.features.some(f => f.id === c.feature &&
+        f.install?.archive === main.install?.archive))))
   const authorCard = (mod: (typeof MODS_CATALOG)[number]) => {
     const main = mod.features.find(f => f.id === mod.launcherFeature)
     const side = mod.sideFeatures
       .map(id => mod.features.find(f => f.id === id)).filter(Boolean) as typeof mod.features
-    const mainInstalled = main ? featureInstalled(main) : false
-    const installed = mod.features.some(featureInstalled)
+    const mainInstalled = mainInstalledOf(mod, main)
+    const installed = mainInstalled
     // Main button installs ONLY this author's launcher/app. Side files are
     // separate optional downloads below, never bundled into it.
     const mainButtons = main ? (mainInstalled
-      ? `<button type="button" class="btn ghost" data-action="mods-launch-hub" data-feature="${esc(main.id)}" ${busy ? 'disabled' : ''}>${esc(t('Open the mod app'))}</button>`
-      : `<button type="button" class="btn" data-action="mods-install" data-feature="${esc(main.id)}" data-install-scope="launcher-only" ${busy ? 'disabled' : ''}>${esc(t(mod.installLabel, mod.author))}</button>`) : ''
+      ? `<button type="button" class="btn open-app" data-action="mods-launch-hub" data-feature="${esc(main.id)}" ${busy ? 'disabled' : ''}>${esc(t('Open the mod app'))}</button>`
+      : `<button type="button" class="btn install-now" data-action="mods-install" data-feature="${esc(main.id)}" data-install-scope="launcher-only" ${busy ? 'disabled' : ''}>${esc(t(mod.installLabel, mod.author))}</button>`) : ''
     const sideSection = side.length ? `
       <div class="side-files">
         <h4>${esc(t('Optional side files'))}</h4>
@@ -93,7 +106,9 @@ export function renderMods(list: ModList | undefined, extra: string, nativeOff: 
         ${side.map(f => `<div class="side-file-row">
           <span><bdi>${esc(t(f.label))}</bdi>
             <span class="status-pill ${featureInstalled(f) ? 'is-installed' : 'is-missing'}">${esc(t(featureInstalled(f) ? 'Installed' : 'Not installed'))}</span></span>
-          <button type="button" class="btn ghost" data-action="mods-install" data-feature="${esc(f.id)}" data-install-scope="optional-side-file" ${busy ? 'disabled' : ''}>${esc(t('Install optional file — {0}', t(f.label)))}</button>
+          ${featureInstalled(f)
+            ? `<button type="button" class="btn open-app" data-action="mods-install" data-feature="${esc(f.id)}" data-install-scope="optional-side-file" ${busy ? 'disabled' : ''}>${esc(t('Reinstall — {0}', t(f.label)))}</button>`
+            : `<button type="button" class="btn install-now" data-action="mods-install" data-feature="${esc(f.id)}" data-install-scope="optional-side-file" ${busy ? 'disabled' : ''}>${esc(t('Install now — {0}', t(f.label)))}</button>`}
         </div>`).join('')}
       </div>` : `
       <p class="mod-note">${esc(t('Everything else from {0} is inside his app — no separate side files here.', mod.author))}</p>`

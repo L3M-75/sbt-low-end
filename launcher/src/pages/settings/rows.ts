@@ -14,7 +14,7 @@ import { state } from '../../state'
 import { esc, renderSwitch } from '../../ui'
 import { renderKeybindsTab } from '../keybinds'
 import { renderLauncherRows } from '../settings-launcher-rows'
-import { renderPresetRow, consoleField, renderConsoleProfileControl } from './presets'
+import { consoleField, renderConsoleProfileControl } from './presets'
 import type { Section } from './sections'
 import { renderBenchmarkSection, renderHotkeysSection, renderSafeModeSection } from './advanced-sections'
 import { settingCopy } from './copy'
@@ -109,7 +109,6 @@ function fields(keys: string[], filtering = false): string {
       if (key === 'useMfgUnlocker' && !unlockerRelevant()) return ''
     }
     switch (key) {
-      case 'preset': return renderPresetRow()
       case 'console': return renderLaunchFieldRow(consoleField, renderConsoleProfileControl())
       case 'experimental': return renderSubviewLink('experimental')
       case 'shaderReplace': return renderPathSettingRow('shaderReplace')

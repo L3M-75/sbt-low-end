@@ -110,6 +110,7 @@ import './shell.css'
 import './redesign.css'
 import './brand-dawn.css'
 import './sbt-shell.css'
+import './frame.css'
 import { showRow, stepRow } from './pages/settings/selector'
 
 function wireEvents(): void {

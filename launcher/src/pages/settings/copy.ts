@@ -8,11 +8,6 @@ export interface SettingCopy {
 }
 
 export const settingCopy: Record<string, SettingCopy> = {
-  preset: {
-    label: 'Quality preset',
-    description:
-      'Sets the console profile, output resolution, upscaling, frame generation, textures, draw distance, density, frame cap and effects together. Changing any of these except frame generation shows Custom.',
-  },
   console: {
     label: 'Console quality',
     description: 'The console version the game’s graphics start from. Series X adds detail over Series S.',

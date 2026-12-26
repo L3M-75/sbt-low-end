@@ -205,7 +205,8 @@ test('Mods catalog credits gallery authors and only toggles installed files', as
   assert.deepEqual(MODS_CATALOG.map(m => m.author), ['Oden', 'мoaaтн', 'Mohammed 𓂃 ☁ ⋆', 'Ryū (معراب)'])
   for (const mod of MODS_CATALOG) assert.ok(mod.features.length >= 2 && mod.source.includes('Sawalftech'))
   const speedo = MODS_CATALOG[1].features.find(f => f.id === 'moaath-speedometer')
-  assert.equal(catalogMatch(speedo, [{ name: 'Speedometer.asi' }])?.name, 'Speedometer.asi')
+  assert.equal(catalogMatch(speedo, [{ name: 'MoaathSpeed.dll' }])?.name, 'MoaathSpeed.dll')
+  assert.equal(catalogMatch(speedo, [{ name: 'Speedometer.asi' }]), undefined)
   assert.equal(catalogMatch(speedo, [{ name: 'other.dll' }]), undefined)
   await setLanguage('ar', null)
   const html = renderMods(fixture(), '', false, false)
@@ -230,7 +231,7 @@ test('installed hub mods show Open instead of install again', async () => {
 test('mods page has per-author cards, add-own, and DLL/ASI sections', () => {
   const html = renderMods(fixture(), '', false, false)
   assert.equal((html.match(/class="author-card"/g) ?? []).length, 4)
-  assert.ok(html.includes('Install Oden app'))
+  assert.ok(html.includes('Install now — Oden app'))
   assert.doesNotMatch(html, /Unified mod|SBT mod guide/)
   assert.match(html, /status-pill is-missing/)
   const catalog = html.indexOf('class="mods-catalog"')
@@ -264,7 +265,7 @@ test('mods page shows per-author install cards, no unified presentation', async 
   await setLanguage('en')
   const html = renderMods(fixture(), 'other', false, false)
   for (const name of ['Oden', 'мoaaтн', 'Mohammed', 'Ryū']) assert.ok(html.includes(name), name)
-  assert.match(html, /Install Oden app/)
+  assert.match(html, /Install now — Oden app/)
   assert.match(html, /data-action="mods-install" data-feature="mohammed-merged"/)
   assert.doesNotMatch(html, /Unified mod|SBT mod guide|Install all/)
 })
@@ -277,9 +278,9 @@ test('each author has his own section; main button is launcher-only, side files 
   // Main buttons: exactly one per author, launcher/app feature only.
   const main = [...html.matchAll(/data-action="mods-install" data-feature="([^"]+)" data-install-scope="launcher-only"/g)].map(m => m[1])
   assert.deepEqual(main, ['oden-arabic-menu', 'moaath-handling', 'mohammed-merged', 'meerab-hub'])
-  assert.match(html, /Install мoaaтн launcher/)
-  assert.match(html, /Install Mohammed 𓂃 ☁ ⋆ app/)
-  assert.match(html, /Install Ryū \(معراب\) app/)
+  assert.match(html, /Install now — мoaaтн launcher/)
+  assert.match(html, /Install now — Mohammed 𓂃 ☁ ⋆ app/)
+  assert.match(html, /Install now — Ryū \(معراب\) app/)
   // Side files: only мoaaтн's real separate files, each its own button.
   const side = [...html.matchAll(/data-action="mods-install" data-feature="([^"]+)" data-install-scope="optional-side-file"/g)].map(m => m[1])
   assert.deepEqual(side, ['moaath-speedometer', 'moaath-rpc', 'moaath-modsdk'])
@@ -301,11 +302,53 @@ test('author sections state the rule in Arabic and side files show installed sta
   const html = renderMods(list, '', false, false)
   assert.ok(html.includes('كل صاحب مود له قسمه لحاله'))
   assert.ok(html.includes('الملفات الجانبية اختيارية'))
-  assert.match(html, /تثبيت لانشر/)
-  assert.match(html, /تثبيت تطبيق .?Oden/)
+  assert.match(html, /تثبيت الآن — لانشر/)
+  assert.match(html, /تثبيت الآن — تطبيق .?Oden/)
   assert.match(html, /باقي أشياء .?Oden.? داخل تطبيقه نفسه/)
   // Installed side files still offer their own button (reinstall/repair).
   assert.match(html, /data-feature="moaath-rpc" data-install-scope="optional-side-file"/)
   assert.match(html, /data-feature="moaath-modsdk" data-install-scope="optional-side-file"/)
   await setLanguage('en', null)
+})
+
+test('installed state is exact per author and per side file', async () => {
+  await setLanguage('en')
+  const base = { folders: [{ path: 'mods', default: true }], mods: [], warnings: [],
+    noMods: false, vise: null, community: [], loadReport: null }
+  const pills = html => [...html.matchAll(/status-pill (is-installed|is-missing)/g)].map(m => m[1])
+  // Nothing installed: every author + side file is Not installed, big install buttons.
+  let html = renderMods(base, '', false, false)
+  assert.ok(pills(html).length >= 7 && pills(html).every(p => p === 'is-missing'))
+  assert.equal((html.match(/btn install-now/g) ?? []).length, 7)
+  assert.doesNotMatch(html, /btn open-app/)
+  // Only Oden's hub present: only Oden installed.
+  html = renderMods({ ...base, community: [
+    { feature: 'oden-arabic-menu', path: 'mods/community/oden-arabic-menu/Oden.exe', kind: 'hub' }] }, '', false, false)
+  assert.match(html, /data-author-section="oden"[\s\S]*?status-pill is-installed/)
+  assert.match(html, /data-action="mods-launch-hub" data-feature="oden-arabic-menu"/)
+  for (const id of ['moaath', 'mohammed', 'meerab'])
+    assert.match(html, new RegExp(`data-author-section="${id}"[\\s\\S]*?status-pill is-missing`))
+  // A side file alone does not mark the main launcher installed.
+  html = renderMods({ ...base, mods: [
+    { name: 'vi_rpc.asi', enabled: true, path: 'mods/vi_rpc.asi', folder: 'mods' }] }, '', false, false)
+  assert.match(html, /data-author-section="moaath"[\s\S]*?status-pill is-missing/)
+  assert.match(html, /data-action="mods-install" data-feature="moaath-handling" data-install-scope="launcher-only"/)
+  // Broad names never false-positive other features.
+  html = renderMods({ ...base, mods: [
+    { name: 'card-game.dll', enabled: true, path: 'mods/card-game.dll', folder: 'mods' },
+    { name: 'maple.asi', enabled: true, path: 'mods/maple.asi', folder: 'mods' },
+    { name: 'rpc-helper.dll', enabled: true, path: 'mods/rpc-helper.dll', folder: 'mods' },
+    { name: 'oden-helper.dll', enabled: true, path: 'mods/oden-helper.dll', folder: 'mods' },
+  ], community: [
+    { feature: 'meerab-hub', path: 'mods/community/meerab-hub/leftover.rar', kind: 'archive' },
+  ] }, '', false, false)
+  assert.ok(pills(html).every(p => p === 'is-missing'), pills(html).join(','))
+  // Exact native files do count, including a parked .disabled copy.
+  html = renderMods({ ...base, mods: [
+    { name: 'Handling.asi', enabled: true, path: 'mods/Handling.asi', folder: 'mods' },
+    { name: 'CarsVIMod.dll.disabled', enabled: false, path: 'mods/CarsVIMod.dll.disabled', folder: 'mods' },
+  ] }, '', false, false)
+  assert.match(html, /data-author-section="moaath"[\s\S]*?status-pill is-installed/)
+  assert.match(html, /data-author-section="mohammed"[\s\S]*?status-pill is-installed/)
+  assert.match(html, /data-author-section="oden"[\s\S]*?status-pill is-missing/)
 })

@@ -222,7 +222,7 @@ function updateChrome(): void {
     railGame.textContent = dir ? dir.replace(/[\\/]+$/, '').split(/[\\/]/).pop()! : t('Not set')
     railGame.title = dir
     const pick = el('rail-game-pick')
-    if (pick) pick.textContent = dir ? t('Change') : t('Choose folder')
+    if (pick) pick.title = dir || t('Game folder')
   }
   positionMarks()
   updateHints()
@@ -1039,7 +1039,7 @@ async function syncWindowMaxState(): Promise<void> {
 let shellObserver: ResizeObserver | undefined
 
 function fitTopBar(): void {
-  // The S.B.T sidebar wraps its labels instead of compacting a top bar.
+  // Top bar is fixed-height; labels truncate instead of wrapping.
 }
 
 function fitShell(): void {
@@ -1058,54 +1058,45 @@ function mountShell(): void {
   const language = getLanguage()
   closeDropdown(app)
   app.innerHTML = `
-    <div class="app-frame sbt-shell" id="app-frame">
-      <div class="titlebar" data-tauri-drag-region>
-        <div class="win-controls" role="group" aria-label="${tx('Window controls')}">
-          <button type="button" class="win-btn" data-action="win-min" title="${tx('Minimize')}" aria-label="${tx('Minimize window')}">${icons.winMin}</button>
-          <button type="button" class="win-btn" id="win-max-btn" data-action="win-max" title="${tx('Maximize')}" aria-label="${tx('Maximize window')}">${icons.winMax}</button>
-          <button type="button" class="win-btn close" data-action="win-close" title="${tx('Close')}" aria-label="${tx('Close window')}">${icons.winClose}</button>
+    <div class="app-frame frame-shell" id="app-frame" dir="ltr">
+      <header class="topbar" data-tauri-drag-region>
+        <div class="brand" data-tauri-drag-region>
+          <img class="brand-mark" src="/brand/sbt-mark.svg" width="22" height="22" alt="" aria-hidden="true" data-tauri-drag-region>
+          <span class="brand-text" data-tauri-drag-region><b data-tauri-drag-region>SBT</b></span>
         </div>
-      </div>
-
-      <div class="shell-body">
-        <aside class="sbt-rail">
-          <div class="brand" data-tauri-drag-region>
-            <img class="brand-mark" src="/brand/sbt-mark.svg" width="44" height="44" alt="" aria-hidden="true" data-tauri-drag-region>
-            <span class="brand-text" data-tauri-drag-region><b data-tauri-drag-region>S.B.T</b><small data-tauri-drag-region>Low-End Performance</small></span>
+        <nav class="nav top-nav" role="tablist" aria-label="${tx('Primary views')}">
+          ${primary.map(id => `<button class="nv" id="tab-${id}" role="tab" data-tab="${id}" aria-controls="pane"
+            aria-selected="${id === primaryTab()}"><span>${id.toUpperCase()}</span>
+            ${id === 'System' ? '<span class="badge" id="nav-badge-system" aria-hidden="true" hidden></span>' : ''}
+          </button>`).join('')}
+        </nav>
+        <div class="top-utils">
+          <button type="button" class="top-util" id="rail-game-pick" data-action="notice-pick-game"
+            title="${esc(gameDir || t('Game folder'))}">${icons.folder}<span id="rail-game-path">${esc(gameName || t('Game folder'))}</span></button>
+          <div class="language-toggle" role="group" aria-label="${tx('Launcher Language')}">
+            <button type="button" data-action="set-language" data-lang="en" aria-pressed="${language === 'en'}">EN</button>
+            <button type="button" data-action="set-language" data-lang="ar" aria-pressed="${language === 'ar'}">عربي</button>
           </div>
-          <nav class="nav rail-nav" role="tablist" aria-orientation="vertical" aria-label="${tx('Primary views')}">
-            ${primary.map(id => `<button class="nv" id="tab-${id}" role="tab" data-tab="${id}" aria-controls="pane"
-              aria-selected="${id === primaryTab()}">${pages[id].icon}<span>${tx(id)}</span>
-              ${id === 'System' ? '<span class="badge" id="nav-badge-system" aria-hidden="true" hidden></span>' : ''}
-            </button>`).join('')}
-          </nav>
-          <section class="rail-game" aria-label="${tx('Game folder')}">
-            <span class="rail-game-label">${icons.folder}<span>${tx('Game folder')}</span></span>
-            <bdi class="rail-game-path" id="rail-game-path" dir="ltr" title="${esc(gameDir)}">${esc(gameName || t('Not set'))}</bdi>
-            <p class="rail-game-desc">${tx('Only the path is saved. Your game files stay where they are.')}</p>
-            <button type="button" class="btn sm" id="rail-game-pick" data-action="notice-pick-game">${gameDir ? tx('Change') : tx('Choose folder')}</button>
-          </section>
-          <div class="rail-foot">
-            <div class="language-toggle" role="group" aria-label="${tx('Launcher Language')}">
-              <button type="button" data-action="set-language" data-lang="en" aria-pressed="${language === 'en'}">English</button>
-              <button type="button" data-action="set-language" data-lang="ar" aria-pressed="${language === 'ar'}">العربية</button>
-            </div>
-            ${renderSupportRailButton()}
+          ${renderSupportRailButton()}
+          <div class="win-controls" role="group" aria-label="${tx('Window controls')}">
+            <button type="button" class="win-btn" data-action="win-min" title="${tx('Minimize')}" aria-label="${tx('Minimize window')}">${icons.winMin}</button>
+            <button type="button" class="win-btn" id="win-max-btn" data-action="win-max" title="${tx('Maximize')}" aria-label="${tx('Maximize window')}">${icons.winMax}</button>
+            <button type="button" class="win-btn close" data-action="win-close" title="${tx('Close')}" aria-label="${tx('Close window')}">${icons.winClose}</button>
           </div>
-        </aside>
-        <div class="shell-main">
-          <div id="section-tabs" class="tabs" hidden></div>
-          <main class="canvas" id="canvas">
-            <div class="canvas-inner">
-              <div class="notice error" id="core-mismatch" role="alert" hidden></div>
-              <div class="notice" id="notice" role="status" hidden></div>
-              <div class="launch-notices">${launchNotices()}</div>
-              ${renderLogActions()}
-              <div id="pane" role="tabpanel"></div>
-            </div>
-          </main>
-          ${actionbar()}
         </div>
+      </header>
+      <div class="shell-main">
+        <div id="section-tabs" class="tabs" hidden></div>
+        <main class="canvas" id="canvas">
+          <div class="canvas-inner">
+            <div class="notice error" id="core-mismatch" role="alert" hidden></div>
+            <div class="notice" id="notice" role="status" hidden></div>
+            <div class="launch-notices">${launchNotices()}</div>
+            ${renderLogActions()}
+            <div id="pane" role="tabpanel"></div>
+          </div>
+        </main>
+        ${actionbar()}
       </div>
       <div class="update-banner" id="update-progress" role="status" hidden></div>
     </div>
@@ -1141,7 +1132,7 @@ function mountShell(): void {
     if (entries.some(entry => entry.target !== menu)) fitShell()
     else positionUpdateMenu()
   })
-  shellObserver.observe(app.querySelector('.sbt-rail')!)
+  shellObserver.observe(app.querySelector('.topbar')!)
   shellObserver.observe(menu)
   fitShell()
   for (const menu of app.querySelectorAll<HTMLElement>('.action-menu')) {

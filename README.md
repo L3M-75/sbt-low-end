@@ -1,6 +1,6 @@
 # S.B.T
 
-**Low-End Performance · black-and-red S identity · English / [العربية](README_AR.md)**
+**Low-End Performance · charcoal-and-yellow launcher frame · English / [العربية](README_AR.md)**
 
 S.B.T is a low-end-focused, open-source Windows x64 fork based on **Vodka
 v0.8.1**, itself a fork of `larp`, an Xbox Series compatibility layer. It
@@ -8,7 +8,7 @@ keeps the advanced in-game features, redesigned launcher and F9/F10 overlays,
 and adds conservative presets, Safe Mode, clearer explanations, and a local
 benchmark report for weaker PCs.
 
-The black-and-red S presentation is an independent S.B.T identity. It
+The charcoal-and-yellow S presentation is an independent S.B.T identity. It
 does not claim to be endorsed by any government, game developer, publisher,
 Vodka, or larp.
 
@@ -47,7 +47,7 @@ See [PERFORMANCE.md](PERFORMANCE.md) for the full NVIDIA/AMD/Intel support matri
 
 All advanced upstream keys are kept: **F5** on-foot controls, **F6** cursor lock, **F7** first-person, **F8** vehicle camera auto-center, **F9** performance overlay, **F10** in-game settings, **F11** performance-alert dismiss/toggle, **[ / ]** aim sensitivity, and **Alt+Enter** borderless fullscreen. Gameplay bindings can be changed in **Controls** or **F10 → Key bindings**; layer keys are fixed in this release to avoid collisions. See [HOTKEYS.md](HOTKEYS.md) for English/Arabic explanations.
 
-> The launcher supports Arabic/RTL. F9/F10 remain in English in this release because the current in-game overlay font/renderer does not safely shape Arabic text; showing broken or reversed Arabic would be worse. Their option explanations remain visible in the F10 info panel.
+> The launcher supports Arabic explanations in the same left-to-right frame. F9/F10 remain in English in this release because the current in-game overlay font/renderer does not safely shape Arabic text; showing broken or reversed Arabic would be worse. Their option explanations remain visible in the F10 info panel.
 
 ## Quick start
 
@@ -57,7 +57,7 @@ Each Windows release contains exactly two downloadable assets: `S.B.T-Setup.exe`
 
 To keep launcher settings beside the executable, create an empty file named `sbt-portable.txt` next to `SBT-Launcher.exe` before first launch. Existing saves and settings stay where they are.
 
-The launcher starts in **English**. Use the clear **العربية** button in the launcher to switch to Arabic with right-to-left layout, or switch back to English. Every launcher option has a short explanation under it in the current language. This setting only changes the launcher; the game has its own text and subtitle setting.
+The launcher starts in **English**. Use the clear **العربية** button in the launcher to switch the launcher explanations to Arabic, or switch back to English. The frame layout stays the same. Every launcher option has a short explanation under it in the current language. This setting only changes the launcher; the game has its own text and subtitle setting.
 
 With multiple controllers connected, Auto checks for duplicate input from remapping software. This can delay PlayStation buttons and triggers by about 16 ms. Two simultaneous button presses on different controllers can look like a duplicate.
 
@@ -166,7 +166,7 @@ To import LarpCity saves, open **Saves**. The launcher backs up your current S.B
 
 ### Mods
 
-Each mod author has his own section on the Mods page. The main button installs only that author's launcher/app; side files are optional downloads inside the same author's section, each with its own button, and are never bundled into the main button. Launcher updates arrive inside the author's own launcher. كل صاحب مود له قسمه لحاله: الزر الرئيسي يثبّت لانشر/تطبيق صاحب المود بس، والملفات الجانبية اختيارية كل ملف بزر لحاله داخل قسمه. There is no Online section in S.B.T: no server entry and no Story Mode/Online choice in the launcher or the F12 menu. قسم الأونلاين محذوف من S.B.T.
+Each mod author has his own section on the Mods page. A section shows Installed only when that author's own launcher/app file is actually present; otherwise it shows Not installed with a big yellow Install now button. The main button installs only that author's launcher/app; side files are optional downloads inside the same author's section, each with its own button, and are never bundled into the main button. Launcher updates arrive inside the author's own launcher. كل صاحب مود له قسمه لحاله: الزر الرئيسي يثبّت لانشر/تطبيق صاحب المود بس، والملفات الجانبية اختيارية كل ملف بزر لحاله داخل قسمه. There is no Online section in S.B.T: no server entry and no Story Mode/Online choice in the launcher or the F12 menu. قسم الأونلاين محذوف من S.B.T.
 
 
 Open **Mods → Folders** in the launcher and select **Open folder**. Copy trusted `.dll` or `.asi` files directly into the `mods` folder beside `sbt.exe`. Return to the launcher to refresh the list. Mods can access your files and run code on your PC.

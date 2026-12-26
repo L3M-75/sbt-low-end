@@ -8,7 +8,7 @@ import { defaultUpscalerMode, launchFields, outputSize, segmentedTitleControls }
 import { settingCopy } from '../src/pages/settings/copy.ts'
 
 const source = modules.find(m => m.fileName === 'graphics-presets.ts')
-const names = ['runtimeInstallStatus', 'runtimePercent', 'drawRuntimeProgress', 'frameGenProvider', 'warnNeuralRendering', 'launchHook', 'selectedLaunchHook', 'unlockerRelevant', 'selectedFrameGenProvider', 'neuralRenderingWarning', 'settingValue', 'dlssFgStackState', 'renderPresetRow', 'graphicsSummary',
+const names = ['runtimeInstallStatus', 'runtimePercent', 'drawRuntimeProgress', 'frameGenProvider', 'warnNeuralRendering', 'launchHook', 'selectedLaunchHook', 'unlockerRelevant', 'selectedFrameGenProvider', 'neuralRenderingWarning', 'settingValue', 'dlssFgStackState', 'renderGraphicsTop', 'graphicsSummary',
   'applySetupFix', 'recommendedSetupPreset', 'frameGenerationOptions', 'frameGeneratorNotes', 'selectedRuntimes', 'runtimePlan', 'vendor', 'isTitleModified',
   'renderConsoleProfileControl', 'renderChoices', 'renderSegmentedHtml', 'renderLaunchFieldRow', 'fields',
   'displayChoice', 'renderPlayProfiles', 'renderDlssRuntimeCallouts', 'defaultResolutionLabel', 'formatChoiceLabel']
@@ -154,7 +154,7 @@ test('downgrading customized Pro removes each unchanged override and preserves p
       assert.equal(app.settingValue(key), custom[key] ?? 'default', key)
       assert.equal(key in app.writes.at(-1), !(key in custom), key)
     }
-    assert.match(app.fields(['console', 'preset']), /undo-preset/)
+    assert.match(app.fields(['console']), /undo-preset/)
   }
 })
 
@@ -259,10 +259,11 @@ test('Play warns about a manual DLSS conflict before launch and clears it at nat
 
 test('Graphics shows the active preset, gated Pro and a profile-scoped one-step Undo', () => {
   const app = fixture()
-  const html = app.fields(['preset','console'])
-  assert.match(html, /Quality preset.*Console profile/s)
-  assert.match(html, /data-profile="balanced"/)
-  assert.doesNotMatch(app.renderPresetRow(), /aria-checked="true"/)
+  const html = app.fields(['console'])
+  assert.match(html, /Console profile/s)
+  assert.doesNotMatch(html, /Quality preset/)
+  assert.match(app.renderGraphicsTop({}), /data-profile="balanced"/)
+  assert.doesNotMatch(app.renderGraphicsTop({}), /data-profile="(?!custom")[^"]*" aria-checked="true"/)
   assert.match(app.defaultResolutionLabel(), /Auto \(1920x1080\)/)
   const { displayWidth, displayHeight } = app.hardware
   Object.assign(app.hardware, { displayWidth: 3840, displayHeight: 1600 })
@@ -293,8 +294,8 @@ test('Graphics shows the active preset, gated Pro and a profile-scoped one-step 
   Object.assign(app.values, { frame_rate: '30', hdr: 'off', motion_blur: 'off', depth_of_field: 'off', frame_generation: 'off' })
   assert.equal(app.graphicsPresets().find(app.matchesPreset).id, 'balanced-2060-super')
   app.values.draw_scale = '90%'
-  assert.doesNotMatch(app.renderPresetRow(), /aria-checked="true"/)
-  assert.match(app.renderPresetRow(), /undo-preset/)
+  assert.doesNotMatch(app.renderGraphicsTop({}), /data-profile="(?!custom")[^"]*" aria-checked="true"/)
+  assert.match(app.renderGraphicsTop({}), /undo-preset/)
   app.config.activeProfile = 'Other'
   app.undoGraphicsPreset()
   assert.equal(app.writes.length, 2)
@@ -305,7 +306,7 @@ test('Graphics shows the active preset, gated Pro and a profile-scoped one-step 
   assert.equal(app.activeConsoleProfile(), 'ps5-pro')
   assert.equal(app.values.frame_rate, '40')
   assert.equal(app.config.launch.resolution, 'default')
-  assert.doesNotMatch(app.renderPresetRow(), /undo-preset/)
+  assert.doesNotMatch(app.renderGraphicsTop({}), /undo-preset/)
 })
 
 test('console switch and Undo leave Quality, independent frame generation, and the 8 GB default intact', () => {
@@ -494,13 +495,9 @@ test('GPU list runs strongest to weakest with honest labels', async () => {
   assert.equal(detectedTab(undefined), 'rtx')
 })
 
-test('GPU tabs include a Custom tab beside RTX and AMD', async () => {
+test('quick-settings GPU panel is deleted; preset strip remains', async () => {
   const { readFile } = await import('node:fs/promises')
   const top = await readFile(new URL('../src/pages/settings/graphics-top.ts', import.meta.url), 'utf8')
-  const css = await readFile(new URL('../src/sbt-shell.css', import.meta.url), 'utf8')
-  for (const id of ['gpu-tab-rtx', 'gpu-tab-amd', 'gpu-tab-custom']) assert.ok(top.includes(id), id)
-  assert.ok(top.includes('gpu-panel-custom'))
-  assert.ok(css.includes('#gpu-tab-custom:checked'))
-  // Custom copy moved into the tab; no standalone section left behind.
-  assert.equal(top.match(/gpu-custom/g).length, 1)
+  assert.doesNotMatch(top, /gpu-tab-|gpu-panel|verdict/)
+  assert.match(top, /class="looks" role="radiogroup"/)
 })
