@@ -890,7 +890,7 @@ pub fn import_file(config: &Config, source: &Path) -> Result<PathBuf> {
 /// are allowlisted here; Discord CDN links are never used. The pack is
 /// cached beside the mods folder and reused after hash verification.
 const MODS_PACK_BASE: &str =
-    "https://github.com/L3M-75/sbt-low-end/releases/download/v0.1.18/";
+    "https://github.com/L3M-75/sbt-low-end/releases/download/v0.1.19/";
 struct CatalogInstall { pack: &'static str, pack_sha256: &'static str, archive: &'static str, sha256: &'static str }
 fn catalog_install(feature: &str) -> Option<CatalogInstall> {
     // Mirrors mods-pack.json (author, gallery source, date, size, hash).
@@ -1259,7 +1259,7 @@ fn managed_scan(mods_dir: &Path, extra: Option<&Path>)
     let mut note = |feature: &'static str| {
         if !features.contains(&feature) { features.push(feature); }
     };
-    let mut scan_root = |root: &Path, removals: &mut Vec<PathBuf>, note: &mut dyn FnMut(&'static str)| {
+    let scan_root = |root: &Path, removals: &mut Vec<PathBuf>, note: &mut dyn FnMut(&'static str)| {
         let mut handling = false;
         let mut speedo = false;
         let mut cars = false;
@@ -1366,9 +1366,9 @@ fn quarantine(removals: &[PathBuf], quarantine_dir: &Path)
             for (from, to) in moved.iter().rev() {
                 let _ = move_tree(to, from);
             }
-            return Err(error).context(format!(
+            return Err(error.context(format!(
                 "تعذّر نقل ملف المود القديم {} — توقّف التنظيف وما انحذف شيء",
-                path.display()));
+                path.display())));
         }
         moved.push((path.clone(), target));
     }
