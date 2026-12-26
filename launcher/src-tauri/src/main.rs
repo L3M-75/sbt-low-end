@@ -909,8 +909,15 @@ fn import_mod(state: State<'_, Launcher>, config: Config, path: PathBuf) -> Repl
 }
 
 #[tauri::command]
-fn install_catalog_mod(state: State<'_, Launcher>, config: Config, feature: String) -> Reply<PathBuf> {
-    change_mod(&state, || mods::install_catalog(&config, &feature))
+fn install_catalog_mod(app: tauri::AppHandle, state: State<'_, Launcher>, config: Config, feature: String) -> Reply<PathBuf> {
+    use tauri::Emitter;
+    change_mod(&state, || {
+        mods::install_catalog_with_progress(&config, &feature, &|stage: &str, percent: Option<u8>| {
+            let _ = app.emit("mods-progress", serde_json::json!({
+                "feature": feature, "stage": stage, "percent": percent,
+            }));
+        })
+    })
 }
 
 #[tauri::command]

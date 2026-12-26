@@ -24,6 +24,8 @@ pub struct Hardware {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub display_height: Option<u32>,
     pub logical_cores: usize,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ram_bytes: Option<u64>,
     pub os: String,
     pub driver: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -242,6 +244,7 @@ mod tests {
                 display_width: None,
                 display_height: None,
                 logical_cores: 8,
+        ram_bytes: None,
                 os: "Windows".into(),
                 driver: None,
                 driver_version: None,

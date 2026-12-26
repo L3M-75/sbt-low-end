@@ -503,13 +503,17 @@ function wireEvents(): void {
   })
 
   window.setInterval(() => {
-    if (!document.hidden && (state.tab === 'Settings' || state.tab === 'Play')) {
+    // Spec: the launcher must not compete with the game for CPU/disk. While
+    // playing, hidden, or unfocused, skip the settings.ini disk poll; the
+    // focus handler above refreshes immediately when the user returns.
+    if (document.hidden || !document.hasFocus() || state.process?.active) return
+    if (state.tab === 'Settings' || state.tab === 'Play') {
       void refreshSettings()
     }
   }, 2500)
 
   window.setInterval(() => {
-    if (!state.process?.active || !state.telemetry.startedAt) return
+    if (document.hidden || !state.process?.active || !state.telemetry.startedAt) return
     updateTopbarLiveChip()
     updateShaderDrawer()
   }, 1000)

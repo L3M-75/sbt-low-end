@@ -1,12 +1,13 @@
 import { setNotice } from '../feedback'
 import { t } from '../i18n'
-import { renderMods, type ModChange, type ModList } from '../mods'
+import { renderMods, type ModChange, type ModInstallProgress, type ModList } from '../mods'
 import { MODS_CATALOG, catalogMatch } from '../mods-catalog'
 import { saveConfig } from '../persistence'
 import { el, isBusyProcess } from '../render'
 import { state } from '../state'
 import { type Page, views } from '../views'
 import { invoke } from '@tauri-apps/api/core'
+import { listen } from '@tauri-apps/api/event'
 import { open } from '@tauri-apps/plugin-dialog'
 
 function modsLocked(): boolean {
@@ -25,7 +26,31 @@ async function runMigration(): Promise<void> {
     setNotice(t('Old mods were cleaned and reinstalled correctly: {0}', report.reinstalled.join(', ')))
 }
 
-async function refreshMods(): Promise<void> {
+let modsRefreshInFlight: Promise<void> | null = null
+let modsRefreshedAt = 0
+let installing: ModInstallProgress | null = null
+let progressWired = false
+
+function wireInstallProgress(): void {
+  if (progressWired) return
+  progressWired = true
+  void listen<ModInstallProgress>('mods-progress', ({ payload }) => {
+    installing = payload
+    if (state.tab === 'Mods') views.renderPane()
+  }).catch(() => { progressWired = false })
+}
+
+// Focus/tab switches used to rescan the disk every time (slow list).
+// Reuse a fresh scan for a few seconds and dedupe overlapping refreshes;
+// explicit Refresh and post-change refreshes always force a rescan.
+async function refreshMods(force = false): Promise<void> {
+  if (modsRefreshInFlight) return modsRefreshInFlight
+  if (!force && state.mods && Date.now() - modsRefreshedAt < 4000) return
+  modsRefreshInFlight = doRefreshMods().finally(() => { modsRefreshInFlight = null })
+  return modsRefreshInFlight
+}
+
+async function doRefreshMods(): Promise<void> {
   const id = ++state.modsRequest
   const root = state.config.paths.larpExe
   const extra = state.config.paths.modsDir
@@ -37,6 +62,7 @@ async function refreshMods(): Promise<void> {
     const next = await invoke<ModList>('list_mods', { config: state.config })
     if (id !== state.modsRequest || root !== state.config.paths.larpExe || extra !== state.config.paths.modsDir) return
     state.mods = next
+    modsRefreshedAt = Date.now()
     if (state.tab === 'Mods') views.renderPane()
   } catch (error) {
     if (id === state.modsRequest && state.tab === 'Mods') setNotice(error, true)
@@ -55,8 +81,9 @@ async function changeMods(action: () => Promise<unknown>): Promise<void> {
     setNotice(error, true)
   } finally {
     state.modsBusy = false
+    installing = null
     state.runtimeAuto?.settled()
-    await refreshMods()
+    await refreshMods(true)
     if (state.tab === 'Mods' && focusId && document.activeElement === document.body) el(focusId)?.focus({ preventScroll: true })
   }
 }
@@ -92,7 +119,8 @@ async function chooseModFolder(clear: boolean): Promise<void> {
 }
 
 function renderModsPage(): string {
-  return renderMods(state.mods, state.config.paths.modsDir, state.config.launch.disableNativeMods, modsLocked(), migrationError)
+  wireInstallProgress()
+  return renderMods(state.mods, state.config.paths.modsDir, state.config.launch.disableNativeMods, modsLocked(), migrationError, installing)
 }
 
 // Launcher-only F1/F3/F4 open/enable the matching mod (F2 and F5-F11 are
@@ -141,7 +169,7 @@ const modsPage: Page = {
 async function runModAction(name: string, triggerBtn?: HTMLButtonElement): Promise<void> {
   switch (name) {
     case 'mods-refresh':
-      await refreshMods()
+      await refreshMods(true)
       break
     case 'mods-migration-retry':
       await changeMods(async () => { await runMigration() })
@@ -163,6 +191,7 @@ async function runModAction(name: string, triggerBtn?: HTMLButtonElement): Promi
       // One click: download from the author's stable source, install into
       // the mods folder and enable — no manual download or file copying.
       // Hub mods (.exe) install under mods/community/ and open from the list.
+      installing = { feature: triggerBtn?.dataset.feature ?? '', stage: 'downloading', percent: 0 }
       await changeMods(async () => {
         await invoke('install_catalog_mod', { config: state.config, feature: triggerBtn?.dataset.feature })
         setNotice(t('Installed. Use the button beside the mod to open or enable it.'))

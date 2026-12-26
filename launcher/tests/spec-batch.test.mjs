@@ -1,0 +1,36 @@
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import test from 'node:test'
+
+const read = p => readFileSync(new URL(p, import.meta.url), 'utf8')
+const main = read('../src/main.ts')
+const benchmark = read('../src/benchmark.ts')
+const modsPage = read('../src/pages/mods.ts')
+const mods = read('../src/mods.ts')
+const modsCss = read('../src/mods.css')
+
+test('launcher does not poll settings.ini while playing, hidden, or unfocused', () => {
+  assert.match(main, /document\.hidden \|\| !document\.hasFocus\(\) \|\| state\.process\?\.active/)
+  assert.match(main, /document\.hidden \|\| !state\.process\?\.active/)
+})
+
+test('benchmark report includes system RAM and VRAM load verdict', () => {
+  assert.match(benchmark, /System RAM: \$\{gib\(hw\?\.ramBytes\)\}/)
+  assert.match(benchmark, /VRAM peak load:/)
+  assert.match(benchmark, /Resource verdict: VRAM peak above 92%/)
+})
+
+test('mods list reuses a fresh scan and dedupes refreshes', () => {
+  assert.match(modsPage, /modsRefreshInFlight/)
+  assert.match(modsPage, /Date\.now\(\) - modsRefreshedAt < 4000/)
+  assert.match(modsPage, /refreshMods\(true\)/)
+  assert.match(mods, /installedIds/)
+})
+
+test('mod install shows progress bar with stage and percent', () => {
+  assert.match(mods, /mod-progress-fill/)
+  assert.match(mods, /Downloading mod… \{0\}%/)
+  assert.match(modsPage, /mods-progress/)
+  assert.match(modsCss, /prefers-reduced-motion: reduce/)
+  assert.match(modsCss, /\.author-cards \{ grid-template-columns: repeat\(auto-fit/)
+})

@@ -27,7 +27,9 @@ export type ModChange =
   | { kind: 'file'; path: string }
   | { kind: 'plugin' | 'script'; name: string }
 
-export function renderMods(list: ModList | undefined, extra: string, nativeOff: boolean, busy: boolean, migrationError = '') {
+export interface ModInstallProgress { feature: string; stage: string; percent: number | null }
+
+export function renderMods(list: ModList | undefined, extra: string, nativeOff: boolean, busy: boolean, migrationError = '', installing: ModInstallProgress | null = null) {
   const refresh = `<button type="button" class="btn" id="mods-refresh" data-action="mods-refresh">${icons.refresh}${esc(t('Refresh'))}</button>`
   if (!list) return refresh
   const openButton = (kind: string, label: string, style = '') =>
@@ -78,9 +80,13 @@ export function renderMods(list: ModList | undefined, extra: string, nativeOff: 
   // (kind 'hub' — a leftover archive never counts), or, for the repair
   // archive feature, its own saved archive. Sibling features and broad
   // filename fragments must not mark an author installed.
-  const featureInstalled = (f: (typeof MODS_CATALOG)[number]['features'][number]) =>
-    Boolean(catalogMatch(f, list.mods) || list.community?.some(c =>
-      c.feature === f.id && c.kind === (f.control === 'repair' ? 'archive' : 'hub')))
+  // Compute exact installed state once per render (was rescanned per row).
+  const installedIds = new Set<string>()
+  for (const mod of MODS_CATALOG) for (const f of mod.features) {
+    if (catalogMatch(f, list.mods) || list.community?.some(c =>
+      c.feature === f.id && c.kind === (f.control === 'repair' ? 'archive' : 'hub'))) installedIds.add(f.id)
+  }
+  const featureInstalled = (f: (typeof MODS_CATALOG)[number]['features'][number]) => installedIds.has(f.id)
   // The author's main launcher/app: exact file, or the same hub app
   // extracted under a sibling feature folder by an older build.
   const mainInstalledOf = (mod: (typeof MODS_CATALOG)[number],
@@ -112,7 +118,15 @@ export function renderMods(list: ModList | undefined, extra: string, nativeOff: 
         </div>`).join('')}
       </div>` : `
       <p class="mod-note">${esc(t('Everything else from {0} is inside his app — no separate side files here.', mod.author))}</p>`
-    return `<article class="author-card" data-author-section="${esc(mod.id)}">
+    const cardInstalling = installing && mod.features.some(f => f.id === installing.feature) ? installing : null
+    const progressBar = cardInstalling ? `<div class="mod-progress" role="status" aria-live="polite">
+        <div class="mod-progress-head"><span class="mod-spinner" aria-hidden="true"></span>
+        <strong>${esc(cardInstalling.stage === 'downloading'
+          ? t('Downloading mod… {0}%', cardInstalling.percent ?? 0)
+          : cardInstalling.stage === 'verifying' ? t('Verifying mod…') : t('Installing mod…'))}</strong></div>
+        <div class="mod-progress-track"><div class="mod-progress-fill${cardInstalling.percent == null ? ' is-indeterminate' : ''}"${cardInstalling.percent == null ? '' : ` style="width:${Math.min(100, Math.max(0, cardInstalling.percent))}%"`}></div></div>
+      </div>` : ''
+    return `<article class="author-card${cardInstalling ? ' is-installing' : ''}" data-author-section="${esc(mod.id)}">
       <header class="author-head">
         <span class="author-badge" aria-hidden="true">${esc(mod.author.trim().charAt(0) || 'S')}</span>
         <div class="author-title">
@@ -123,6 +137,7 @@ export function renderMods(list: ModList | undefined, extra: string, nativeOff: 
         <span class="status-pill ${installed ? 'is-installed' : 'is-missing'}">${esc(t(installed ? 'Installed' : 'Not installed'))}</span>
       </header>
       <div class="mod-buttons">${mainButtons}</div>
+      ${progressBar}
       ${sideSection}
       <p class="mod-note">${esc(t('After installing, open and configure it yourself. Changes apply the next time you play.'))} ${esc(t('In game F12 opens the cars and speedometer menus.'))}${mod.features.some(f => list.community?.some(c => c.feature === f.id && c.kind === 'archive')) ? ' ' + esc(t('Archive saved in the mods folder.')) : ''}</p>
     </article>`
@@ -134,7 +149,7 @@ export function renderMods(list: ModList | undefined, extra: string, nativeOff: 
         <p>${esc(t('Ready mods by their authors. Install the one you want, then open and configure it yourself.'))}</p>
         <p>${esc(t("Each author has his own section. The main button installs only that author's launcher/app; side files are optional downloads you may install or skip. Launcher updates arrive inside the author's own launcher."))}</p>
       </header>
-      ${MODS_CATALOG.map(authorCard).join('')}
+      <div class="author-cards">${MODS_CATALOG.map(authorCard).join('')}</div>
     </section>`
   const on = list.mods.filter(file => file.enabled && !file.conflict && !file.shadowed).length
   const communityCount = list.community?.length ?? 0

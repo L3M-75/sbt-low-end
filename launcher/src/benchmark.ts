@@ -55,6 +55,7 @@ export function buildBenchmarkReport(snapshot: BenchmarkSnapshot): string {
     `GPU architecture: ${clean(hw?.arch)}`,
     `Driver: ${clean(hw?.driverVersion)}`,
     `Logical CPU threads: ${hw?.logicalCores ?? 'unknown'}`,
+    `System RAM: ${gib(hw?.ramBytes)}`,
     `OS: ${clean(hw?.os)}`,
     `Display: ${hw?.displayWidth && hw?.displayHeight ? `${hw.displayWidth}x${hw.displayHeight}` : 'unknown'}`,
     ...(hw?.additionalAdapters?.length
@@ -150,6 +151,10 @@ export function buildBenchmarkReport(snapshot: BenchmarkSnapshot): string {
   if (observed && hw?.vramBytes) {
     const totalMb = hw.vramBytes / 2 ** 20
     lines.push(`VRAM headroom at peak: ${Math.max(0, 100 - 100 * observed.peakUsedMb / totalMb).toFixed(1)}% of ${Math.round(totalMb)} MiB`)
+    lines.push(`VRAM peak load: ${(100 * observed.peakUsedMb / totalMb).toFixed(1)}% of card, median load: ${(100 * observed.medianUsedMb / totalMb).toFixed(1)}% of card`)
+    lines.push(observed.peakUsedMb > 0.92 * totalMb
+      ? 'Resource verdict: VRAM peak above 92% of the card; lower texture/draw settings first for stability.'
+      : 'Resource verdict: VRAM peak within 92% of the card.')
   }
 
   lines.push('', '[Stability verdict]')

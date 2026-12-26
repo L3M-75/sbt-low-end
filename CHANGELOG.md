@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.19
+
+- **Spec batch — resource use (Ad direction)**: the launcher no longer polls settings.ini from disk every 2.5 s while the game is running, the window is hidden, or it is unfocused, and the 1 s live chip stops while hidden — the launcher stops competing with the game for CPU/disk; returning focus refreshes immediately. Measurement only otherwise; no preset/default change.
+- **Hardware/resource reporting (spec §3/§15)**: total system RAM is detected (Windows GlobalMemoryStatusEx, Linux /proc/meminfo), shown in System facts and in the benchmark report, which now also reports VRAM peak/median load as % of the card with a resource verdict (peak above 92% = lower texture/draw first).
+- **Mods list faster (Ad report)**: focus/tab switches reuse a fresh scan for a few seconds and overlapping refreshes are deduped instead of rescanning the disk every time; explicit Refresh and post-change refreshes still rescan. Exact installed state is computed once per render instead of per row.
+- **Mods section arranged + lively (Ad report)**: each author is his own tidy card in a responsive grid (dark/red identity kept), side files are their own rows, subtle hover lift/border and staggered fade-in, all disabled under prefers-reduced-motion. Exact installed state and the big Install now button are unchanged.
+- **Mod install progress (Ad report)**: while a mod pack downloads the author's card shows a spinner, Arabic/English stage text and a progress bar with percentage (downloading %, then verifying/installing); the backend streams the download and reports percent instead of one silent wait.
+- **Mods packs on v0.1.19**: the four mods packs are attached to the v0.1.19 release (same verified archives/hashes) and the launcher downloads them from v0.1.19. Speedometer 1.2 still staged, not included.
+- Settings, saves, mods, shader cache, and game files are preserved. F9/F10 untouched. No FPS claim.
+
 ## 0.1.18
 
 - **Maximized layout fixed (Ad video report)**: at full screen the settings section links stacked vertically in a huge empty area, search/profile floated under them, rows stretched full width and the info card squeezed at the edge. Root cause: the old shell CSS turns categories into a vertical sidebar column and only restores a row under 1180px; the new frame had not pinned flex-direction. Now section links are always one horizontal row with Find a setting + profile on the same line right, content is capped and centered (1560px) so rows keep their proportions at 1920x1080 and 2560x1440, the info/VRAM card stays a fixed 320px right column, and the bottom bar stays pinned. Windowed sizes keep the same arrangement.

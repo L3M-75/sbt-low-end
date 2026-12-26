@@ -521,6 +521,7 @@ function renderHardware(): string {
     [t('VRAM'), hw?.vramBytes ? t('{0} GB', Math.round(hw.vramBytes / 2 ** 30)) : unknown],
     [t('Driver'), version || (driver?.detail ? backendText(driver.detail) : state.setupLoading ? t('Checking…') : t('Not reported'))],
     [t('CPU'), hw?.logicalCores ? t('{0} threads', hw.logicalCores) : unknown],
+    [t('RAM'), hw?.ramBytes ? t('{0} GB', Math.round(hw.ramBytes / 2 ** 30)) : unknown],
     [t('OS'), hw?.os || unknown],
   ]
   return `<dl class="system-hardware">${facts.map(([label, value]) =>

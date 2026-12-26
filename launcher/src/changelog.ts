@@ -8,6 +8,21 @@ export interface ReleaseEntry {
 
 export const releaseHistory: ReleaseEntry[] = [
   {
+    version: '0.1.19',
+    en: [
+      'Lower resource use: the launcher stops polling settings.ini from disk while you play, while hidden, or while unfocused, so it does not compete with the game; refocus refreshes immediately.',
+      'System RAM is detected and shown in System and the benchmark report, with VRAM peak/median load as % of the card and a clear verdict above 92%.',
+      'Mods list is faster and tidier: no disk rescan on every tab switch, each author in his own card with subtle hover motion, and installing a mod shows a progress bar with percentage and stage.',
+      'No setting or preset changed; F9/F10 untouched.',
+    ],
+    ar: [
+      'استهلاك أقل: المشغّل يوقف قراءة settings.ini من القرص أثناء اللعب أو إذا النافذة مخفية أو غير مفعّلة، فما ينافس اللعبة؛ وأول ما ترجع للنافذة يتحدّث فورًا.',
+      'RAM الجهاز الكلي يظهر في System وفي تقرير القياس، مع حمل VRAM الأقصى والمتوسط كنسبة من الكرت وحكم واضح إذا تجاوز 92%.',
+      'قائمة المودات أسرع وأرتب: ما تعيد مسح القرص كل تبديل تبويب، وكل مؤلف في بطاقة خاصة فيه بحركة خفيفة، وتثبيت المود يظهر شريط تحميل مع النسبة والمرحلة.',
+      'ما تغيّر أي إعداد أو preset، وF9/F10 مثل ما هي.',
+    ],
+  },
+  {
     version: '0.1.18',
     en: [
       'Maximized layout fixed: section links stay one horizontal row with search and profile on the same line, content is capped and centered on large screens, and the VRAM + info card stays a fixed right column.',

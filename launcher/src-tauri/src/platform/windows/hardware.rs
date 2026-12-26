@@ -103,6 +103,7 @@ pub fn detect() -> Hardware {
     };
     let mut hw = describe(adapters(), os);
     (hw.display_width, hw.display_height) = primary_display().unzip();
+    hw.ram_bytes = total_ram_bytes();
     hw
 }
 
@@ -128,7 +129,24 @@ fn describe(adapters: Vec<Adapter>, os: String) -> Hardware {
         display_width: None,
         display_height: None,
         logical_cores: std::thread::available_parallelism().map_or(1, usize::from),
+        ram_bytes: None,
         os,
+    }
+}
+
+/// Total physical RAM (spec §15 hardware reporting); None if the query fails.
+fn total_ram_bytes() -> Option<u64> {
+    use windows::Win32::System::SystemInformation::{GlobalMemoryStatusEx, MEMORYSTATUSEX};
+    let mut memory = MEMORYSTATUSEX {
+        dwLength: std::mem::size_of::<MEMORYSTATUSEX>() as u32,
+        ..Default::default()
+    };
+    // SAFETY: GlobalMemoryStatusEx fills the sized memory structure.
+    let ok: bool = unsafe { GlobalMemoryStatusEx(&mut memory) }.is_ok();
+    if ok && memory.ullTotalPhys > 0 {
+        Some(memory.ullTotalPhys)
+    } else {
+        None
     }
 }
 

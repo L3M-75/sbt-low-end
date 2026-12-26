@@ -890,7 +890,7 @@ pub fn import_file(config: &Config, source: &Path) -> Result<PathBuf> {
 /// are allowlisted here; Discord CDN links are never used. The pack is
 /// cached beside the mods folder and reused after hash verification.
 const MODS_PACK_BASE: &str =
-    "https://github.com/L3M-75/sbt-low-end/releases/download/v0.1.18/";
+    "https://github.com/L3M-75/sbt-low-end/releases/download/v0.1.19/";
 struct CatalogInstall { pack: &'static str, pack_sha256: &'static str, archive: &'static str, sha256: &'static str }
 fn catalog_install(feature: &str) -> Option<CatalogInstall> {
     // Mirrors mods-pack.json (author, gallery source, date, size, hash).
@@ -1086,6 +1086,16 @@ pub fn launch_catalog_hub(config: &Config, feature: &str) -> Result<PathBuf> {
 }
 
 pub fn install_catalog(config: &Config, feature: &str) -> Result<PathBuf> {
+    install_catalog_with_progress(config, feature, &|_stage: &str, _percent: Option<u8>| {})
+}
+
+/// Stage/percent callback so the launcher can show clear loading progress
+/// while a mod pack downloads and installs (Ad report: install looked stuck).
+pub fn install_catalog_with_progress(
+    config: &Config,
+    feature: &str,
+    progress: &dyn Fn(&str, Option<u8>),
+) -> Result<PathBuf> {
     let entry = catalog_install(feature)
         .context("Install source is being prepared for this mod")?;
     let dir = open_target(config, "default")?;
@@ -1097,13 +1107,30 @@ pub fn install_catalog(config: &Config, feature: &str) -> Result<PathBuf> {
         _ => {
             let client = reqwest::blocking::Client::builder()
                 .user_agent("S.B.T-Launcher").build()?;
-            let bytes = client.get(format!("{MODS_PACK_BASE}{}", entry.pack)).send()
+            progress("downloading", Some(0));
+            let mut response = client.get(format!("{MODS_PACK_BASE}{}", entry.pack)).send()
                 .and_then(|r| r.error_for_status())
-                .context("Could not download the mods pack from the S.B.T release. Check your connection and try again.")?
-                .bytes().context("Downloading the mods pack failed")?;
+                .context("Could not download the mods pack from the S.B.T release. Check your connection and try again.")?;
+            let total: Option<u64> = response.content_length();
+            let mut bytes: Vec<u8> = Vec::new();
+            let mut chunk: [u8; 65536] = [0; 65536];
+            loop {
+                let read: usize = response.read(&mut chunk)
+                    .context("Downloading the mods pack failed")?;
+                if read == 0 { break; }
+                bytes.extend_from_slice(&chunk[..read]);
+                ensure!(bytes.len() <= 512 * 1024 * 1024, "Mods pack is too large");
+                if let Some(total_bytes) = total {
+                    if total_bytes > 0 {
+                        let percent: u8 = ((bytes.len() as u64 * 100) / total_bytes).min(100) as u8;
+                        progress("downloading", Some(percent));
+                    }
+                }
+            }
             ensure!(bytes.len() <= 512 * 1024 * 1024
                 && sha256_hex(&bytes) == entry.pack_sha256,
                 "Mods pack failed its integrity check and was not installed");
+            progress("verifying", None);
             let temp = community.join(format!(".{}.installing", entry.pack));
             fs::write(&temp, &bytes)?;
             let _ = fs::remove_file(&pack_path);
@@ -1111,6 +1138,7 @@ pub fn install_catalog(config: &Config, feature: &str) -> Result<PathBuf> {
             bytes.to_vec()
         }
     };
+    progress("installing", None);
     let mut pack_zip = zip::ZipArchive::new(io::Cursor::new(pack))
         .context("The mods pack could not be opened")?;
     let archive_bytes = {

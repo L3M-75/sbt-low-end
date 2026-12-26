@@ -158,6 +158,13 @@ fn describe(hardware: &mut Hardware, root: &Path, nvidia: &str) -> Inventory {
     inventory
 }
 
+/// MemTotal from /proc/meminfo, in bytes (spec §15 hardware reporting).
+fn parse_mem_total(meminfo: &str) -> Option<u64> {
+    let line: &str = meminfo.lines().find(|l: &&str| l.starts_with("MemTotal:"))?;
+    let kib: u64 = line.split_whitespace().nth(1)?.parse::<u64>().ok()?;
+    if kib > 0 { Some(kib * 1024) } else { None }
+}
+
 fn empty_hardware() -> Hardware {
     Hardware {
         arch: "unknown".into(),
@@ -167,6 +174,7 @@ fn empty_hardware() -> Hardware {
         display_width: None,
         display_height: None,
         logical_cores: std::thread::available_parallelism().map_or(1, usize::from),
+        ram_bytes: None,
         os: std::env::consts::OS.to_owned(),
         driver: None,
         driver_version: None,
@@ -229,6 +237,9 @@ fn probe() -> (Hardware, Inventory) {
                 inventory = describe(&mut hardware, root, &String::from_utf8_lossy(&out.stdout));
             }
         }
+    }
+    if let Ok(meminfo) = fs::read_to_string("/proc/meminfo") {
+        hardware.ram_bytes = parse_mem_total(&meminfo);
     }
     if let Ok(kernel) = fs::read_to_string("/proc/sys/kernel/osrelease") {
         hardware

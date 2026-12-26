@@ -263,6 +263,7 @@ mod tests {
             display_width: None,
             display_height: None,
             logical_cores: 8,
+        ram_bytes: None,
             os: String::new(),
             driver: None,
             driver_version: None,
