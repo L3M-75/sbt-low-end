@@ -1356,7 +1356,7 @@ fn move_tree(from: &Path, to: &Path) -> Result<()> {
 fn quarantine(removals: &[PathBuf], quarantine_dir: &Path)
     -> Result<Vec<(PathBuf, PathBuf)>> {
     create_dir(quarantine_dir)?;
-    let mut moved = Vec::new();
+    let mut moved: Vec<(PathBuf, PathBuf)> = Vec::new();
     for (index, path) in removals.iter().enumerate() {
         let name = path.file_name().map(|n| n.to_string_lossy().into_owned())
             .unwrap_or_else(|| "item".into());
