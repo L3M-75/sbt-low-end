@@ -5,7 +5,12 @@ import type { FrameWindowSample, LiveTelemetry } from './types'
 const MAX_WINDOWS = 600
 
 export function updateFrameMetrics(stats: LiveTelemetry, text: string): boolean {
-  const report = text.match(/\btimes between presents over (\d+) frames:.*\btotal interval (\d+) us\b/)
+  // Fast gate (spec §3): most play log lines are not present reports, so
+  // skip the regex unless the literal marker is present. Same semantics:
+  // the pattern cannot match without that literal text.
+  const report = text.includes('times between presents')
+    ? text.match(/\btimes between presents over (\d+) frames:.*\btotal interval (\d+) us\b/)
+    : null
   if (report) {
     const frames = Number(report[1])
     const us = Number(report[2])
@@ -77,6 +82,14 @@ export interface FramePacingSummary {
   below60FpsWindowRatePercent: number
   /** Hitch windows per measured minute; 0 when nothing measured. */
   hitchWindowsPerMinute: number
+  /** Severe hitch windows (>100 ms) per measured minute. */
+  severeHitchWindowsPerMinute: number
+  /**
+   * Whether the sample is long enough to judge a preset (spec §12):
+   * too-short under 60 s measured or 30 windows, good at 300 s+ and
+   * 100+ windows, usable in between.
+   */
+  measurementQuality: 'too-short' | 'usable' | 'good'
 }
 
 function percentile(sorted: number[], q: number): number {
@@ -97,6 +110,7 @@ export function summarizeFramePacing(windows: FrameWindowSample[] | undefined): 
   const p999 = percentile(sorted, 0.999)
   const median = percentile(sorted, 0.5)
   const hitchWindows = valid.filter(w => (w.longestMs ?? 0) > 50).length
+  const severeHitchWindows = valid.filter(w => (w.longestMs ?? 0) > 100).length
   const longest = valid.map(w => w.longestMs).filter((v): v is number => v != null && Number.isFinite(v))
   return {
     windows: valid.length,
@@ -119,12 +133,16 @@ export function summarizeFramePacing(windows: FrameWindowSample[] | undefined): 
     coefficientOfVariation: mean > 0 ? Math.sqrt(variance) / mean : 0,
     consistentWindowRatePercent: 100 * valid.filter(w => w.frameMs <= median * 1.5).length / valid.length,
     measuredSeconds: totalMs / 1000,
-    severeHitchWindows: valid.filter(w => (w.longestMs ?? 0) > 100).length,
-    severeHitchRatePercent: 100 * valid.filter(w => (w.longestMs ?? 0) > 100).length / valid.length,
+    severeHitchWindows,
+    severeHitchRatePercent: 100 * severeHitchWindows / valid.length,
     fpsRangeEstimate: [1000 / sorted[sorted.length - 1], 1000 / sorted[0]],
     medianFps: 1000 / median,
     below30FpsWindowRatePercent: 100 * valid.filter(w => w.frameMs > 1000 / 30).length / valid.length,
     below60FpsWindowRatePercent: 100 * valid.filter(w => w.frameMs > 1000 / 60).length / valid.length,
     hitchWindowsPerMinute: totalMs > 0 ? hitchWindows * 60000 / totalMs : 0,
+    severeHitchWindowsPerMinute: totalMs > 0 ? severeHitchWindows * 60000 / totalMs : 0,
+    measurementQuality: totalMs < 60000 || valid.length < 30
+      ? 'too-short'
+      : totalMs >= 300000 && valid.length >= 100 ? 'good' : 'usable',
   }
 }

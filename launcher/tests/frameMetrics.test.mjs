@@ -81,3 +81,17 @@ test('frame window ring stays bounded without copying', () => {
   for (let i = 0; i < 700; i++) updateFrameMetrics(stats, report(60, 1000000))
   assert.equal(stats.frameWindows.length, 600)
 })
+
+test('measurement quality and severe hitch rate gate preset judgements', () => {
+  const win = (longestMs) => ({ frames: 60, frameMs: 1000 / 60, medianMs: null, longestMs })
+  // 10 windows x 1 s = too short, even with a severe hitch.
+  const short = summarizeFramePacing(Array.from({ length: 10 }, (_, i) => win(i === 0 ? 150 : 20)))
+  assert.equal(short.measurementQuality, 'too-short')
+  assert.ok(Math.abs(short.severeHitchWindowsPerMinute - 6) < 0.01)
+  // 120 windows x 1 s = usable; 400 windows x 1 s = good.
+  assert.equal(summarizeFramePacing(Array.from({ length: 120 }, () => win(20))).measurementQuality, 'usable')
+  assert.equal(summarizeFramePacing(Array.from({ length: 400 }, () => win(20))).measurementQuality, 'good')
+  // Long measured time but few windows is still too short.
+  const sparse = summarizeFramePacing(Array.from({ length: 10 }, () => ({ frames: 600, frameMs: 50, medianMs: null, longestMs: 20 })))
+  assert.equal(sparse.measurementQuality, 'too-short')
+})

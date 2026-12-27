@@ -43,3 +43,16 @@ test('benchmark report includes hardware support, pacing targets, cache verdict'
   assert.match(benchmark, /Cache verdict: warm cache/)
   assert.match(main, /!document\.hasFocus\(\) \|\| !state\.process\?\.active/)
 })
+
+test('benchmark report states measurement quality and severe hitch rate', () => {
+  assert.match(benchmark, /Measurement quality: too short to judge a preset/)
+  assert.match(benchmark, /Severe hitch windows per measured minute:/)
+})
+
+test('log-line parsing and resize work are gated/coalesced', () => {
+  const frameMetrics = read('../src/frameMetrics.ts')
+  const shaderStats = read('../src/shaderStats.ts')
+  assert.match(frameMetrics, /text\.includes\('times between presents'\)/)
+  assert.match(shaderStats, /lower\.includes\('shaders \('\)/)
+  assert.match(main, /resizeFrame = requestAnimationFrame/)
+})

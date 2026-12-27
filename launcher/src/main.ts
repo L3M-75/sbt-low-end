@@ -614,9 +614,17 @@ async function main(): Promise<void> {
   void syncWindowMaxState()
   await applyUiScale()
   playBrandIntro()
+  // Coalesce resize bursts (spec §3): dragging a window edge fires many
+  // events, each costing Tauri IPC for size/scale/maximized state. One
+  // animation frame of work per burst is enough; it reads the final size.
+  let resizeFrame: number | undefined
   window.addEventListener('resize', () => {
-    void syncWindowMaxState()
-    void applyUiScale()
+    if (resizeFrame !== undefined) return
+    resizeFrame = requestAnimationFrame(() => {
+      resizeFrame = undefined
+      void syncWindowMaxState()
+      void applyUiScale()
+    })
   })
 
   if (state.boot.notice) {

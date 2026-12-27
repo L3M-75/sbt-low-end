@@ -8,6 +8,19 @@ export interface ReleaseEntry {
 
 export const releaseHistory: ReleaseEntry[] = [
   {
+    version: '0.1.21',
+    en: [
+      'Benchmark report now judges its own sample: too short / usable / good, so a preset is not changed based on a few seconds of play. Severe hitches per minute are reported too.',
+      'Lighter launcher while you play and while shaders prepare: log lines are checked cheaply first, and window-resize work is coalesced instead of firing per event.',
+      'No setting or preset changed; F9/F10 untouched.',
+    ],
+    ar: [
+      'تقرير القياس صار يحكم على عيّنته بنفسه: قصيرة جدًا / صالحة / ممتازة، عشان ما يتغيّر preset بناءً على ثواني لعب. والتقطيعات الشديدة بالدقيقة تنذكر بعد.',
+      'مشغّل أخف أثناء اللعب وأثناء تحضير الشيدر: سطور السجل تنفحص بطريقة رخيصة أولًا، وشغل تغيير حجم النافذة يتجمّع بدل ما يشتغل مع كل حدث.',
+      'ما تغيّر أي إعداد أو preset، وF9/F10 مثل ما هي.',
+    ],
+  },
+  {
     version: '0.1.20',
     en: [
       'Spec batch: benchmark report adds median window FPS, windows below 30/60 FPS, and hitch windows per minute.',

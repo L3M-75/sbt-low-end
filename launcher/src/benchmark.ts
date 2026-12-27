@@ -141,6 +141,13 @@ export function buildBenchmarkReport(snapshot: BenchmarkSnapshot): string {
       `Median window FPS: ${pacing.medianFps.toFixed(1)}`,
       `Windows below 30 FPS: ${pacing.below30FpsWindowRatePercent.toFixed(1)}%, below 60 FPS: ${pacing.below60FpsWindowRatePercent.toFixed(1)}%`,
       `Hitch windows per measured minute: ${pacing.hitchWindowsPerMinute.toFixed(2)}`,
+      `Severe hitch windows per measured minute: ${pacing.severeHitchWindowsPerMinute.toFixed(2)}`,
+      // Spec §12: say whether the sample can judge a preset at all.
+      pacing.measurementQuality === 'good'
+        ? 'Measurement quality: good (5+ measured minutes, 100+ windows); safe to compare presets on the same route.'
+        : pacing.measurementQuality === 'usable'
+          ? 'Measurement quality: usable; repeat the same route for 5+ minutes before changing a preset based on this.'
+          : 'Measurement quality: too short to judge a preset (under 60 measured seconds or 30 windows); play longer on one route, then copy this report again.',
     )
   } else {
     lines.push('No present-interval windows yet (play first, then copy this report again)')

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.21
+
+- **Measurement quality verdict (spec §12)**: the benchmark report now says whether the measured sample can judge a preset at all — too short (under 60 measured seconds or 30 windows), usable, or good (5+ measured minutes and 100+ windows) — plus severe hitch windows (>100 ms) per measured minute. Measurement only; no preset/default change.
+- **Cheaper log parsing while playing/preparing (spec §3)**: present-interval and shader-progress parsing skip their regexes unless the line carries the literal marker those patterns require, so ordinary game/shader log lines cost almost nothing in the launcher. Same accepted formats, same numbers.
+- **Resize work coalesced (spec §3)**: dragging the launcher window edge no longer fires size/scale/maximized IPC per resize event; bursts collapse into one animation frame that reads the final size.
+- **Mods packs on v0.1.21**: the four mods packs are attached to the v0.1.21 release (same verified archives/hashes) and the launcher downloads them from v0.1.21. Speedometer 1.2 still staged, not included. Mohammed's 2026-12-26 CarsVIMod program updates arrive inside his own program; no SBT change needed.
+- Settings, saves, mods, shader cache, and game files are preserved. F9/F10 untouched. No FPS claim.
+
 ## 0.1.20
 
 - **Spec batch — frame pacing targets (spec §7)**: benchmark report adds median window FPS, % of windows below 30/60 FPS, and hitch windows per measured minute, so a preset can be judged against a target instead of averages alone. Measurement only.
