@@ -56,3 +56,22 @@ test('log-line parsing and resize work are gated/coalesced', () => {
   assert.match(shaderStats, /lower\.includes\('shaders \('\)/)
   assert.match(main, /resizeFrame = requestAnimationFrame/)
 })
+
+test('benchmark report states hitch clustering and session drift', () => {
+  assert.match(benchmark, /Longest run of consecutive hitch windows:/)
+  assert.match(benchmark, /Median frame-time drift \(2nd half vs 1st\):/)
+  assert.match(benchmark, /Hitch clustering: 3\+ hitch windows in a row/)
+  const actionbar = read('../src/actionbar.ts')
+  assert.match(actionbar, /only touch the DOM/)
+  assert.match(actionbar, /titleEl\.textContent !== title/)
+})
+
+test('benchmark report states hitch time share; drawer and shader parsing stay cheap', () => {
+  assert.match(benchmark, /Measured time inside hitch windows:/)
+  assert.match(benchmark, /Hitch time share: over 10%/)
+  const play = read('../src/pages/play.ts')
+  assert.match(play, /function setDrawerText/)
+  assert.match(play, /element\.textContent !== text/)
+  const shaderStats = read('../src/shaderStats.ts')
+  assert.match(shaderStats, /digit-free lines/)
+})

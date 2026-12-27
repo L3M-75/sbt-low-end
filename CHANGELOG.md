@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.1.23
+
+- **Hitch time share (spec §7)**: the benchmark report now states what share of measured present time was spent inside hitch windows, with a verdict over 10% — a few long hitch windows can eat more play time than their count suggests. Measurement only; no preset/default change.
+- **Cheaper shader preparation UI (spec §3)**: the shader drawer only touches the DOM when a visible value actually changed (it refreshes on every progress line plus once a second), and digit-free preparation log lines return before any lowercasing/regex work, since every accepted shader-stats format carries a number. Same formats, same numbers.
+- **Includes the prepared-but-unpublished v0.1.22 batch** (its publish was blocked on an approval card, so it ships here instead of as a separate release):
+- **Hitch clustering (spec §7)**: the benchmark report now states the longest run of consecutive hitch windows (>50 ms longest frame) with a clustering verdict at 3+ in a row — the same hitch count feels worse clustered (loading/streaming) than spread out. Measurement only; no preset/default change.
+- **Session drift (spec §12)**: report adds median frame-time drift between the second and first half of the measured session (unknown under 20 windows), with a verdict when the second half is over 10% slower — repeat on a warm cache and watch temperatures before judging a preset. Measurement only.
+- **Cheaper pacing summary (spec §3)**: frame-pacing statistics are aggregated in one pass over the bounded window ring instead of walking it once per statistic; same accepted formats, same numbers.
+- **Live chip DOM writes (spec §3)**: the once-a-second status chip while playing only touches the DOM when the visible text actually changed.
+- **Mods packs on v0.1.23**: the four mods packs are attached to the v0.1.23 release (same verified archives/hashes) and the launcher downloads them from v0.1.23. Mohammed's 2026-12-27 program updates arrive inside his own program; no SBT change needed. Speedometer 1.2 still staged, not included.
+- Settings, saves, mods, shader cache, and game files are preserved. F9/F10 untouched. No FPS claim.
+
 ## 0.1.21
 
 - **Measurement quality verdict (spec §12)**: the benchmark report now says whether the measured sample can judge a preset at all — too short (under 60 measured seconds or 30 windows), usable, or good (5+ measured minutes and 100+ windows) — plus severe hitch windows (>100 ms) per measured minute. Measurement only; no preset/default change.

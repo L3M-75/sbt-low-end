@@ -79,10 +79,16 @@ function updateTopbarLiveChip(): void {
   const status = el('foot-status')
   if (!status) return
   const [title, detail] = statusText()
-  status.hidden = false
-  status.title = detail || title
-  el('rail-status-text')!.textContent = title
-  el('rail-status-detail')!.textContent = detail.replace(/\d+×\d+/g, size => '⁦' + size + '⁩')
+  // Spec §3: this runs every second while playing; only touch the DOM
+  // when the visible text actually changed.
+  if (status.hidden) status.hidden = false
+  const statusTitle = detail || title
+  if (status.title !== statusTitle) status.title = statusTitle
+  const titleEl = el('rail-status-text')!
+  if (titleEl.textContent !== title) titleEl.textContent = title
+  const detailEl = el('rail-status-detail')!
+  const detailText = detail.replace(/\d+×\d+/g, size => '⁦' + size + '⁩')
+  if (detailEl.textContent !== detailText) detailEl.textContent = detailText
 }
 
 let focusAfterStart = false

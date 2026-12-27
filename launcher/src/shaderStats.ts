@@ -22,6 +22,10 @@ export class ShaderStats {
       return true
     }
 
+    // Every remaining pattern needs a number, so digit-free lines (most
+    // preparation chatter) return before any lowercasing or regex work.
+    if (!/\d/.test(text)) return false
+
     // Fast gates (spec §3): skip each regex unless its literal marker is
     // present (case-insensitively, like the patterns); a pattern cannot
     // match without its literal marker.

@@ -42,12 +42,19 @@ function ingestLogMetrics(line: LogLine): void {
   if (state.process?.active && state.process.kind === 'shaders' && state.shaderStats.ingest(text)) updateShaderDrawer()
 }
 
+// Only touch the DOM when the visible value actually changed (spec §3):
+// the drawer refreshes on every ingested progress line plus once a second,
+// and most of those writes repeat the same text.
+function setDrawerText(element: HTMLElement | null, text: string): void {
+  if (element && element.textContent !== text) element.textContent = text
+}
+
 function updateShaderDrawer(): void {
   const result = el('shader-result')
   const summary = el('shader-result-text')
   if (result && summary) {
     result.hidden = !state.shaderResult || !!state.process?.active || (state.firstRunPending && state.shaderResult.interrupted)
-    if (state.shaderResult) summary.textContent = state.shaderStats.summary(state.shaderResult.interrupted, t, getLanguage())
+    if (state.shaderResult) setDrawerText(summary, state.shaderStats.summary(state.shaderResult.interrupted, t, getLanguage()))
   }
   const drawer = el('shader-drawer')
   const show = !!state.process?.active && state.process.kind === 'shaders'
@@ -61,7 +68,7 @@ function updateShaderDrawer(): void {
         : t('Windows is near its commit limit. Worker limit reduced to {0}.', limit.workers)
       : t('Available RAM is low. Worker limit reduced to {0}.', limit.workers)
     limitEl.hidden = !notice
-    if (limitEl.textContent !== notice) limitEl.textContent = notice
+    setDrawerText(limitEl, notice)
   }
   if (!show || !state.process) return
 
@@ -75,7 +82,7 @@ function updateShaderDrawer(): void {
   const cElapsed = el('shader-c-elapsed')
 
   const label = el('shader-counter-label')
-  if (label) label.textContent = t(state.shaderStats.label)
+  setDrawerText(label, t(state.shaderStats.label))
   const done = state.process.done ?? state.shaderStats.done
   const total = state.process.total ?? state.shaderStats.total
   const hasDeterminate = done != null && total != null && total > 0
@@ -83,39 +90,36 @@ function updateShaderDrawer(): void {
 
   if (msgEl) {
     if (hasDeterminate) {
-      msgEl.textContent = state.shaderStats.compatibility ? t('Translating shaders in compatibility mode')
-        : done >= total ? t('Finishing…') : t('Preparing shaders')
+      setDrawerText(msgEl, state.shaderStats.compatibility ? t('Translating shaders in compatibility mode')
+        : done >= total ? t('Finishing…') : t('Preparing shaders'))
     } else if (!state.process.message || /^preparing shaders$/i.test(state.process.message.trim()) || /^starting/i.test(state.process.message.trim())) {
-      msgEl.textContent = state.firstRunPending ? t('Scanning game shader archives…') : t('Scanning game shader archives (~1–2 min on first pass)…')
+      setDrawerText(msgEl, state.firstRunPending ? t('Scanning game shader archives…') : t('Scanning game shader archives (~1–2 min on first pass)…'))
     } else {
-      msgEl.textContent = backendText(state.process.message)
+      setDrawerText(msgEl, backendText(state.process.message))
     }
   }
 
-  if (pctEl) pctEl.textContent = pct != null ? `${pct}%` : '…'
+  setDrawerText(pctEl, pct != null ? `${pct}%` : '…')
   const eta = el('shader-eta')
   if (eta) {
     const elapsed = state.telemetry.startedAt ? Date.now() - state.telemetry.startedAt : 0
-    eta.textContent = hasDeterminate && done > 0 && done < total && elapsed > 0
+    setDrawerText(eta, hasDeterminate && done > 0 && done < total && elapsed > 0
       ? t('About {0} left', formatDuration(Math.ceil(elapsed * (total - done) / done / 1000) * 1000))
-      : hasDeterminate && done >= total ? t('Finishing…') : t('Estimating…')
+      : hasDeterminate && done >= total ? t('Finishing…') : t('Estimating…'))
   }
   if (track && fill) {
-    if (pct == null) track.removeAttribute('aria-valuenow')
-    else track.setAttribute('aria-valuenow', String(pct))
-    track.classList.toggle('indeterminate', !hasDeterminate)
-    fill.style.width = pct != null ? `${pct}%` : '34%'
+    if (pct == null) { if (track.hasAttribute('aria-valuenow')) track.removeAttribute('aria-valuenow') }
+    else if (track.getAttribute('aria-valuenow') !== String(pct)) track.setAttribute('aria-valuenow', String(pct))
+    if (track.classList.contains('indeterminate') === hasDeterminate) track.classList.toggle('indeterminate', !hasDeterminate)
+    const width = pct != null ? `${pct}%` : '34%'
+    if (fill.style.width !== width) fill.style.width = width
   }
 
-  if (cTrans) {
-    cTrans.textContent =
-      done != null && total != null ? t('{0} / {1}', done.toLocaleString(getLanguage()), total.toLocaleString(getLanguage())) : done != null ? done.toLocaleString(getLanguage()) : '—'
-  }
-  if (cCached) cCached.textContent = state.shaderStats.cached != null ? state.shaderStats.cached.toLocaleString(getLanguage()) : '—'
-  if (cPipes) cPipes.textContent = state.shaderStats.pipelines != null ? state.shaderStats.pipelines.toLocaleString(getLanguage()) : '—'
-  if (cElapsed) {
-    cElapsed.textContent = state.telemetry.startedAt ? formatDuration(Date.now() - state.telemetry.startedAt) : '00:00'
-  }
+  setDrawerText(cTrans,
+    done != null && total != null ? t('{0} / {1}', done.toLocaleString(getLanguage()), total.toLocaleString(getLanguage())) : done != null ? done.toLocaleString(getLanguage()) : '—')
+  setDrawerText(cCached, state.shaderStats.cached != null ? state.shaderStats.cached.toLocaleString(getLanguage()) : '—')
+  setDrawerText(cPipes, state.shaderStats.pipelines != null ? state.shaderStats.pipelines.toLocaleString(getLanguage()) : '—')
+  if (cElapsed) setDrawerText(cElapsed, state.telemetry.startedAt ? formatDuration(Date.now() - state.telemetry.startedAt) : '00:00')
 }
 
 function isPlaying(): boolean {

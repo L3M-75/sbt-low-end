@@ -95,3 +95,30 @@ test('measurement quality and severe hitch rate gate preset judgements', () => {
   const sparse = summarizeFramePacing(Array.from({ length: 10 }, () => ({ frames: 600, frameMs: 50, medianMs: null, longestMs: 20 })))
   assert.equal(sparse.measurementQuality, 'too-short')
 })
+
+test('hitch clustering and session drift are measured, not averaged away', () => {
+  const win = (frameMs, longestMs) => ({ frames: 60, frameMs, medianMs: null, longestMs })
+  // Three hitches in a row, one calm window, then two more: longest run 3.
+  const clustered = summarizeFramePacing([win(16, 80), win(16, 90), win(16, 120), win(16, 20), win(16, 80), win(16, 80)])
+  assert.equal(clustered.longestHitchRun, 3)
+  assert.equal(clustered.hitchWindows, 5)
+  assert.equal(clustered.medianDriftPercent, null) // under 20 windows
+  // 20 windows: first half 10 ms median, second half 12.5 ms = +25% drift.
+  const drifted = summarizeFramePacing([
+    ...Array.from({ length: 10 }, () => win(10, 20)),
+    ...Array.from({ length: 10 }, () => win(12.5, 20)),
+  ])
+  assert.ok(Math.abs(drifted.medianDriftPercent - 25) < 0.01)
+  assert.equal(drifted.longestHitchRun, 0)
+})
+
+test('hitch time share weights long hitch windows by measured time', () => {
+  const win = (frames, frameMs, longestMs) => ({ frames, frameMs, medianMs: null, longestMs })
+  // 9 calm windows of 1000 ms + 1 hitch window of 1000 ms = 10% of time.
+  const even = summarizeFramePacing([...Array.from({ length: 9 }, () => win(60, 1000 / 60, 20)), win(20, 50, 80)])
+  assert.ok(Math.abs(even.hitchTimeSharePercent - 10) < 0.01)
+  // Same hitch count, but the hitch window lasts 9x longer: 50% of time.
+  const heavy = summarizeFramePacing([...Array.from({ length: 9 }, () => win(60, 1000 / 60, 20)), win(180, 50, 80)])
+  assert.ok(Math.abs(heavy.hitchTimeSharePercent - 50) < 0.01)
+  assert.equal(summarizeFramePacing([win(60, 16, 20)]).hitchTimeSharePercent, 0)
+})

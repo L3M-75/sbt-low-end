@@ -1,6 +1,6 @@
 {
   "name": "sbt-low-end-launcher",
-  "version": "0.1.21",
+  "version": "0.1.23",
   "private": true,
   "type": "module",
   "scripts": {

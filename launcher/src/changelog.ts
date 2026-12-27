@@ -8,6 +8,25 @@ export interface ReleaseEntry {
 
 export const releaseHistory: ReleaseEntry[] = [
   {
+    version: '0.1.23',
+    en: [
+      'Benchmark report now shows hitch time share: how much of your measured play time was inside hitch windows, not just how many there were.',
+      'Lighter shader preparation: the progress drawer only updates the screen when a value changes, and preparation log lines are checked more cheaply.',
+      'Includes the prepared v0.1.22 batch below, which was not published on its own.',
+      'Benchmark report now shows hitch clustering (longest run of hitch windows in a row) and session drift (second half vs first half median frame time), so clustered stutter and a session that slows down are not averaged away.',
+      'Lighter launcher: pacing statistics are computed in one pass and the live status chip only updates the screen when its text changes.',
+      'No setting or preset changed; F9/F10 untouched.',
+    ],
+    ar: [
+      'تقرير القياس صار يوضح حصة زمن التقطيع: كم من وقت لعبك المقاس راح داخل نوافذ التقطيع، مو بس عددها.',
+      'تحضير شيدر أخف: درج التقدم ما يحدّث الشاشة إلا إذا تغيّرت قيمة، وسطور سجل التحضير تنفحص بطريقة أرخص.',
+      'يشمل دفعة v0.1.22 المجهّزة تحت، اللي ما نُشرت لوحدها.',
+      'تقرير القياس صار يوضح تجمّع التقطيعات (أطول سلسلة نوافذ تقطيع ورا بعض) وانحراف الجلسة (وسيط زمن الإطار بالنصف الثاني مقابل الأول)، عشان التقطيع المتجمّع أو جلسة تبطأ مع الوقت ما يضيعون بالمتوسط.',
+      'مشغّل أخف: إحصائيات الإيقاع تنحسب بمرور واحد، ومؤشر الحالة الحي ما يحدّث الشاشة إلا إذا تغيّر نصه.',
+      'ما تغيّر أي إعداد أو preset، وF9/F10 مثل ما هي.',
+    ],
+  },
+  {
     version: '0.1.21',
     en: [
       'Benchmark report now judges its own sample: too short / usable / good, so a preset is not changed based on a few seconds of play. Severe hitches per minute are reported too.',

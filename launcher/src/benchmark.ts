@@ -142,6 +142,13 @@ export function buildBenchmarkReport(snapshot: BenchmarkSnapshot): string {
       `Windows below 30 FPS: ${pacing.below30FpsWindowRatePercent.toFixed(1)}%, below 60 FPS: ${pacing.below60FpsWindowRatePercent.toFixed(1)}%`,
       `Hitch windows per measured minute: ${pacing.hitchWindowsPerMinute.toFixed(2)}`,
       `Severe hitch windows per measured minute: ${pacing.severeHitchWindowsPerMinute.toFixed(2)}`,
+      // Spec §7: clustered hitches feel worse than the same count spread out.
+      `Longest run of consecutive hitch windows: ${pacing.longestHitchRun}`,
+      `Measured time inside hitch windows: ${pacing.hitchTimeSharePercent.toFixed(1)}%`,
+      // Spec §12: drift between session halves (heat/cache/scene), not an average.
+      pacing.medianDriftPercent == null
+        ? 'Median frame-time drift (2nd half vs 1st): unknown (under 20 windows)'
+        : `Median frame-time drift (2nd half vs 1st): ${pacing.medianDriftPercent >= 0 ? '+' : ''}${pacing.medianDriftPercent.toFixed(1)}%`,
       // Spec §12: say whether the sample can judge a preset at all.
       pacing.measurementQuality === 'good'
         ? 'Measurement quality: good (5+ measured minutes, 100+ windows); safe to compare presets on the same route.'
@@ -202,6 +209,17 @@ export function buildBenchmarkReport(snapshot: BenchmarkSnapshot): string {
     lines.push(pacing.consistentWindowRatePercent < 90
       ? 'Window consistency: under 90% of windows within 1.5x median; note scene/route in Manual notes.'
       : 'Window consistency: at least 90% of windows within 1.5x median.')
+    lines.push(pacing.longestHitchRun >= 3
+      ? 'Hitch clustering: 3+ hitch windows in a row; note what was happening (loading/streaming) in Manual notes.'
+      : 'Hitch clustering: no run of 3+ consecutive hitch windows.')
+    lines.push(pacing.hitchTimeSharePercent > 10
+      ? 'Hitch time share: over 10% of measured time was inside hitch windows; note loading/streaming moments in Manual notes.'
+      : 'Hitch time share: within 10% of measured time.')
+    if (pacing.medianDriftPercent != null) {
+      lines.push(pacing.medianDriftPercent > 10
+        ? 'Session drift: second half over 10% slower than the first; repeat on a warm cache and watch temperatures before judging a preset.'
+        : 'Session drift: second half within 10% of the first half.')
+    }
     lines.push(pacing.stdDevMs > pacing.medianFrameMs * 0.5
       ? 'Frame-time spread: high variance vs median; check shader preparation finished before measuring.'
       : 'Frame-time spread: variance is not high vs median.')

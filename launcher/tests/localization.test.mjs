@@ -484,7 +484,7 @@ test('shader progress toggle and drawer messages are translated in all 13 locale
 })
 
 test('the Prepare drawer localizes memory limits separately from progress and clears them between runs', async () => {
-  const names = ['resetLiveMetrics', 'ingestLogMetrics', 'updateShaderDrawer']
+  const names = ['resetLiveMetrics', 'ingestLogMetrics', 'setDrawerText', 'updateShaderDrawer']
   const functions = statements.filter(node => ts.isFunctionDeclaration(node) && names.includes(node.name?.text))
   const notice = {}, progress = {}, percent = {}
   const elements = { 'shader-drawer': {}, 'shader-compile-limit': notice, 'shader-msg': progress, 'shader-pct': percent, 'shader-c-translated': {} }

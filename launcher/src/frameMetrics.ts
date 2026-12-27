@@ -90,6 +90,19 @@ export interface FramePacingSummary {
    * 100+ windows, usable in between.
    */
   measurementQuality: 'too-short' | 'usable' | 'good'
+  /** Longest run of consecutive hitch windows (>50 ms longest frame). */
+  longestHitchRun: number
+  /**
+   * Second-half vs first-half median window frame time, % (spec §12
+   * repeatability/drift). Null under 20 windows: too few to split.
+   */
+  medianDriftPercent: number | null
+  /**
+   * % of measured present time spent inside hitch windows (>50 ms longest
+   * frame). A few long hitch windows can eat more play time than their
+   * window count suggests (spec §7).
+   */
+  hitchTimeSharePercent: number
 }
 
 function percentile(sorted: number[], q: number): number {
@@ -99,19 +112,62 @@ function percentile(sorted: number[], q: number): number {
 
 /** Frame-pacing measurement from present-interval windows (spec §7/§12). */
 export function summarizeFramePacing(windows: FrameWindowSample[] | undefined): FramePacingSummary | null {
-  const valid = (windows ?? []).filter(w => w.frames > 0 && Number.isFinite(w.frameMs) && w.frameMs > 0)
+  // Single aggregation pass (spec §3): the report copy path and the live
+  // summary must not walk the 600-window ring once per statistic.
+  const valid: FrameWindowSample[] = []
+  const sorted: number[] = []
+  let frames = 0
+  let totalMs = 0
+  let hitchWindows = 0
+  let severeHitchWindows = 0
+  let longestMs: number | null = null
+  let hitchRun = 0
+  let longestHitchRun = 0
+  let hitchMs = 0
+  for (const w of windows ?? []) {
+    if (!(w.frames > 0 && Number.isFinite(w.frameMs) && w.frameMs > 0)) continue
+    valid.push(w)
+    sorted.push(w.frameMs)
+    frames += w.frames
+    totalMs += w.frameMs * w.frames
+    const longest = w.longestMs
+    if (longest != null && Number.isFinite(longest)) {
+      if (longestMs == null || longest > longestMs) longestMs = longest
+      if (longest > 100) severeHitchWindows++
+      if (longest > 50) {
+        hitchWindows++
+        hitchMs += w.frameMs * w.frames
+        hitchRun++
+        if (hitchRun > longestHitchRun) longestHitchRun = hitchRun
+      } else hitchRun = 0
+    } else hitchRun = 0
+  }
   if (!valid.length) return null
-  const frames = valid.reduce((sum, w) => sum + w.frames, 0)
-  const totalMs = valid.reduce((sum, w) => sum + w.frameMs * w.frames, 0)
-  const sorted = valid.map(w => w.frameMs).sort((a, b) => a - b)
+  sorted.sort((a, b) => a - b)
   const mean = totalMs / frames
-  const variance = valid.reduce((sum, w) => sum + w.frames * (w.frameMs - mean) ** 2, 0) / frames
+  let varianceSum = 0
+  let consistent = 0
+  let below30 = 0
+  let below60 = 0
+  const median = percentile(sorted, 0.5)
+  for (const w of valid) {
+    varianceSum += w.frames * (w.frameMs - mean) ** 2
+    if (w.frameMs <= median * 1.5) consistent++
+    if (w.frameMs > 1000 / 30) below30++
+    if (w.frameMs > 1000 / 60) below60++
+  }
+  const variance = varianceSum / frames
   const p99 = percentile(sorted, 0.99)
   const p999 = percentile(sorted, 0.999)
-  const median = percentile(sorted, 0.5)
-  const hitchWindows = valid.filter(w => (w.longestMs ?? 0) > 50).length
-  const severeHitchWindows = valid.filter(w => (w.longestMs ?? 0) > 100).length
-  const longest = valid.map(w => w.longestMs).filter((v): v is number => v != null && Number.isFinite(v))
+  // Drift: median of each half in arrival order, so a session that slows
+  // down (heat, cache, heavier scene) is visible instead of averaged away.
+  let medianDriftPercent: number | null = null
+  if (valid.length >= 20) {
+    const half = Math.floor(valid.length / 2)
+    const firstMedian = percentile(valid.slice(0, half).map(w => w.frameMs).sort((a, b) => a - b), 0.5)
+    const secondMedian = percentile(valid.slice(half).map(w => w.frameMs).sort((a, b) => a - b), 0.5)
+    if (firstMedian > 0) medianDriftPercent = 100 * (secondMedian - firstMedian) / firstMedian
+  }
   return {
     windows: valid.length,
     frames,
@@ -125,24 +181,27 @@ export function summarizeFramePacing(windows: FrameWindowSample[] | undefined): 
     stdDevMs: Math.sqrt(variance),
     hitchWindows,
     hitchWindowRatePercent: 100 * hitchWindows / valid.length,
-    longestMs: longest.length ? Math.max(...longest) : null,
+    longestMs,
     p90FrameMs: percentile(sorted, 0.9),
     p95FrameMs: percentile(sorted, 0.95),
     minWindowFrameMs: sorted[0],
     maxWindowFrameMs: sorted[sorted.length - 1],
     coefficientOfVariation: mean > 0 ? Math.sqrt(variance) / mean : 0,
-    consistentWindowRatePercent: 100 * valid.filter(w => w.frameMs <= median * 1.5).length / valid.length,
+    consistentWindowRatePercent: 100 * consistent / valid.length,
     measuredSeconds: totalMs / 1000,
     severeHitchWindows,
     severeHitchRatePercent: 100 * severeHitchWindows / valid.length,
     fpsRangeEstimate: [1000 / sorted[sorted.length - 1], 1000 / sorted[0]],
     medianFps: 1000 / median,
-    below30FpsWindowRatePercent: 100 * valid.filter(w => w.frameMs > 1000 / 30).length / valid.length,
-    below60FpsWindowRatePercent: 100 * valid.filter(w => w.frameMs > 1000 / 60).length / valid.length,
+    below30FpsWindowRatePercent: 100 * below30 / valid.length,
+    below60FpsWindowRatePercent: 100 * below60 / valid.length,
     hitchWindowsPerMinute: totalMs > 0 ? hitchWindows * 60000 / totalMs : 0,
     severeHitchWindowsPerMinute: totalMs > 0 ? severeHitchWindows * 60000 / totalMs : 0,
     measurementQuality: totalMs < 60000 || valid.length < 30
       ? 'too-short'
       : totalMs >= 300000 && valid.length >= 100 ? 'good' : 'usable',
+    longestHitchRun,
+    medianDriftPercent,
+    hitchTimeSharePercent: totalMs > 0 ? 100 * hitchMs / totalMs : 0,
   }
 }
