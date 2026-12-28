@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.27
+
+- **Tail-ratio and outlier pacing measurement (spec §7/§12)**: the benchmark report now states p95/median and p99/median tail ratios with IQR as % of median, very tight consistency (% of windows within 1.1x median), outlier windows (% slower than 2x median, with verdicts over 2x tail ratio and 5% outliers), slowest/fastest window range ratio, p75/p95 longest frame per window, p99 per-window median, typical worst-frame ratio (median longest vs median window), % of measured frames inside hitch/severe hitch windows, % of windows below 120 FPS, and p90 frame-time drift between session halves (with a verdict over 10%). Measurement only; no preset/default change.
+- **Mods packs on v0.1.27**: the four mods packs move to the v0.1.27 release (same verified archives/hashes) and the launcher downloads them from v0.1.27, installing from inside the launcher as before. Speedometer 1.2 still staged, not included.
+- Settings, saves, mods, shader cache, and game files are preserved. F9/F10 untouched. No FPS claim.
+
 ## 0.1.26
 
 - **Inside-window pacing measurement (spec §7/§12)**: the benchmark report now uses each window's own median frame time — median/p90 per-window median (the typical frame inside windows), the frame-weighted mean-vs-own-median gap (slow tail inside windows, with a verdict over 15%), and median coverage — plus p5 window frame time, frames per window (avg/min/max granularity), measured time without hitches with hitch-free window rate (calm-time verdict under 90%), p99 longest frame per window, and % of windows below 90 FPS. Measurement only; no preset/default change.
