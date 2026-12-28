@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.24
+
+- **Tail and spread measurement (spec §7/§12)**: the benchmark report now states mean window frame time beside the median (tail skew), p25/p75 with IQR (robust spread), severe hitch time share and longest severe run, the longest hitch-free run, and p99 tail drift between session halves — a session whose worst windows degrade while the median holds is no longer averaged away. Measurement only; no preset/default change.
+- **Measurement completeness (spec §12)**: report states longest-frame coverage (% of windows carrying longest-frame data; hitch counts are a lower bound below 100%) and measured coverage (% of session seconds that were measured present time).
+- **Cache and VRAM effectiveness (spec §10/§5/§8)**: shader section adds newly-translated rate and pipeline yield per processed entry; session health adds VRAM budget use (median/peak observed vs median reported budget).
+- **Cheaper present-line parsing (spec §3)**: median/longest regexes on present-interval lines are gated on their literal markers, like the existing gates. Same formats, same numbers.
+- **Mods packs on v0.1.24**: the four mods packs move to the v0.1.24 release (same verified archives/hashes) and the launcher downloads them from v0.1.24. Speedometer 1.2 still staged, not included.
+- Settings, saves, mods, shader cache, and game files are preserved. F9/F10 untouched. No FPS claim.
+
 ## 0.1.23
 
 - **Hitch time share (spec §7)**: the benchmark report now states what share of measured present time was spent inside hitch windows, with a verdict over 10% — a few long hitch windows can eat more play time than their count suggests. Measurement only; no preset/default change.

@@ -18,8 +18,10 @@ export function updateFrameMetrics(stats: LiveTelemetry, text: string): boolean 
     stats.fps = frames * 1e6 / us
     stats.frameMs = us / (frames * 1000)
     stats.hasIntervalTotal = true
-    const median = text.match(/\bmedian\s+(\d+(?:\.\d+)?)/)
-    const longest = text.match(/\blongest\s+(\d+(?:\.\d+)?)/)
+    // Same fast gate as above (spec §3): each pattern needs its literal
+    // marker, so skip the regex when the marker is absent.
+    const median = text.includes('median') ? text.match(/\bmedian\s+(\d+(?:\.\d+)?)/) : null
+    const longest = text.includes('longest') ? text.match(/\blongest\s+(\d+(?:\.\d+)?)/) : null
     const sample: FrameWindowSample = {
       frames,
       frameMs: stats.frameMs,
@@ -103,6 +105,29 @@ export interface FramePacingSummary {
    * window count suggests (spec §7).
    */
   hitchTimeSharePercent: number
+  /** Mean window frame time (total present time / frames), ms (spec §7). */
+  meanFrameMs: number
+  /** p25/p75 window frame time and their spread (IQR), ms (spec §7/§12). */
+  p25FrameMs: number
+  p75FrameMs: number
+  iqrMs: number
+  /** % of measured time inside severe hitch windows (>100 ms) (spec §7). */
+  severeHitchTimeSharePercent: number
+  /** Longest run of consecutive severe hitch windows (spec §7). */
+  longestSevereHitchRun: number
+  /** Longest run of consecutive windows with no hitch (spec §7/§13). */
+  longestCalmRun: number
+  /**
+   * % of windows that carried a longest-frame value. Hitch statistics can
+   * only see those windows, so low coverage means hitches are undercounted
+   * (spec §12 measurement completeness).
+   */
+  longestCoveragePercent: number
+  /**
+   * Second-half vs first-half p99 window frame time, % (spec §12 tail
+   * drift). Null under 20 windows, like median drift.
+   */
+  tailDriftPercent: number | null
 }
 
 function percentile(sorted: number[], q: number): number {
@@ -124,6 +149,12 @@ export function summarizeFramePacing(windows: FrameWindowSample[] | undefined): 
   let hitchRun = 0
   let longestHitchRun = 0
   let hitchMs = 0
+  let severeHitchMs = 0
+  let severeRun = 0
+  let longestSevereHitchRun = 0
+  let calmRun = 0
+  let longestCalmRun = 0
+  let longestKnown = 0
   for (const w of windows ?? []) {
     if (!(w.frames > 0 && Number.isFinite(w.frameMs) && w.frameMs > 0)) continue
     valid.push(w)
@@ -132,15 +163,30 @@ export function summarizeFramePacing(windows: FrameWindowSample[] | undefined): 
     totalMs += w.frameMs * w.frames
     const longest = w.longestMs
     if (longest != null && Number.isFinite(longest)) {
+      longestKnown++
       if (longestMs == null || longest > longestMs) longestMs = longest
-      if (longest > 100) severeHitchWindows++
+      if (longest > 100) {
+        severeHitchWindows++
+        severeHitchMs += w.frameMs * w.frames
+        severeRun++
+        if (severeRun > longestSevereHitchRun) longestSevereHitchRun = severeRun
+      } else severeRun = 0
       if (longest > 50) {
         hitchWindows++
         hitchMs += w.frameMs * w.frames
         hitchRun++
         if (hitchRun > longestHitchRun) longestHitchRun = hitchRun
-      } else hitchRun = 0
-    } else hitchRun = 0
+        calmRun = 0
+      } else {
+        hitchRun = 0
+        calmRun++
+        if (calmRun > longestCalmRun) longestCalmRun = calmRun
+      }
+    } else {
+      hitchRun = 0
+      severeRun = 0
+      calmRun = 0
+    }
   }
   if (!valid.length) return null
   sorted.sort((a, b) => a - b)
@@ -162,12 +208,20 @@ export function summarizeFramePacing(windows: FrameWindowSample[] | undefined): 
   // Drift: median of each half in arrival order, so a session that slows
   // down (heat, cache, heavier scene) is visible instead of averaged away.
   let medianDriftPercent: number | null = null
+  let tailDriftPercent: number | null = null
   if (valid.length >= 20) {
     const half = Math.floor(valid.length / 2)
-    const firstMedian = percentile(valid.slice(0, half).map(w => w.frameMs).sort((a, b) => a - b), 0.5)
-    const secondMedian = percentile(valid.slice(half).map(w => w.frameMs).sort((a, b) => a - b), 0.5)
+    const firstHalf = valid.slice(0, half).map(w => w.frameMs).sort((a, b) => a - b)
+    const secondHalf = valid.slice(half).map(w => w.frameMs).sort((a, b) => a - b)
+    const firstMedian = percentile(firstHalf, 0.5)
+    const secondMedian = percentile(secondHalf, 0.5)
     if (firstMedian > 0) medianDriftPercent = 100 * (secondMedian - firstMedian) / firstMedian
+    const firstTail = percentile(firstHalf, 0.99)
+    const secondTail = percentile(secondHalf, 0.99)
+    if (firstTail > 0) tailDriftPercent = 100 * (secondTail - firstTail) / firstTail
   }
+  const p25 = percentile(sorted, 0.25)
+  const p75 = percentile(sorted, 0.75)
   return {
     windows: valid.length,
     frames,
@@ -203,5 +257,14 @@ export function summarizeFramePacing(windows: FrameWindowSample[] | undefined): 
     longestHitchRun,
     medianDriftPercent,
     hitchTimeSharePercent: totalMs > 0 ? 100 * hitchMs / totalMs : 0,
+    meanFrameMs: mean,
+    p25FrameMs: p25,
+    p75FrameMs: p75,
+    iqrMs: p75 - p25,
+    severeHitchTimeSharePercent: totalMs > 0 ? 100 * severeHitchMs / totalMs : 0,
+    longestSevereHitchRun,
+    longestCalmRun,
+    longestCoveragePercent: 100 * longestKnown / valid.length,
+    tailDriftPercent,
   }
 }

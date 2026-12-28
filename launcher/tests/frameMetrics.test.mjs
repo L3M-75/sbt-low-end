@@ -122,3 +122,37 @@ test('hitch time share weights long hitch windows by measured time', () => {
   assert.ok(Math.abs(heavy.hitchTimeSharePercent - 50) < 0.01)
   assert.equal(summarizeFramePacing([win(60, 16, 20)]).hitchTimeSharePercent, 0)
 })
+
+test('mean, IQR, severe share/run, calm streak and coverage are measured', () => {
+  const win = (frameMs, longestMs) => ({ frames: 60, frameMs, medianMs: null, longestMs })
+  // 8 calm 10 ms windows, then 2 severe 50 ms windows (longest 150 ms).
+  const pacing = summarizeFramePacing([
+    ...Array.from({ length: 8 }, () => win(10, 20)),
+    win(50, 150), win(50, 150),
+  ])
+  assert.ok(Math.abs(pacing.meanFrameMs - 18) < 0.01) // (8*600 + 2*3000)/600 frames
+  assert.equal(pacing.p25FrameMs, 10)
+  assert.equal(pacing.p75FrameMs, 10)
+  assert.equal(pacing.iqrMs, 0)
+  // Severe windows hold 6000 of 10800 measured ms.
+  assert.ok(Math.abs(pacing.severeHitchTimeSharePercent - 100 * 6000 / 10800) < 0.01)
+  assert.equal(pacing.longestSevereHitchRun, 2)
+  assert.equal(pacing.longestCalmRun, 8)
+  assert.equal(pacing.longestCoveragePercent, 100)
+  assert.equal(pacing.tailDriftPercent, null) // under 20 windows
+  // A window without longest-frame data lowers coverage and breaks runs.
+  const partial = summarizeFramePacing([win(10, 20), win(10, null), win(10, 20)])
+  assert.ok(Math.abs(partial.longestCoveragePercent - 200 / 3) < 0.01)
+  assert.equal(partial.longestCalmRun, 1)
+})
+
+test('tail drift sees p99 degradation the median misses', () => {
+  const win = (frameMs) => ({ frames: 60, frameMs, medianMs: null, longestMs: 20 })
+  // Both halves median 10 ms; second half tail is 40 ms vs 10 ms = +300%.
+  const pacing = summarizeFramePacing([
+    ...Array.from({ length: 20 }, () => win(10)),
+    ...Array.from({ length: 19 }, () => win(10)), win(40),
+  ])
+  assert.ok(Math.abs(pacing.medianDriftPercent) < 0.01)
+  assert.ok(Math.abs(pacing.tailDriftPercent - 300) < 0.01)
+})
