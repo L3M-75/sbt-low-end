@@ -8,6 +8,21 @@ export interface ReleaseEntry {
 
 export const releaseHistory: ReleaseEntry[] = [
   {
+    version: '0.1.24',
+    en: [
+      'Benchmark report now shows mean vs median frame time, p25/p75 spread (IQR), severe hitch time share and longest severe run, the longest hitch-free run, and p99 tail drift between session halves.',
+      'Report also states measurement completeness (longest-frame coverage, measured session coverage), shader newly-translated rate and pipeline yield, and VRAM budget use.',
+      'Lighter present-line parsing in the launcher while you play.',
+      'No setting or preset changed; F9/F10 untouched.',
+    ],
+    ar: [
+      'تقرير القياس صار يوضح متوسط زمن الإطار مقابل الوسيط، وانتشار p25/p75 (IQR)، وحصة زمن التقطيع الشديد وأطول سلسلة تقطيع شديد، وأطول فترة بدون تقطيع، وانحراف ذيل p99 بين نصفي الجلسة.',
+      'التقرير يوضح بعد اكتمال القياس (تغطية أطول إطار، وتغطية الجلسة المقاسة)، ونسبة الشيدر المترجم جديدًا وعائد الـ pipelines، واستخدام ميزانية VRAM.',
+      'فحص سطور القياس أخف في المشغّل أثناء اللعب.',
+      'ما تغيّر أي إعداد أو preset، وF9/F10 مثل ما هي.',
+    ],
+  },
+  {
     version: '0.1.23',
     en: [
       'Benchmark report now shows hitch time share: how much of your measured play time was inside hitch windows, not just how many there were.',

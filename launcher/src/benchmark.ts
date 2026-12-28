@@ -145,10 +145,23 @@ export function buildBenchmarkReport(snapshot: BenchmarkSnapshot): string {
       // Spec §7: clustered hitches feel worse than the same count spread out.
       `Longest run of consecutive hitch windows: ${pacing.longestHitchRun}`,
       `Measured time inside hitch windows: ${pacing.hitchTimeSharePercent.toFixed(1)}%`,
+      // Spec §7/§12: mean vs median exposes tail skew the average hides;
+      // IQR is the robust spread; severe share/run and the calm streak say
+      // how bad the worst windows are and how long play stayed smooth.
+      `Mean window frame time: ${pacing.meanFrameMs.toFixed(2)} ms (median ${pacing.medianFrameMs.toFixed(2)} ms)`,
+      `p25/p75 window frame time: ${pacing.p25FrameMs.toFixed(2)} / ${pacing.p75FrameMs.toFixed(2)} ms (IQR ${pacing.iqrMs.toFixed(2)} ms)`,
+      `Measured time inside severe hitch windows: ${pacing.severeHitchTimeSharePercent.toFixed(1)}%`,
+      `Longest run of consecutive severe hitch windows: ${pacing.longestSevereHitchRun}`,
+      `Longest hitch-free run: ${pacing.longestCalmRun} windows`,
+      // Spec §12: hitch stats only see windows with a longest-frame value.
+      `Longest-frame coverage: ${pacing.longestCoveragePercent.toFixed(1)}% of windows`,
       // Spec §12: drift between session halves (heat/cache/scene), not an average.
       pacing.medianDriftPercent == null
         ? 'Median frame-time drift (2nd half vs 1st): unknown (under 20 windows)'
         : `Median frame-time drift (2nd half vs 1st): ${pacing.medianDriftPercent >= 0 ? '+' : ''}${pacing.medianDriftPercent.toFixed(1)}%`,
+      pacing.tailDriftPercent == null
+        ? 'p99 frame-time drift (2nd half vs 1st): unknown (under 20 windows)'
+        : `p99 frame-time drift (2nd half vs 1st): ${pacing.tailDriftPercent >= 0 ? '+' : ''}${pacing.tailDriftPercent.toFixed(1)}%`,
       // Spec §12: say whether the sample can judge a preset at all.
       pacing.measurementQuality === 'good'
         ? 'Measurement quality: good (5+ measured minutes, 100+ windows); safe to compare presets on the same route.'
@@ -182,6 +195,14 @@ export function buildBenchmarkReport(snapshot: BenchmarkSnapshot): string {
       shaders.skipped != null && shaders.total > 0
         ? `Skipped rate: ${(100 * shaders.skipped / shaders.total).toFixed(2)}% of entries.`
         : 'Skipped rate: unknown.',
+      // Spec §10/§12: how much of the cache still had to be translated, and
+      // how many pipelines each processed entry produced.
+      shaders.newlyTranslated != null && shaders.total > 0
+        ? `Newly translated rate: ${(100 * shaders.newlyTranslated / shaders.total).toFixed(1)}% of entries.`
+        : 'Newly translated rate: unknown.',
+      shaders.pipelines != null && shaders.done != null && shaders.done > 0
+        ? `Pipeline yield: ${(shaders.pipelines / shaders.done).toFixed(2)} pipelines per processed entry.`
+        : 'Pipeline yield: unknown.',
     )
   } else {
     lines.push('No shader preparation stats yet this session')
@@ -189,6 +210,14 @@ export function buildBenchmarkReport(snapshot: BenchmarkSnapshot): string {
 
   lines.push('', '[Session health]')
   lines.push(`Session seconds: ${snapshot.sessionSeconds == null ? 'unknown' : Math.round(snapshot.sessionSeconds)}`)
+  // Spec §12: how much of the session the pacing sample actually covers.
+  if (pacing && snapshot.sessionSeconds != null && snapshot.sessionSeconds > 0) {
+    lines.push(`Measured coverage: ${(100 * pacing.measuredSeconds / snapshot.sessionSeconds).toFixed(1)}% of session seconds were measured present time.`)
+  }
+  // Spec §5/§8: observed VRAM against the budget the runtime reported.
+  if (observed && observed.medianBudgetMb > 0) {
+    lines.push(`VRAM budget use: median ${(100 * observed.medianUsedMb / observed.medianBudgetMb).toFixed(1)}% of median budget, peak ${(100 * observed.peakUsedMb / observed.medianBudgetMb).toFixed(1)}% of median budget.`)
+  }
   if (observed && hw?.vramBytes) {
     const totalMb = hw.vramBytes / 2 ** 20
     lines.push(`VRAM headroom at peak: ${Math.max(0, 100 - 100 * observed.peakUsedMb / totalMb).toFixed(1)}% of ${Math.round(totalMb)} MiB`)
@@ -220,6 +249,17 @@ export function buildBenchmarkReport(snapshot: BenchmarkSnapshot): string {
         ? 'Session drift: second half over 10% slower than the first; repeat on a warm cache and watch temperatures before judging a preset.'
         : 'Session drift: second half within 10% of the first half.')
     }
+    lines.push(pacing.severeHitchTimeSharePercent > 5
+      ? 'Severe hitch time share: over 5% of measured time was inside severe hitch windows (>100 ms); note loading/streaming moments in Manual notes.'
+      : 'Severe hitch time share: within 5% of measured time.')
+    if (pacing.tailDriftPercent != null) {
+      lines.push(pacing.tailDriftPercent > 10
+        ? 'Tail drift: second-half p99 over 10% slower than the first; the worst windows are degrading even if the median holds.'
+        : 'Tail drift: second-half p99 within 10% of the first half.')
+    }
+    lines.push(pacing.longestCoveragePercent < 100
+      ? `Measurement completeness: longest-frame data on ${pacing.longestCoveragePercent.toFixed(1)}% of windows; hitch counts are a lower bound.`
+      : 'Measurement completeness: longest-frame data on every measured window.')
     lines.push(pacing.stdDevMs > pacing.medianFrameMs * 0.5
       ? 'Frame-time spread: high variance vs median; check shader preparation finished before measuring.'
       : 'Frame-time spread: variance is not high vs median.')
