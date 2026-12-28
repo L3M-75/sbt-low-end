@@ -143,6 +143,31 @@ export interface FramePacingSummary {
   frameTimeSkewness: number
   /** % of windows averaging below 45 FPS (spec §7 target between 30/60). */
   below45FpsWindowRatePercent: number
+  /** p5 window frame time, ms: the fastest windows (spec §7). */
+  p5FrameMs: number
+  /** Frames per window: mean/min/max (spec §12 granularity). */
+  avgFramesPerWindow: number
+  minFramesPerWindow: number
+  maxFramesPerWindow: number
+  /** % of windows carrying a per-window median value (spec §12). */
+  medianCoveragePercent: number
+  /** Median / p90 of per-window median frame time, ms; null without data. */
+  medianOfMediansMs: number | null
+  p90MedianMs: number | null
+  /**
+   * Frame-weighted mean of (window mean - window median) / window median, %:
+   * how far each window's average sits above its own typical frame, i.e.
+   * the slow tail inside windows (spec §7). Null without median data.
+   */
+  meanMedianGapPercent: number | null
+  /** % of measured time in windows with no hitch (spec §7). */
+  calmTimeSharePercent: number
+  /** % of windows with no hitch among windows with longest data. */
+  hitchFreeWindowRatePercent: number
+  /** p99 of per-window longest frame, ms; null without data. */
+  p99LongestMs: number | null
+  /** % of windows averaging below 90 FPS (spec §7 high-refresh target). */
+  below90FpsWindowRatePercent: number
 }
 
 function percentile(sorted: number[], q: number): number {
@@ -172,13 +197,28 @@ export function summarizeFramePacing(windows: FrameWindowSample[] | undefined): 
   let calmMs = 0
   let longestCalmMs = 0
   let longestKnown = 0
+  let calmTotalMs = 0
+  let minFrames = Infinity
+  let maxFrames = 0
+  let medianKnown = 0
+  let gapWeighted = 0
+  let gapFrames = 0
+  const medianValues: number[] = []
   const longestValues: number[] = []
   for (const w of windows ?? []) {
     if (!(w.frames > 0 && Number.isFinite(w.frameMs) && w.frameMs > 0)) continue
     valid.push(w)
     sorted.push(w.frameMs)
     frames += w.frames
+    if (w.frames < minFrames) minFrames = w.frames
+    if (w.frames > maxFrames) maxFrames = w.frames
     totalMs += w.frameMs * w.frames
+    if (w.medianMs != null && Number.isFinite(w.medianMs) && w.medianMs > 0) {
+      medianKnown++
+      medianValues.push(w.medianMs)
+      gapWeighted += w.frames * (w.frameMs - w.medianMs) / w.medianMs
+      gapFrames += w.frames
+    }
     const longest = w.longestMs
     if (longest != null && Number.isFinite(longest)) {
       longestKnown++
@@ -199,6 +239,7 @@ export function summarizeFramePacing(windows: FrameWindowSample[] | undefined): 
       } else {
         hitchRun = 0
         calmRun++
+        calmTotalMs += w.frameMs * w.frames
         calmMs += w.frameMs * w.frames
         if (calmRun > longestCalmRun) longestCalmRun = calmRun
         if (calmMs > longestCalmMs) longestCalmMs = calmMs
@@ -219,6 +260,7 @@ export function summarizeFramePacing(windows: FrameWindowSample[] | undefined): 
   let below30 = 0
   let below45 = 0
   let below60 = 0
+  let below90 = 0
   const median = percentile(sorted, 0.5)
   for (const w of valid) {
     varianceSum += w.frames * (w.frameMs - mean) ** 2
@@ -227,6 +269,7 @@ export function summarizeFramePacing(windows: FrameWindowSample[] | undefined): 
     if (w.frameMs > 1000 / 30) below30++
     if (w.frameMs > 1000 / 45) below45++
     if (w.frameMs > 1000 / 60) below60++
+    if (w.frameMs > 1000 / 90) below90++
   }
   const variance = varianceSum / frames
   const p99 = percentile(sorted, 0.99)
@@ -249,6 +292,7 @@ export function summarizeFramePacing(windows: FrameWindowSample[] | undefined): 
   const p25 = percentile(sorted, 0.25)
   const p75 = percentile(sorted, 0.75)
   longestValues.sort((a, b) => a - b)
+  medianValues.sort((a, b) => a - b)
   const stdDev = Math.sqrt(variance)
   return {
     windows: valid.length,
@@ -302,5 +346,18 @@ export function summarizeFramePacing(windows: FrameWindowSample[] | undefined): 
     avgWindowSeconds: totalMs / 1000 / valid.length,
     frameTimeSkewness: stdDev > 0 ? (mean - median) / stdDev : 0,
     below45FpsWindowRatePercent: 100 * below45 / valid.length,
+    p5FrameMs: percentile(sorted, 0.05),
+    avgFramesPerWindow: frames / valid.length,
+    minFramesPerWindow: minFrames,
+    maxFramesPerWindow: maxFrames,
+    medianCoveragePercent: 100 * medianKnown / valid.length,
+    medianOfMediansMs: medianValues.length ? percentile(medianValues, 0.5) : null,
+    p90MedianMs: medianValues.length ? percentile(medianValues, 0.9) : null,
+    meanMedianGapPercent: gapFrames > 0 ? 100 * gapWeighted / gapFrames : null,
+    calmTimeSharePercent: totalMs > 0 ? 100 * calmTotalMs / totalMs : 0,
+    hitchFreeWindowRatePercent: longestKnown > 0
+      ? 100 * (longestKnown - hitchWindows) / longestKnown : 0,
+    p99LongestMs: longestValues.length ? percentile(longestValues, 0.99) : null,
+    below90FpsWindowRatePercent: 100 * below90 / valid.length,
   }
 }

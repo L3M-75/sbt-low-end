@@ -162,6 +162,18 @@ export function buildBenchmarkReport(snapshot: BenchmarkSnapshot): string {
       `Average window length: ${pacing.avgWindowSeconds.toFixed(2)} s`,
       `Frame-time skewness: ${pacing.frameTimeSkewness.toFixed(3)} (positive = heavy slow tail)`,
       `Windows below 45 FPS: ${pacing.below45FpsWindowRatePercent.toFixed(1)}%`,
+      // Spec §7/§12: per-window median (typical frame inside each window),
+      // mean-vs-own-median gap (slow tail inside windows), calm share.
+      `p5 window frame time: ${pacing.p5FrameMs.toFixed(2)} ms`,
+      `Frames per window: avg ${pacing.avgFramesPerWindow.toFixed(0)}, min ${pacing.minFramesPerWindow}, max ${pacing.maxFramesPerWindow}`,
+      `Median / p90 per-window median frame time: ${pacing.medianOfMediansMs == null ? 'unknown' : pacing.medianOfMediansMs.toFixed(2) + ' ms'} / ${pacing.p90MedianMs == null ? 'unknown' : pacing.p90MedianMs.toFixed(2) + ' ms'}`,
+      pacing.meanMedianGapPercent == null
+        ? 'Mean-vs-median gap inside windows: unknown (no per-window median data)'
+        : `Mean-vs-median gap inside windows: ${pacing.meanMedianGapPercent >= 0 ? '+' : ''}${pacing.meanMedianGapPercent.toFixed(1)}% (window average above its own typical frame)`,
+      `Median coverage: ${pacing.medianCoveragePercent.toFixed(1)}% of windows`,
+      `Measured time without hitches: ${pacing.calmTimeSharePercent.toFixed(1)}% (${pacing.hitchFreeWindowRatePercent.toFixed(1)}% of windows with longest-frame data were hitch-free)`,
+      `p99 longest frame per window: ${pacing.p99LongestMs == null ? 'unknown' : pacing.p99LongestMs.toFixed(1) + ' ms'}`,
+      `Windows below 90 FPS: ${pacing.below90FpsWindowRatePercent.toFixed(1)}%`,
       // Spec §12: hitch stats only see windows with a longest-frame value.
       `Longest-frame coverage: ${pacing.longestCoveragePercent.toFixed(1)}% of windows`,
       // Spec §12: drift between session halves (heat/cache/scene), not an average.
@@ -272,6 +284,14 @@ export function buildBenchmarkReport(snapshot: BenchmarkSnapshot): string {
     lines.push(pacing.tightConsistentWindowRatePercent < 80
       ? 'Tight consistency: under 80% of windows within 1.25x median; pacing is uneven even where it is not hitching.'
       : 'Tight consistency: at least 80% of windows within 1.25x median.')
+    if (pacing.meanMedianGapPercent != null) {
+      lines.push(pacing.meanMedianGapPercent > 15
+        ? 'Inside-window tail: window averages sit over 15% above their own typical frame; slow frames inside windows are dragging the average.'
+        : 'Inside-window tail: window averages within 15% of their own typical frame.')
+    }
+    lines.push(pacing.calmTimeSharePercent < 90
+      ? 'Calm time: under 90% of measured time was hitch-free; note loading/streaming moments in Manual notes.'
+      : 'Calm time: at least 90% of measured time was hitch-free.')
     lines.push(pacing.longestCoveragePercent < 100
       ? `Measurement completeness: longest-frame data on ${pacing.longestCoveragePercent.toFixed(1)}% of windows; hitch counts are a lower bound.`
       : 'Measurement completeness: longest-frame data on every measured window.')

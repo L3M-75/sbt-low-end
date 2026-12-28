@@ -8,6 +8,17 @@ export interface ReleaseEntry {
 
 export const releaseHistory: ReleaseEntry[] = [
   {
+    version: '0.1.26',
+    en: [
+      'Benchmark report now uses each window\'s own median frame time: median/p90 per-window median, mean-vs-own-median gap (slow tail inside windows), median coverage, p5 frame time, frames per window, hitch-free measured time, p99 longest frame, and windows below 90 FPS.',
+      'Mods install from inside the launcher as before, same verified packs. No design or settings change; F9/F10 untouched.',
+    ],
+    ar: [
+      'تقرير القياس صار يستخدم وسيط كل نافذة نفسه: وسيط/p90 وسيط الإطار بكل نافذة، وفجوة المتوسط عن وسيط النافذة (الذيل البطيء داخل النوافذ)، وتغطية الوسيط، وزمن إطار p5، والإطارات بكل نافذة، ووقت اللعب بدون تقطيع، وp99 أطول إطار، والنوافذ تحت 90 FPS.',
+      'المودات تُثبّت من داخل المشغّل مثل قبل، بنفس الحزم المتحقق منها. ما تغيّر الشكل ولا الإعدادات، وF9/F10 مثل ما هي.',
+    ],
+  },
+  {
     version: '0.1.25',
     en: [
       'Benchmark report now shows p10 frame time, tight consistency (windows within 1.25x median), median/p90 longest frame per window, longest hitch-free stretch in seconds, average window length, frame-time skewness, and windows below 45 FPS.',

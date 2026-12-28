@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.26
+
+- **Inside-window pacing measurement (spec §7/§12)**: the benchmark report now uses each window's own median frame time — median/p90 per-window median (the typical frame inside windows), the frame-weighted mean-vs-own-median gap (slow tail inside windows, with a verdict over 15%), and median coverage — plus p5 window frame time, frames per window (avg/min/max granularity), measured time without hitches with hitch-free window rate (calm-time verdict under 90%), p99 longest frame per window, and % of windows below 90 FPS. Measurement only; no preset/default change.
+- **Mods packs on v0.1.26**: the four mods packs move to the v0.1.26 release (same verified archives/hashes) and the launcher downloads them from v0.1.26, installing from inside the launcher as before. Speedometer 1.2 still staged, not included.
+- Settings, saves, mods, shader cache, and game files are preserved. F9/F10 untouched. No FPS claim.
+
 ## 0.1.25
 
 - **Deeper pacing measurement (spec §7/§12)**: the benchmark report now states p10 window frame time (fast end of the spread), tight consistency (% of windows within 1.25x median), median/p90 longest frame per window (typical worst frame, not just the single worst), longest hitch-free stretch in seconds, average window length (measurement granularity), frame-time skewness ((mean-median)/std dev; a heavy slow tail), and % of windows below 45 FPS, with tail-skew and tight-consistency verdicts. Measurement only; no preset/default change.
