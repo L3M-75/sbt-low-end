@@ -153,6 +153,15 @@ export function buildBenchmarkReport(snapshot: BenchmarkSnapshot): string {
       `Measured time inside severe hitch windows: ${pacing.severeHitchTimeSharePercent.toFixed(1)}%`,
       `Longest run of consecutive severe hitch windows: ${pacing.longestSevereHitchRun}`,
       `Longest hitch-free run: ${pacing.longestCalmRun} windows`,
+      // Spec §7/§12: fast-end spread, tight consistency, typical worst
+      // frame, calm time in seconds, granularity, tail skew, 45 FPS target.
+      `p10 window frame time: ${pacing.p10FrameMs.toFixed(2)} ms`,
+      `Tight consistent windows (within 1.25x median): ${pacing.tightConsistentWindowRatePercent.toFixed(1)}%`,
+      `Median / p90 longest frame per window: ${pacing.medianLongestMs == null ? 'unknown' : pacing.medianLongestMs.toFixed(1) + ' ms'} / ${pacing.p90LongestMs == null ? 'unknown' : pacing.p90LongestMs.toFixed(1) + ' ms'}`,
+      `Longest hitch-free stretch: ${pacing.longestCalmSeconds.toFixed(1)} s`,
+      `Average window length: ${pacing.avgWindowSeconds.toFixed(2)} s`,
+      `Frame-time skewness: ${pacing.frameTimeSkewness.toFixed(3)} (positive = heavy slow tail)`,
+      `Windows below 45 FPS: ${pacing.below45FpsWindowRatePercent.toFixed(1)}%`,
       // Spec §12: hitch stats only see windows with a longest-frame value.
       `Longest-frame coverage: ${pacing.longestCoveragePercent.toFixed(1)}% of windows`,
       // Spec §12: drift between session halves (heat/cache/scene), not an average.
@@ -257,6 +266,12 @@ export function buildBenchmarkReport(snapshot: BenchmarkSnapshot): string {
         ? 'Tail drift: second-half p99 over 10% slower than the first; the worst windows are degrading even if the median holds.'
         : 'Tail drift: second-half p99 within 10% of the first half.')
     }
+    lines.push(pacing.frameTimeSkewness > 0.5
+      ? 'Tail skew: frame-time skewness above 0.5; a slow tail is dragging the mean well past the median.'
+      : 'Tail skew: frame-time skewness within 0.5.')
+    lines.push(pacing.tightConsistentWindowRatePercent < 80
+      ? 'Tight consistency: under 80% of windows within 1.25x median; pacing is uneven even where it is not hitching.'
+      : 'Tight consistency: at least 80% of windows within 1.25x median.')
     lines.push(pacing.longestCoveragePercent < 100
       ? `Measurement completeness: longest-frame data on ${pacing.longestCoveragePercent.toFixed(1)}% of windows; hitch counts are a lower bound.`
       : 'Measurement completeness: longest-frame data on every measured window.')

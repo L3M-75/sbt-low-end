@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.25
+
+- **Deeper pacing measurement (spec §7/§12)**: the benchmark report now states p10 window frame time (fast end of the spread), tight consistency (% of windows within 1.25x median), median/p90 longest frame per window (typical worst frame, not just the single worst), longest hitch-free stretch in seconds, average window length (measurement granularity), frame-time skewness ((mean-median)/std dev; a heavy slow tail), and % of windows below 45 FPS, with tail-skew and tight-consistency verdicts. Measurement only; no preset/default change.
+- **Mods packs on v0.1.25**: the four mods packs move to the v0.1.25 release (same verified archives/hashes) and the launcher downloads them from v0.1.25, installing from inside the launcher as before. Speedometer 1.2 still staged, not included.
+- Settings, saves, mods, shader cache, and game files are preserved. F9/F10 untouched. No FPS claim.
+
 ## 0.1.24
 
 - **Tail and spread measurement (spec §7/§12)**: the benchmark report now states mean window frame time beside the median (tail skew), p25/p75 with IQR (robust spread), severe hitch time share and longest severe run, the longest hitch-free run, and p99 tail drift between session halves — a session whose worst windows degrade while the median holds is no longer averaged away. Measurement only; no preset/default change.

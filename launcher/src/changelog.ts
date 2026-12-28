@@ -8,6 +8,17 @@ export interface ReleaseEntry {
 
 export const releaseHistory: ReleaseEntry[] = [
   {
+    version: '0.1.25',
+    en: [
+      'Benchmark report now shows p10 frame time, tight consistency (windows within 1.25x median), median/p90 longest frame per window, longest hitch-free stretch in seconds, average window length, frame-time skewness, and windows below 45 FPS.',
+      'Mods install from inside the launcher as before, same verified packs. No design or settings change; F9/F10 untouched.',
+    ],
+    ar: [
+      'تقرير القياس صار يوضح زمن إطار p10، والاتساق الضيق (نوافذ ضمن 1.25x الوسيط)، ووسيط/p90 أطول إطار بكل نافذة، وأطول فترة بدون تقطيع بالثواني، ومتوسط طول النافذة، وانحراف زمن الإطار، والنوافذ تحت 45 FPS.',
+      'المودات تُثبّت من داخل المشغّل مثل قبل، بنفس الحزم المتحقق منها. ما تغيّر الشكل ولا الإعدادات، وF9/F10 مثل ما هي.',
+    ],
+  },
+  {
     version: '0.1.24',
     en: [
       'Benchmark report now shows mean vs median frame time, p25/p75 spread (IQR), severe hitch time share and longest severe run, the longest hitch-free run, and p99 tail drift between session halves.',
