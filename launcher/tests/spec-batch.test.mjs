@@ -93,3 +93,15 @@ test('benchmark report states mean/IQR, severe share, calm streak, coverage, tai
   assert.match(frameMetrics, /text\.includes\('median'\)/)
   assert.match(frameMetrics, /text\.includes\('longest'\)/)
 })
+
+test('benchmark report states p10, tight consistency, longest-frame median, calm seconds, skewness', () => {
+  assert.match(benchmark, /p10 window frame time:/)
+  assert.match(benchmark, /Tight consistent windows \(within 1\.25x median\):/)
+  assert.match(benchmark, /Median \/ p90 longest frame per window:/)
+  assert.match(benchmark, /Longest hitch-free stretch:/)
+  assert.match(benchmark, /Average window length:/)
+  assert.match(benchmark, /Frame-time skewness:/)
+  assert.match(benchmark, /Windows below 45 FPS:/)
+  assert.match(benchmark, /Tail skew: frame-time skewness above 0\.5/)
+  assert.match(benchmark, /Tight consistency: under 80%/)
+})

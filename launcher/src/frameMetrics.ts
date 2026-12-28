@@ -128,6 +128,21 @@ export interface FramePacingSummary {
    * drift). Null under 20 windows, like median drift.
    */
   tailDriftPercent: number | null
+  /** p10 window frame time, ms: the fast end of the spread (spec §7). */
+  p10FrameMs: number
+  /** % of windows within 1.25x the median: tight consistency (spec §7). */
+  tightConsistentWindowRatePercent: number
+  /** Median / p90 of per-window longest frame, ms; null without data. */
+  medianLongestMs: number | null
+  p90LongestMs: number | null
+  /** Longest hitch-free stretch in measured seconds, not just windows. */
+  longestCalmSeconds: number
+  /** Mean measured seconds per window: measurement granularity (spec §12). */
+  avgWindowSeconds: number
+  /** (mean - median) / std dev; positive means a heavy slow tail. */
+  frameTimeSkewness: number
+  /** % of windows averaging below 45 FPS (spec §7 target between 30/60). */
+  below45FpsWindowRatePercent: number
 }
 
 function percentile(sorted: number[], q: number): number {
@@ -154,7 +169,10 @@ export function summarizeFramePacing(windows: FrameWindowSample[] | undefined): 
   let longestSevereHitchRun = 0
   let calmRun = 0
   let longestCalmRun = 0
+  let calmMs = 0
+  let longestCalmMs = 0
   let longestKnown = 0
+  const longestValues: number[] = []
   for (const w of windows ?? []) {
     if (!(w.frames > 0 && Number.isFinite(w.frameMs) && w.frameMs > 0)) continue
     valid.push(w)
@@ -164,6 +182,7 @@ export function summarizeFramePacing(windows: FrameWindowSample[] | undefined): 
     const longest = w.longestMs
     if (longest != null && Number.isFinite(longest)) {
       longestKnown++
+      longestValues.push(longest)
       if (longestMs == null || longest > longestMs) longestMs = longest
       if (longest > 100) {
         severeHitchWindows++
@@ -180,26 +199,33 @@ export function summarizeFramePacing(windows: FrameWindowSample[] | undefined): 
       } else {
         hitchRun = 0
         calmRun++
+        calmMs += w.frameMs * w.frames
         if (calmRun > longestCalmRun) longestCalmRun = calmRun
+        if (calmMs > longestCalmMs) longestCalmMs = calmMs
       }
     } else {
       hitchRun = 0
       severeRun = 0
       calmRun = 0
     }
+    if (!(longest != null && Number.isFinite(longest) && longest <= 50)) calmMs = 0
   }
   if (!valid.length) return null
   sorted.sort((a, b) => a - b)
   const mean = totalMs / frames
   let varianceSum = 0
   let consistent = 0
+  let tightConsistent = 0
   let below30 = 0
+  let below45 = 0
   let below60 = 0
   const median = percentile(sorted, 0.5)
   for (const w of valid) {
     varianceSum += w.frames * (w.frameMs - mean) ** 2
     if (w.frameMs <= median * 1.5) consistent++
+    if (w.frameMs <= median * 1.25) tightConsistent++
     if (w.frameMs > 1000 / 30) below30++
+    if (w.frameMs > 1000 / 45) below45++
     if (w.frameMs > 1000 / 60) below60++
   }
   const variance = varianceSum / frames
@@ -222,6 +248,8 @@ export function summarizeFramePacing(windows: FrameWindowSample[] | undefined): 
   }
   const p25 = percentile(sorted, 0.25)
   const p75 = percentile(sorted, 0.75)
+  longestValues.sort((a, b) => a - b)
+  const stdDev = Math.sqrt(variance)
   return {
     windows: valid.length,
     frames,
@@ -266,5 +294,13 @@ export function summarizeFramePacing(windows: FrameWindowSample[] | undefined): 
     longestCalmRun,
     longestCoveragePercent: 100 * longestKnown / valid.length,
     tailDriftPercent,
+    p10FrameMs: percentile(sorted, 0.1),
+    tightConsistentWindowRatePercent: 100 * tightConsistent / valid.length,
+    medianLongestMs: longestValues.length ? percentile(longestValues, 0.5) : null,
+    p90LongestMs: longestValues.length ? percentile(longestValues, 0.9) : null,
+    longestCalmSeconds: longestCalmMs / 1000,
+    avgWindowSeconds: totalMs / 1000 / valid.length,
+    frameTimeSkewness: stdDev > 0 ? (mean - median) / stdDev : 0,
+    below45FpsWindowRatePercent: 100 * below45 / valid.length,
   }
 }

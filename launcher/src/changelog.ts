@@ -10,12 +10,12 @@ export const releaseHistory: ReleaseEntry[] = [
   {
     version: '0.1.25',
     en: [
-      'Fixed installing mods from inside the launcher: it failed in v0.1.24 because the mod packs were not attached to that release.',
-      'Mods install from inside the launcher exactly as before, same verified packs and SHA-256 checks. No design or settings change; F9/F10 untouched.',
+      'Benchmark report now shows p10 frame time, tight consistency (windows within 1.25x median), median/p90 longest frame per window, longest hitch-free stretch in seconds, average window length, frame-time skewness, and windows below 45 FPS.',
+      'Mods install from inside the launcher as before, same verified packs. No design or settings change; F9/F10 untouched.',
     ],
     ar: [
-      'انصلح تثبيت المودات من داخل المشغّل: كان يفشل في v0.1.24 لأن حزم المودات ما كانت مرفقة على ذلك الإصدار.',
-      'المودات تُثبّت من داخل المشغّل مثل قبل تمامًا، بنفس الحزم المتحقق منها وفحص SHA-256. ما تغيّر الشكل ولا الإعدادات، وF9/F10 مثل ما هي.',
+      'تقرير القياس صار يوضح زمن إطار p10، والاتساق الضيق (نوافذ ضمن 1.25x الوسيط)، ووسيط/p90 أطول إطار بكل نافذة، وأطول فترة بدون تقطيع بالثواني، ومتوسط طول النافذة، وانحراف زمن الإطار، والنوافذ تحت 45 FPS.',
+      'المودات تُثبّت من داخل المشغّل مثل قبل، بنفس الحزم المتحقق منها. ما تغيّر الشكل ولا الإعدادات، وF9/F10 مثل ما هي.',
     ],
   },
   {

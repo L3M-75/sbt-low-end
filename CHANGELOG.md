@@ -2,7 +2,8 @@
 
 ## 0.1.25
 
-- **Mods install fixed (in-launcher, as before)**: v0.1.24 pointed the launcher at mod packs on the v0.1.24 release, but the packs were never attached there, so installing a mod from inside the launcher failed. The launcher now fetches the same verified packs (identical archives, same SHA-256 checks) from the fixed v0.1.23 release assets behind the scenes, decoupled from the launcher version — future updates no longer need the packs re-attached. No UI/design change, no external links; mods still install from inside the launcher exactly as before.
+- **Deeper pacing measurement (spec §7/§12)**: the benchmark report now states p10 window frame time (fast end of the spread), tight consistency (% of windows within 1.25x median), median/p90 longest frame per window (typical worst frame, not just the single worst), longest hitch-free stretch in seconds, average window length (measurement granularity), frame-time skewness ((mean-median)/std dev; a heavy slow tail), and % of windows below 45 FPS, with tail-skew and tight-consistency verdicts. Measurement only; no preset/default change.
+- **Mods packs on v0.1.25**: the four mods packs move to the v0.1.25 release (same verified archives/hashes) and the launcher downloads them from v0.1.25, installing from inside the launcher as before. Speedometer 1.2 still staged, not included.
 - Settings, saves, mods, shader cache, and game files are preserved. F9/F10 untouched. No FPS claim.
 
 ## 0.1.24
