@@ -174,6 +174,22 @@ export function buildBenchmarkReport(snapshot: BenchmarkSnapshot): string {
       `Measured time without hitches: ${pacing.calmTimeSharePercent.toFixed(1)}% (${pacing.hitchFreeWindowRatePercent.toFixed(1)}% of windows with longest-frame data were hitch-free)`,
       `p99 longest frame per window: ${pacing.p99LongestMs == null ? 'unknown' : pacing.p99LongestMs.toFixed(1) + ' ms'}`,
       `Windows below 90 FPS: ${pacing.below90FpsWindowRatePercent.toFixed(1)}%`,
+      // Spec §7/§12: tail ratios vs the median, outlier windows, frame
+      // shares inside hitch windows, and p90 drift between halves.
+      `Tail ratios: p95/median ${pacing.p95MedianRatio.toFixed(2)}x, p99/median ${pacing.p99MedianRatio.toFixed(2)}x (IQR ${pacing.iqrMedianPercent.toFixed(1)}% of median)`,
+      `Very tight consistent windows (within 1.1x median): ${pacing.veryTightConsistentWindowRatePercent.toFixed(1)}%`,
+      `Outlier windows (slower than 2x median): ${pacing.outlierWindowRatePercent.toFixed(1)}%`,
+      `Window frame-time range ratio (slowest/fastest): ${pacing.maxMinFrameRatio.toFixed(2)}x`,
+      `p75 / p95 longest frame per window: ${pacing.p75LongestMs == null ? 'unknown' : pacing.p75LongestMs.toFixed(1) + ' ms'} / ${pacing.p95LongestMs == null ? 'unknown' : pacing.p95LongestMs.toFixed(1) + ' ms'}`,
+      `p99 per-window median frame time: ${pacing.p99MedianMs == null ? 'unknown' : pacing.p99MedianMs.toFixed(2) + ' ms'}`,
+      pacing.medianLongestRatio == null
+        ? 'Typical worst-frame ratio: unknown (no longest-frame data)'
+        : `Typical worst-frame ratio: ${pacing.medianLongestRatio.toFixed(2)}x (median longest frame vs median window)`,
+      `Measured frames inside hitch windows: ${pacing.hitchFrameSharePercent.toFixed(1)}% (severe: ${pacing.severeHitchFrameSharePercent.toFixed(1)}%)`,
+      `Windows below 120 FPS: ${pacing.below120FpsWindowRatePercent.toFixed(1)}%`,
+      pacing.p90DriftPercent == null
+        ? 'p90 frame-time drift (2nd half vs 1st): unknown (under 20 windows)'
+        : `p90 frame-time drift (2nd half vs 1st): ${pacing.p90DriftPercent >= 0 ? '+' : ''}${pacing.p90DriftPercent.toFixed(1)}%`,
       // Spec §12: hitch stats only see windows with a longest-frame value.
       `Longest-frame coverage: ${pacing.longestCoveragePercent.toFixed(1)}% of windows`,
       // Spec §12: drift between session halves (heat/cache/scene), not an average.
@@ -292,6 +308,17 @@ export function buildBenchmarkReport(snapshot: BenchmarkSnapshot): string {
     lines.push(pacing.calmTimeSharePercent < 90
       ? 'Calm time: under 90% of measured time was hitch-free; note loading/streaming moments in Manual notes.'
       : 'Calm time: at least 90% of measured time was hitch-free.')
+    lines.push(pacing.p99MedianRatio > 2
+      ? 'Tail ratio: p99 window frame time over 2x the median; the slow tail is far from the typical window.'
+      : 'Tail ratio: p99 window frame time within 2x the median.')
+    lines.push(pacing.outlierWindowRatePercent > 5
+      ? 'Outlier windows: over 5% of windows slower than 2x the median; note loading/streaming moments in Manual notes.'
+      : 'Outlier windows: within 5% of windows slower than 2x the median.')
+    if (pacing.p90DriftPercent != null) {
+      lines.push(pacing.p90DriftPercent > 10
+        ? 'p90 drift: second-half p90 over 10% slower than the first; pacing degrades across the session even below the p99 tail.'
+        : 'p90 drift: second-half p90 within 10% of the first half.')
+    }
     lines.push(pacing.longestCoveragePercent < 100
       ? `Measurement completeness: longest-frame data on ${pacing.longestCoveragePercent.toFixed(1)}% of windows; hitch counts are a lower bound.`
       : 'Measurement completeness: longest-frame data on every measured window.')

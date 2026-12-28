@@ -8,6 +8,17 @@ export interface ReleaseEntry {
 
 export const releaseHistory: ReleaseEntry[] = [
   {
+    version: '0.1.27',
+    en: [
+      'Benchmark report now shows tail ratios (p95/median and p99/median), very tight consistency (windows within 1.1x median), outlier windows (slower than 2x median), slowest/fastest range ratio, p75/p95 longest frame, p99 per-window median, typical worst-frame ratio, frames inside hitch windows, windows below 120 FPS, and p90 drift between session halves.',
+      'Mods install from inside the launcher as before, same verified packs. No design or settings change; F9/F10 untouched.',
+    ],
+    ar: [
+      'تقرير القياس صار يوضح نسب الذيل (p95 وp99 مقارنة بالوسيط)، والاتساق الضيق جدًا (نوافذ ضمن 1.1x الوسيط)، والنوافذ الشاذة (أبطأ من ضعف الوسيط)، ونسبة أبطأ/أسرع نافذة، وp75/p95 أطول إطار، وp99 وسيط النافذة، ونسبة أسوأ إطار معتاد، والإطارات داخل نوافذ التقطيع، والنوافذ تحت 120 FPS، وانحراف p90 بين نصفي الجلسة.',
+      'المودات تُثبّت من داخل المشغّل مثل قبل، بنفس الحزم المتحقق منها. ما تغيّر الشكل ولا الإعدادات، وF9/F10 مثل ما هي.',
+    ],
+  },
+  {
     version: '0.1.26',
     en: [
       'Benchmark report now uses each window\'s own median frame time: median/p90 per-window median, mean-vs-own-median gap (slow tail inside windows), median coverage, p5 frame time, frames per window, hitch-free measured time, p99 longest frame, and windows below 90 FPS.',
