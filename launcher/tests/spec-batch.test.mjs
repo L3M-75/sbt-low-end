@@ -105,3 +105,14 @@ test('benchmark report states p10, tight consistency, longest-frame median, calm
   assert.match(benchmark, /Tail skew: frame-time skewness above 0\.5/)
   assert.match(benchmark, /Tight consistency: under 80%/)
 })
+
+test('benchmark report states per-window median, mean-median gap, calm share', () => {
+  assert.match(benchmark, /Median \/ p90 per-window median frame time:/)
+  assert.match(benchmark, /Mean-vs-median gap inside windows:/)
+  assert.match(benchmark, /Median coverage:/)
+  assert.match(benchmark, /Measured time without hitches:/)
+  assert.match(benchmark, /p99 longest frame per window:/)
+  assert.match(benchmark, /Windows below 90 FPS:/)
+  assert.match(benchmark, /Inside-window tail:/)
+  assert.match(benchmark, /Calm time:/)
+})
