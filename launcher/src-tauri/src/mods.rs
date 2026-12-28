@@ -884,13 +884,16 @@ pub fn import_file(config: &Config, source: &Path) -> Result<PathBuf> {
 }
 
 /// One-click catalog install from per-author packs (SBT-Mods-<author>.zip):
-/// separate assets on S.B.T's own GitHub release (not in the installer), holding the
+/// separate assets on S.B.T's own GitHub release (not in the installer; the
+/// packs stay hosted on the fixed v0.1.23 release so in-launcher install
+/// keeps working across launcher updates without re-attaching them to every
+/// release), holding the
 /// Sawalftech gallery mods with author credits in mods-pack.json. Ad
 /// confirmed author permission 2026-12-24. Pack and per-archive SHA-256
 /// are allowlisted here; Discord CDN links are never used. The pack is
 /// cached beside the mods folder and reused after hash verification.
 const MODS_PACK_BASE: &str =
-    "https://github.com/L3M-75/sbt-low-end/releases/download/v0.1.24/";
+    "https://github.com/L3M-75/sbt-low-end/releases/download/v0.1.23/";
 struct CatalogInstall { pack: &'static str, pack_sha256: &'static str, archive: &'static str, sha256: &'static str }
 fn catalog_install(feature: &str) -> Option<CatalogInstall> {
     // Mirrors mods-pack.json (author, gallery source, date, size, hash).

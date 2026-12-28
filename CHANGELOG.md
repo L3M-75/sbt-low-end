@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.25
+
+- **Mods install fixed (in-launcher, as before)**: v0.1.24 pointed the launcher at mod packs on the v0.1.24 release, but the packs were never attached there, so installing a mod from inside the launcher failed. The launcher now fetches the same verified packs (identical archives, same SHA-256 checks) from the fixed v0.1.23 release assets behind the scenes, decoupled from the launcher version — future updates no longer need the packs re-attached. No UI/design change, no external links; mods still install from inside the launcher exactly as before.
+- Settings, saves, mods, shader cache, and game files are preserved. F9/F10 untouched. No FPS claim.
+
 ## 0.1.24
 
 - **Tail and spread measurement (spec §7/§12)**: the benchmark report now states mean window frame time beside the median (tail skew), p25/p75 with IQR (robust spread), severe hitch time share and longest severe run, the longest hitch-free run, and p99 tail drift between session halves — a session whose worst windows degrade while the median holds is no longer averaged away. Measurement only; no preset/default change.

@@ -8,6 +8,17 @@ export interface ReleaseEntry {
 
 export const releaseHistory: ReleaseEntry[] = [
   {
+    version: '0.1.25',
+    en: [
+      'Fixed installing mods from inside the launcher: it failed in v0.1.24 because the mod packs were not attached to that release.',
+      'Mods install from inside the launcher exactly as before, same verified packs and SHA-256 checks. No design or settings change; F9/F10 untouched.',
+    ],
+    ar: [
+      'انصلح تثبيت المودات من داخل المشغّل: كان يفشل في v0.1.24 لأن حزم المودات ما كانت مرفقة على ذلك الإصدار.',
+      'المودات تُثبّت من داخل المشغّل مثل قبل تمامًا، بنفس الحزم المتحقق منها وفحص SHA-256. ما تغيّر الشكل ولا الإعدادات، وF9/F10 مثل ما هي.',
+    ],
+  },
+  {
     version: '0.1.24',
     en: [
       'Benchmark report now shows mean vs median frame time, p25/p75 spread (IQR), severe hitch time share and longest severe run, the longest hitch-free run, and p99 tail drift between session halves.',
