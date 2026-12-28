@@ -156,3 +156,44 @@ test('tail drift sees p99 degradation the median misses', () => {
   assert.ok(Math.abs(pacing.medianDriftPercent) < 0.01)
   assert.ok(Math.abs(pacing.tailDriftPercent - 300) < 0.01)
 })
+
+test('tail ratios, outlier windows, frame shares and range ratio are measured', () => {
+  const win = (frameMs, medianMs, longestMs) => ({ frames: 60, frameMs, medianMs, longestMs })
+  // 8 calm 10 ms windows, then 2 severe 50 ms windows (longest 150 ms).
+  const pacing = summarizeFramePacing([
+    ...Array.from({ length: 8 }, () => win(10, 10, 20)),
+    win(50, 40, 150), win(50, 40, 150),
+  ])
+  assert.equal(pacing.p95MedianRatio, 5) // p95 50 ms / median 10 ms
+  assert.equal(pacing.p99MedianRatio, 5)
+  assert.equal(pacing.iqrMedianPercent, 0)
+  assert.equal(pacing.veryTightConsistentWindowRatePercent, 80)
+  assert.equal(pacing.outlierWindowRatePercent, 20) // 50 ms > 2x median
+  assert.equal(pacing.below120FpsWindowRatePercent, 100) // all > 1000/120 ms
+  assert.equal(pacing.p75LongestMs, 20)
+  assert.equal(pacing.p95LongestMs, 150)
+  assert.equal(pacing.p99MedianMs, 40)
+  assert.equal(pacing.medianLongestRatio, 2) // median longest 20 / median 10
+  assert.equal(pacing.hitchFrameSharePercent, 20) // 120 of 600 frames
+  assert.equal(pacing.severeHitchFrameSharePercent, 20)
+  assert.equal(pacing.p90DriftPercent, null) // under 20 windows
+  assert.equal(pacing.maxMinFrameRatio, 5)
+  // No longest/median data: ratio fields stay null, shares stay 0.
+  const bare = summarizeFramePacing([win(10, null, null)])
+  assert.equal(bare.p75LongestMs, null)
+  assert.equal(bare.p99MedianMs, null)
+  assert.equal(bare.medianLongestRatio, null)
+  assert.equal(bare.hitchFrameSharePercent, 0)
+})
+
+test('p90 drift sees upper-quartile degradation the median misses', () => {
+  const win = (frameMs) => ({ frames: 60, frameMs, medianMs: null, longestMs: 20 })
+  // Both halves median 10 ms; second-half p90 is 20 ms vs 10 ms = +100%.
+  const pacing = summarizeFramePacing([
+    ...Array.from({ length: 20 }, () => win(10)),
+    ...Array.from({ length: 15 }, () => win(10)),
+    ...Array.from({ length: 5 }, () => win(20)),
+  ])
+  assert.ok(Math.abs(pacing.medianDriftPercent) < 0.01)
+  assert.ok(Math.abs(pacing.p90DriftPercent - 100) < 0.01)
+})
