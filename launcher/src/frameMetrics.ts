@@ -1,10 +1,63 @@
-import type { FrameWindowSample, LiveTelemetry } from './types'
+import type { FrameSplitSample, FrameWindowSample, LiveTelemetry } from './types'
 
 // The interval distribution spans the full reporting window. The FPS line
 // immediately after it covers only the most recent one-second sample.
 const MAX_WINDOWS = 600
 
+const SPLIT_MARKER = '(LARP_CARD_TIMES)'
+
+function splitSample(stats: LiveTelemetry): FrameSplitSample {
+  return stats.frameSplit ?? (stats.frameSplit = {
+    graphicsQueueMs: null, computeQueueMs: null, layerCallsMs: null,
+    eventWaitMs: null, sleepMs: null, frames: null,
+  })
+}
+
+/**
+ * CPU/GPU/wait split from the engine's diagnostic capture lines (spec §7).
+ * Only lines the capture actually emitted are parsed; absent lines leave
+ * nulls so the report can say "not collected" instead of inventing a split.
+ * Literal-marker gated like the present parser: normal play lines skip it.
+ */
+export function updateFrameSplit(stats: LiveTelemetry, text: string): boolean {
+  if (!text.includes(SPLIT_MARKER)) return false
+  const num = (re: RegExp) => {
+    const m = text.match(re)
+    const v = m ? Number(m[1]) : NaN
+    return Number.isFinite(v) && v >= 0 ? v : null
+  }
+  let changed = false
+  if (text.includes("the card's time by what ran")) {
+    const s = splitSample(stats)
+    s.graphicsQueueMs = num(/graphics queue ([\d.]+) ms/)
+    s.computeQueueMs = num(/compute queue ([\d.]+) ms/)
+    s.frames = num(/per frame over ([\d.]+) frames/)
+    changed = s.graphicsQueueMs != null || s.computeQueueMs != null
+  } else if (text.includes("the title's frame in the layer")) {
+    const s = splitSample(stats)
+    // Calls are "name ms (calls a frame, longest ms)" joined by "; ".
+    const calls = text.split('its calls as ms inside (calls a frame, the longest in ms): ')[1]
+    if (calls) {
+      let total = 0
+      let seen = 0
+      for (const part of calls.split('; of the waits')[0].split('; ')) {
+        const m = part.match(/ ([\d.]+) \([\d.]+, [\d.]+\)$/)
+        if (m) { total += Number(m[1]); seen++ }
+      }
+      if (seen) { s.layerCallsMs = Math.round(total * 1000) / 1000; changed = true }
+    }
+    const wait = num(/of the waits for a frame event [\d.]+ a frame slept, ([\d.]+) ms/)
+    if (wait != null) { s.eventWaitMs = wait; changed = true }
+  } else if (text.includes("the title's own Sleep calls")) {
+    const s = splitSample(stats)
+    const sleep = num(/the heaviest of \d+ places, ([\d.]+) ms in all of them/)
+    if (sleep != null) { s.sleepMs = sleep; changed = true }
+  }
+  return changed
+}
+
 export function updateFrameMetrics(stats: LiveTelemetry, text: string): boolean {
+  updateFrameSplit(stats, text)
   // Fast gate (spec §3): most play log lines are not present reports, so
   // skip the regex unless the literal marker is present. Same semantics:
   // the pattern cannot match without that literal text.

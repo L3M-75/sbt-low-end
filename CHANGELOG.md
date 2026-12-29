@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.30
+
+- **CPU/GPU/wait split collection + bound verdict**: the existing GPU crash diagnostics opt-in now also enables the engine diagnostic capture; the launcher parses its card-queue, layer-call, frame-event-wait and Sleep-loop lines (literal-marker gated, fixture-tested, absent lines stay null) and the benchmark report states the split with a GPU-bound / CPU-layer-bound / wait-bound / mixed verdict. Capture is off by default because it costs frame time; measure performance with it off. This targets the owner-measured ~20 native FPS base: the next cut follows the measured bottleneck, no FPS claim.
+- **144/240 FPS cap choices**: added to the runtime frame_rate choices, F10/launcher controls and the performance advisor's highest cap (same u32 game-clock field; env already accepted 1-1000). For high-refresh displays; no preset default changed.
+- **8 GiB-class floor honesty**: cards reporting slightly under 8 GiB (e.g. 8017 MiB) are reported as in the supported class instead of below-floor.
+- **Precise ladder/memory rungs**: stable-30 miss now states the native base estimate, the Ultra Performance rung with disclosed softness, and a memory rung (frame generation off frees ~0.3 GiB) when VRAM peak is over 92%; suggestion only, preset undo already exists, nothing applied automatically. Preset parity guard test added (preset caps/modes must be real choices).
+- **Mods packs on v0.1.30**: the four mods packs move to the v0.1.30 release (same verified archives/hashes), installing from inside the launcher as before.
+- Settings, saves, mods, shader cache, and game files are preserved. No quality setting lowered, no design change, ENG-0004 opt-in switches untouched. No FPS claim; owner same-scene FG off vs FSR 2x reports decide the next cut.
+
 ## 0.1.29
 
 - **Frame cap opened + smart frame generation for 2060-class presets**: Safe 2060 and Balanced 2060 Super move from 40/30 FPS caps with frame generation off to a 60 FPS cap with smart 2x frame generation (FSR fallback, DLSS INT8/native when the stack is ready, unlocker only if already opted in). Mid-VRAM AMD routed to Balanced 2060 Super gets the same open path. Hints disclose the extra VRAM/latency cost. No quality setting was lowered; Potato keeps Performance upscaling (Ultra Performance stays a disclosed suggestion, not a silent default).

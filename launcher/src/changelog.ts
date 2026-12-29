@@ -8,6 +8,17 @@ export interface ReleaseEntry {
 
 export const releaseHistory: ReleaseEntry[] = [
   {
+    version: '0.1.30',
+    en: [
+      'Benchmark report now collects a CPU/GPU/wait frame-time split from a diagnostic capture run and states a bound verdict, so the next performance cut targets the measured bottleneck instead of guessing. Frame cap choices now include 144 and 240 for high-refresh displays.',
+      '8 GiB-class cards that report slightly under 8 GiB are no longer flagged below the supported floor. Mods install from inside the launcher as before, same verified packs. No quality setting was lowered.',
+    ],
+    ar: [
+      'تقرير القياس صار يجمع تقسيم زمن الإطار بين المعالج وكرت الشاشة والانتظار من تشغيل تشخيصي ويعطي حكمًا بعنق الزجاجة، عشان القصّ الجاي يستهدف المقاس فعليًا مو التخمين. خيارات سقف الإطارات صارت تشمل 144 و240 للشاشات السريعة.',
+      'كروت فئة 8GB اللي تبلّغ أقل بشوي من 8 ما عادت تنحسب تحت الحد المدعوم. المودات تُثبّت من داخل المشغّل مثل قبل، بنفس الحزم المتحقق منها. ما نزلنا أي إعداد جودة.',
+    ],
+  },
+  {
     version: '0.1.29',
     en: [
       'Safe 2060 and Balanced 2060 Super presets now open the frame cap to 60 and enable smart 2x frame generation (FSR fallback, DLSS when ready; adds VRAM/latency, best with a stable base frame rate). Mid-VRAM AMD cards routed to Balanced 2060 Super get the same path. No quality settings were lowered.',
