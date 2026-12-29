@@ -8,6 +8,17 @@ export interface ReleaseEntry {
 
 export const releaseHistory: ReleaseEntry[] = [
   {
+    version: '0.1.29',
+    en: [
+      'Safe 2060 and Balanced 2060 Super presets now open the frame cap to 60 and enable smart 2x frame generation (FSR fallback, DLSS when ready; adds VRAM/latency, best with a stable base frame rate). Mid-VRAM AMD cards routed to Balanced 2060 Super get the same path. No quality settings were lowered.',
+      'Benchmark report adds translation-health and memory verdicts, stable-30 and 60 FPS readiness, and rendered-vs-generated frame separation. Mods install from inside the launcher as before, same verified packs.',
+    ],
+    ar: [
+      'إعدادات Safe 2060 وBalanced 2060 Super صارت تفتح سقف الإطارات إلى 60 وتشغّل توليد إطارات ذكي 2× (بديل FSR، وDLSS إذا جاهز؛ يستهلك ذاكرة وتأخير إضافي، وأفضل مع أساس إطارات ثابت). كروت AMD المتوسطة اللي تروح لنفس الإعداد تاخذ نفس الطريق. ما نزلنا أي إعداد جودة.',
+      'تقرير القياس صار فيه حكم صحة الترجمة والذاكرة، وثبات 30 وجاهزية 60 FPS، وفصل الإطارات الأصلية عن المولّدة. المودات تُثبّت من داخل المشغّل مثل قبل، بنفس الحزم المتحقق منها.',
+    ],
+  },
+  {
     version: '0.1.28',
     en: [
       'Benchmark report now shows median absolute deviation, trimmed mean vs mean, p90/p10 and p75/p25 spread ratios, windows within +/-10% of the median, fast outliers, measured time below 30/60 FPS windows, hitch windows per 1000 frames, mean longest/median frame, p99 longest-frame tail ratio, and mean + p95 drift between session halves.',

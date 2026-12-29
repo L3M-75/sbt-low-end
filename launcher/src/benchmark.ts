@@ -367,6 +367,58 @@ export function buildBenchmarkReport(snapshot: BenchmarkSnapshot): string {
   }
   lines.push('Crash rate: not collected automatically; note any crash in Manual benchmark notes below.')
 
+  // Translation health, memory, and FPS-ladder verdicts (v0.1.29): surface
+  // only measured/selected state. CPU/GPU/wait split is not collected by the
+  // launcher yet, so say so instead of inventing a split.
+  lines.push('', '[Translation health and memory]')
+  const fg = clean(snapshot.values.frame_generation ?? 'default')
+  const fgProvider = clean(snapshot.values.frame_generator ?? 'default')
+  const cap = clean(snapshot.values.frame_rate ?? 'default')
+  lines.push(`Frame cap selected: ${cap === 'default' ? 'Auto' : cap + ' FPS'} (native/rendered frames cannot exceed this cap)`)
+  lines.push(`Frame generation selected: ${fg} via ${fgProvider}${fg === 'off' ? '' : ' (generated frames are not native/rendered frames)'}`)
+  if (shaders && shaders.total != null && shaders.cached != null && shaders.total > 0) {
+    const hit = 100 * shaders.cached / shaders.total
+    lines.push(hit >= 90
+      ? `Translation verdict: warm cache reused (${hit.toFixed(1)}% cached); re-translation is unlikely to be the hitch source.`
+      : `Translation verdict: cold/warming cache (${hit.toFixed(1)}% cached, ${shaders.newlyTranslated ?? 'unknown'} newly translated); first-run translation can hitch, repeat on a warm cache before judging.`)
+  } else {
+    lines.push('Translation verdict: unknown (no shader preparation stats this session).')
+  }
+  lines.push('CPU/GPU/wait frame-time split: not collected by the launcher yet; do not infer CPU- vs GPU-bound from this report alone.')
+  lines.push('Diagnostic capture: for a comparable owner capture, run the same scene/route with frame generation off, then FSR 2x, then DLSS 2x if ready, and copy this report after each run.')
+  if (observed && hw?.vramBytes) {
+    const totalMb = hw.vramBytes / 2 ** 20
+    lines.push(`Memory verdict: VRAM peak ${observed.peakUsedMb} MiB of ${Math.round(totalMb)} MiB (${(100 * observed.peakUsedMb / totalMb).toFixed(1)}%), median ${observed.medianUsedMb} MiB, median budget ${observed.medianBudgetMb} MiB.`)
+    lines.push(observed.peakUsedMb > 0.92 * totalMb
+      ? 'Memory pressure: VRAM peak above 92% of the card; residency/streaming waste is the first suspect before any quality cut.'
+      : 'Memory pressure: VRAM peak within 92% of the card.')
+  } else {
+    lines.push('Memory verdict: VRAM use unknown (play first, then copy this report again).')
+  }
+  lines.push(hw?.ramBytes
+    ? `System RAM installed: ${gib(hw.ramBytes)} (RAM used is not collected automatically; note it in Manual notes).`
+    : 'System RAM installed: unknown (RAM used is not collected automatically).')
+  if (pacing) {
+    const stable30 = pacing.medianFps >= 30 && pacing.low1FpsEstimate >= 24 && pacing.hitchWindowRatePercent <= 5
+    lines.push(stable30
+      ? `Stable-30 verdict: held (median ${pacing.medianFps.toFixed(1)} FPS, 1% low estimate ${pacing.low1FpsEstimate.toFixed(1)}, hitch windows ${pacing.hitchWindowRatePercent.toFixed(1)}%).`
+      : `Stable-30 verdict: not held yet (median ${pacing.medianFps.toFixed(1)} FPS, 1% low estimate ${pacing.low1FpsEstimate.toFixed(1)}, hitch windows ${pacing.hitchWindowRatePercent.toFixed(1)}%).`)
+    const mult = fg === '2x' ? 2 : fg === '3x' ? 3 : fg === '4x' ? 4 : 1
+    if (mult > 1) {
+      lines.push(`Rendered-vs-generated: displayed median ${pacing.medianFps.toFixed(1)} FPS with ${fg} frame generation implies roughly ${(pacing.medianFps / mult).toFixed(1)} native/rendered FPS (estimate; verify with frame generation off).`)
+    } else {
+      lines.push(`Rendered-vs-generated: frame generation off, so median ${pacing.medianFps.toFixed(1)} FPS is native/rendered.`)
+    }
+    lines.push(pacing.medianFps >= 60
+      ? '60 FPS readiness: median displayed frame rate at or above 60 in this run.'
+      : '60 FPS readiness: median displayed frame rate below 60 in this run; check cap, base frame rate, and frame generation state above.')
+    if (!stable30) {
+      lines.push('Next ladder rung (suggestion only, nothing applied): first confirm warm cache and VRAM pressure above; then try Ultra Performance upscaling (disclosed trade-off: softer image) or the Potato preset, and re-measure the same route.')
+    }
+  } else {
+    lines.push('Stable-30 verdict: unknown (no frame pacing measurement yet).')
+  }
+
   lines.push(
     '',
     '[Manual benchmark notes]',

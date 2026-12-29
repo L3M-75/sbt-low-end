@@ -36,12 +36,12 @@ const profiles = [
     hint: 'Series S · 1280×720 · Performance upscaling · quarter textures · 50% draw · 40% density · 30 FPS cap · frame generation off.' },
   { id: 'safe-2060', label: 'Safe 2060', console: 'series-s', resolution: '1920x1080',
     mode: 'performance', texture: '1 level down', draw: '50%', density: '50%',
-    frameRate: '40', frameGen: false, effectsOff: true, perfOverlay: true, vsync: true,
-    hint: 'Series S · 1920×1080 · Performance upscaling · half textures · 50% draw · 50% density · 40 FPS cap · frame generation off.' },
+    frameRate: '60', frameGen: true, effectsOff: true, perfOverlay: true, vsync: true,
+    hint: 'Series S · 1920×1080 · Performance upscaling · half textures · 50% draw · 50% density · 60 FPS cap · smart 2× frame generation (FSR fallback, DLSS when ready; adds VRAM/latency, best with a stable base frame rate).' },
   { id: 'balanced-2060-super', label: 'Balanced 2060 Super', console: 'series-s', resolution: '1920x1080',
     mode: 'performance', texture: '1 level down', draw: '50%', density: '30%',
-    frameRate: '30', frameGen: false, effectsOff: true, perfOverlay: true, vsync: true,
-    hint: 'Series S · 1920×1080 · Performance upscaling · half textures · 50% draw · 30% density · 30 FPS cap with VSync · frame generation off.' },
+    frameRate: '60', frameGen: true, effectsOff: true, perfOverlay: true, vsync: true,
+    hint: 'Series S · 1920×1080 · Performance upscaling · half textures · 50% draw · 30% density · 60 FPS cap with VSync · smart 2× frame generation (FSR fallback, DLSS when ready; adds VRAM/latency, best with a stable base frame rate).' },
   { id: 'balanced-3060', label: 'Balanced 3060', console: 'series-s', resolution: '1920x1080',
     mode: 'quality', texture: 'full', draw: '80%', density: '75%',
     frameRate: '60', frameGen: true, effectsOff: false, perfOverlay: false, vsync: false,
@@ -230,7 +230,7 @@ export function gpuWarnings(): string[] {
   const vram = vramGb()
   const warnings: string[] = []
   if (/2060/.test(name) && !/2060\s*super/.test(name) && vram > 0 && vram <= 6.5) {
-    warnings.push('RTX 2060 6 GB: VRAM headroom is very limited, so Safe 2060 keeps textures and frame generation conservative.')
+    warnings.push('RTX 2060 6 GB: VRAM headroom is very limited. Safe 2060 enables 2x frame generation, which costs extra VRAM; turn it off in Graphics/F10 if you see VRAM pressure or stutter.')
   }
   if (/3060/.test(name) && vram > 0 && vram <= 8.5) {
     warnings.push('RTX 3060 8 GB: this variant has less VRAM than the 12 GB model, so Balanced 3060 is not recommended.')
@@ -271,8 +271,9 @@ export function recommendedPreset() {
     if (vram > 12.5) return pick('balanced-3060')
     return pick('balanced-2060-super')
   }
-  // Tuned for a stable 30 FPS on this card after real tests showed
-  // 20-26 FPS and drops on the earlier 60 FPS Balanced tuning.
+  // Cap opened to 60 with smart frame generation in v0.1.29 at the owner's
+  // request so native frames are no longer limited to 30 by the preset;
+  // owner A/B measurement decides whether this stays the recommendation.
   if (/2060\s*super/.test(name)) return pick('balanced-2060-super')
   if (/2060/.test(name)) return pick(vram > 6.5 ? 'balanced-2060-super' : 'safe-2060')
   if (/3060/.test(name)) return pick(vram > 0 && vram <= 8.5 ? 'balanced-2060-super' : 'balanced-3060')
