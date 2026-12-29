@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.28
+
+- **Robust-spread and time-share pacing measurement (spec §7/§12)**: the benchmark report now states median absolute deviation (ms and % of median), trimmed mean window frame time with the mean-vs-trimmed gap, p90/p10 and p75/p25 spread ratios, windows within +/-10% of the median with fast outliers (under half the median), measured time share in windows below 30/60 FPS, hitch windows per 1000 frames, mean longest / mean median frame per window, p99 longest-frame tail ratio, and mean + p95 frame-time drift between session halves, with robust-spread, time-below-60, extreme-window and p95-drift verdicts. Measurement only; no preset/default change.
+- **Mods packs on v0.1.28**: the four mods packs move to the v0.1.28 release (same verified archives/hashes) and the launcher downloads them from v0.1.28, installing from inside the launcher as before. Speedometer 1.2 still staged, not included.
+- Settings, saves, mods, shader cache, and game files are preserved. F9/F10 untouched. No FPS claim.
+
 ## 0.1.27
 
 - **Tail-ratio and outlier pacing measurement (spec §7/§12)**: the benchmark report now states p95/median and p99/median tail ratios with IQR as % of median, very tight consistency (% of windows within 1.1x median), outlier windows (% slower than 2x median, with verdicts over 2x tail ratio and 5% outliers), slowest/fastest window range ratio, p75/p95 longest frame per window, p99 per-window median, typical worst-frame ratio (median longest vs median window), % of measured frames inside hitch/severe hitch windows, % of windows below 120 FPS, and p90 frame-time drift between session halves (with a verdict over 10%). Measurement only; no preset/default change.

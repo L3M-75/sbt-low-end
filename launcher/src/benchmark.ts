@@ -190,6 +190,24 @@ export function buildBenchmarkReport(snapshot: BenchmarkSnapshot): string {
       pacing.p90DriftPercent == null
         ? 'p90 frame-time drift (2nd half vs 1st): unknown (under 20 windows)'
         : `p90 frame-time drift (2nd half vs 1st): ${pacing.p90DriftPercent >= 0 ? '+' : ''}${pacing.p90DriftPercent.toFixed(1)}%`,
+      // Spec §7/§12: robust spread (MAD), trimmed mean vs mean, spread
+      // ratios, two-sided tight pacing, time share below FPS targets.
+      `Median absolute deviation: ${pacing.medianAbsoluteDeviationMs.toFixed(2)} ms (${pacing.madMedianPercent.toFixed(1)}% of median)`,
+      `Trimmed mean window frame time (fastest/slowest 5% of windows dropped): ${pacing.trimmedMeanFrameMs.toFixed(2)} ms (mean is ${pacing.trimmedMeanGapPercent >= 0 ? '+' : ''}${pacing.trimmedMeanGapPercent.toFixed(1)}% vs trimmed)`,
+      `Spread ratios: p90/p10 ${pacing.p90p10Ratio.toFixed(2)}x, p75/p25 ${pacing.p75p25Ratio.toFixed(2)}x`,
+      `Windows within +/-10% of median: ${pacing.withinTenPercentMedianRatePercent.toFixed(1)}% (fast outliers under half the median: ${pacing.fastOutlierWindowRatePercent.toFixed(1)}%)`,
+      `Measured time below 60 FPS windows: ${pacing.below60TimeSharePercent.toFixed(1)}% (below 30 FPS windows: ${pacing.below30TimeSharePercent.toFixed(1)}%)`,
+      `Hitch windows per 1000 frames: ${pacing.hitchWindowsPer1000Frames.toFixed(2)}`,
+      `Mean longest / mean median frame per window: ${pacing.meanLongestMs == null ? 'unknown' : pacing.meanLongestMs.toFixed(1) + ' ms'} / ${pacing.meanMedianMs == null ? 'unknown' : pacing.meanMedianMs.toFixed(2) + ' ms'}`,
+      pacing.p99LongestRatio == null
+        ? 'Worst-frame tail ratio: unknown (no longest-frame data)'
+        : `Worst-frame tail ratio: ${pacing.p99LongestRatio.toFixed(2)}x (p99 longest frame vs median window)`,
+      pacing.meanDriftPercent == null
+        ? 'Mean frame-time drift (2nd half vs 1st): unknown (under 20 windows)'
+        : `Mean frame-time drift (2nd half vs 1st): ${pacing.meanDriftPercent >= 0 ? '+' : ''}${pacing.meanDriftPercent.toFixed(1)}%`,
+      pacing.p95DriftPercent == null
+        ? 'p95 frame-time drift (2nd half vs 1st): unknown (under 20 windows)'
+        : `p95 frame-time drift (2nd half vs 1st): ${pacing.p95DriftPercent >= 0 ? '+' : ''}${pacing.p95DriftPercent.toFixed(1)}%`,
       // Spec §12: hitch stats only see windows with a longest-frame value.
       `Longest-frame coverage: ${pacing.longestCoveragePercent.toFixed(1)}% of windows`,
       // Spec §12: drift between session halves (heat/cache/scene), not an average.
@@ -318,6 +336,20 @@ export function buildBenchmarkReport(snapshot: BenchmarkSnapshot): string {
       lines.push(pacing.p90DriftPercent > 10
         ? 'p90 drift: second-half p90 over 10% slower than the first; pacing degrades across the session even below the p99 tail.'
         : 'p90 drift: second-half p90 within 10% of the first half.')
+    }
+    lines.push(pacing.madMedianPercent > 25
+      ? 'Robust spread: median absolute deviation over 25% of the median; typical windows vary widely, not just the tail.'
+      : 'Robust spread: median absolute deviation within 25% of the median.')
+    lines.push(pacing.below60TimeSharePercent > 10
+      ? 'Time below 60 FPS: over 10% of measured time was in windows averaging below 60 FPS; note scene/route in Manual notes.'
+      : 'Time below 60 FPS: within 10% of measured time.')
+    lines.push(pacing.trimmedMeanGapPercent > 10
+      ? 'Extreme windows: the mean sits over 10% above the trimmed mean; a few extreme windows lift the average.'
+      : 'Extreme windows: the mean is within 10% of the trimmed mean.')
+    if (pacing.p95DriftPercent != null) {
+      lines.push(pacing.p95DriftPercent > 10
+        ? 'p95 drift: second-half p95 over 10% slower than the first; the upper tail degrades across the session.'
+        : 'p95 drift: second-half p95 within 10% of the first half.')
     }
     lines.push(pacing.longestCoveragePercent < 100
       ? `Measurement completeness: longest-frame data on ${pacing.longestCoveragePercent.toFixed(1)}% of windows; hitch counts are a lower bound.`
