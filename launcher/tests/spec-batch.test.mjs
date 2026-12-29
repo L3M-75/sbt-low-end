@@ -149,3 +149,22 @@ test('benchmark report states MAD, trimmed mean, spread ratios, time shares, dri
   assert.match(benchmark, /Extreme windows: the mean sits over 10%/)
   assert.match(benchmark, /p95 drift: second-half p95 over 10%/)
 })
+
+test('v0.1.29: 2060-class presets open 60 cap + smart FG, report translation/memory verdicts', () => {
+  const presets = read('../src/graphics-presets.ts')
+  assert.match(presets, /id: 'safe-2060'[\s\S]*?frameRate: '60', frameGen: true/)
+  assert.match(presets, /id: 'balanced-2060-super'[\s\S]*?frameRate: '60', frameGen: true/)
+  assert.match(presets, /smart 2× frame generation \(FSR fallback, DLSS when ready; adds VRAM\/latency/)
+  // Potato keeps Performance upscaling: no silent quality cut for weakest cards.
+  assert.match(presets, /id: 'potato', label: 'Potato', console: 'series-s', resolution: '1280x720',\n    mode: 'performance'/)
+  assert.match(benchmark, /\[Translation health and memory\]/)
+  assert.match(benchmark, /Translation verdict: warm cache reused/)
+  assert.match(benchmark, /CPU\/GPU\/wait frame-time split: not collected/)
+  assert.match(benchmark, /Memory verdict: VRAM peak/)
+  assert.match(benchmark, /Stable-30 verdict:/)
+  assert.match(benchmark, /Rendered-vs-generated:/)
+  assert.match(benchmark, /60 FPS readiness:/)
+  assert.match(benchmark, /Ultra Performance upscaling \(disclosed trade-off: softer image\)/)
+  const launcherSh = read('../../linux/tests/launcher.sh')
+  assert.doesNotMatch(launcherSh, /LARP_LOG_FILE=\$\(</)
+})
