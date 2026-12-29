@@ -31,6 +31,14 @@ S.B.T through the project owner's own Ko-fi page. It is not a Vodka or larp
 support link, and upstream support links
 must not be presented as S.B.T links.
 
+## Project identity
+
+S.B.T (low-end) is maintained by **L3M-75**. The S.B.T name and its
+black-and-red S presentation identify this project's official releases.
+Modified versions distributed by others must retain the copyright,
+attribution and license notices required by GPL-3.0-or-later and must not
+be presented as official S.B.T releases or as endorsed by L3M-75.
+
 ## Independence
 
 S.B.T's black-and-red S presentation is an independent project identity.
