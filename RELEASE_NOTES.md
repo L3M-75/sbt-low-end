@@ -2,7 +2,9 @@
 
 ## العربية
 
-تحديث عادي إلى v0.1.28 يظهر داخل المشغّل. الجديد قياسات أعمق بدون أي تغيير إعدادات: تقرير القياس صار يوضح الانحراف المطلق الوسيطي (MAD)، والمتوسط المقصوص مقارنة بالمتوسط، ونسب انتشار p90/p10 وp75/p25، والنوافذ ضمن +/-10% من الوسيط والشواذ السريعة، وحصة وقت اللعب داخل نوافذ تحت 30/60 FPS، ونوافذ التقطيع لكل 1000 إطار، ومتوسط أطول/وسيط إطار بكل نافذة، ونسبة ذيل p99 أطول إطار، وانحراف المتوسط وp95 بين نصفي الجلسة. حزم المودات الأربع مرفقة على إصدار v0.1.28 بنفس الملفات المتحقق منها، وتُثبّت من داخل المشغّل مثل قبل. إعداداتك وحفظك وموداتك محفوظة، وما تغيّر أي إعداد أو preset، وF9/F10 مثل ما هي. جرّب: حدّث من داخل المشغّل، العب دقيقتين على الأقل ثم انسخ تقرير القياس وشوف أسطر MAD وحصة الوقت تحت 60 FPS وانحراف p95.
+تحديث v0.1.29 يظهر داخل المشغّل، وفيه تحسينات أداء وثبات وتقارير قياس أوضح، خصوصًا لإعدادات الكروت الضعيفة والمتوسطة، بدون تنقيص أي إعداد جودة. حزم المودات الأربع مرفقة على إصدار v0.1.29 بنفس الملفات المتحقق منها، وتُثبّت من داخل المشغّل مثل قبل. إعداداتك وحفظك وموداتك محفوظة، وF9/F10 مثل ما هي. جرّب: حدّث من داخل المشغّل، طبّق الإعداد الموصى به لكرتك، العب نفس المشهد أكثر من مرة، وانسخ تقرير القياس بعد كل مرة وشاركه.
+
+S.B.T مشروع L3M-75. أي نسخة معدّلة لازم تحتفظ بإشعارات الحقوق والنسبة والترخيص GPL-3.0-or-later، وما تُقدَّم على أنها إصدار S.B.T الرسمي.
 
 ### التحميل
 - **S.B.T-Setup.exe**: مثبت Windows.
@@ -12,7 +14,9 @@
 
 ## English
 
-A normal in-launcher update to v0.1.28. Deeper measurement only, no settings changed: the benchmark report now shows median absolute deviation (MAD), trimmed mean vs mean, p90/p10 and p75/p25 spread ratios, windows within +/-10% of the median with fast outliers, measured time share in windows below 30/60 FPS, hitch windows per 1000 frames, mean longest / mean median frame per window, p99 longest-frame tail ratio, and mean + p95 frame-time drift between session halves. The four mods packs are attached to the v0.1.28 release with the same verified archives and install from inside the launcher as before. Settings, saves and mods preserved; no setting or preset changed; F9/F10 untouched. Please test: update inside the launcher, play at least two minutes, copy the benchmark report and check the MAD, time-below-60-FPS and p95-drift lines.
+In-launcher update to v0.1.29 with performance, stability and clearer benchmark-report improvements, especially for low-end and mid-range GPU presets, with no quality setting lowered. The four mods packs are attached to the v0.1.29 release with the same verified archives and install from inside the launcher as before. Settings, saves and mods preserved; F9/F10 untouched. Please test: update inside the launcher, apply the preset recommended for your GPU, play the same scene more than once, and copy the benchmark report after each run.
+
+S.B.T is an L3M-75 project. Modified versions must retain the copyright, attribution and GPL-3.0-or-later license notices, and must not be presented as an official S.B.T release.
 
 ### Download
 - **S.B.T-Setup.exe**: Windows installer.

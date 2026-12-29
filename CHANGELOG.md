@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.29
+
+- **Frame cap opened + smart frame generation for 2060-class presets**: Safe 2060 and Balanced 2060 Super move from 40/30 FPS caps with frame generation off to a 60 FPS cap with smart 2x frame generation (FSR fallback, DLSS INT8/native when the stack is ready, unlocker only if already opted in). Mid-VRAM AMD routed to Balanced 2060 Super gets the same open path. Hints disclose the extra VRAM/latency cost. No quality setting was lowered; Potato keeps Performance upscaling (Ultra Performance stays a disclosed suggestion, not a silent default).
+- **Translation-health and memory verdicts**: benchmark report adds selected cap/generator, warm-vs-cold translation cache verdict, VRAM peak/median vs card and budget with memory-pressure verdict, system RAM note, stable-30 verdict, 60 FPS readiness, rendered-vs-generated separation, diagnostic A/B capture guidance, and an honest note that CPU/GPU/wait split is not collected yet. Next-rung suggestion discloses the Ultra Performance softness trade-off and applies nothing automatically.
+- **Fix**: shellcheck SC2086 in linux/tests/launcher.sh (nested-quote expansion).
+- **Mods packs on v0.1.29**: the four mods packs move to the v0.1.29 release (same verified archives/hashes), installing from inside the launcher as before.
+- Settings, saves, mods, shader cache, and game files are preserved. F9/F10 untouched. No FPS claim; owner A/B measurement decides whether the 60-cap recommendation stays.
+
 ## 0.1.28
 
 - **Robust-spread and time-share pacing measurement (spec §7/§12)**: the benchmark report now states median absolute deviation (ms and % of median), trimmed mean window frame time with the mean-vs-trimmed gap, p90/p10 and p75/p25 spread ratios, windows within +/-10% of the median with fast outliers (under half the median), measured time share in windows below 30/60 FPS, hitch windows per 1000 frames, mean longest / mean median frame per window, p99 longest-frame tail ratio, and mean + p95 frame-time drift between session halves, with robust-spread, time-below-60, extreme-window and p95-drift verdicts. Measurement only; no preset/default change.
