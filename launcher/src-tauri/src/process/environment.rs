@@ -461,6 +461,11 @@ fn build_for_adapter(
     // is a diagnostic override and still reaches the game with this off.
     if launch.gpu_crash_diagnostics {
         child.env("LARP_D3D12_DRED", "1");
+        // Same diagnostic opt-in also collects the CPU/GPU/wait split the
+        // benchmark report parses (card queue time, layer calls, waits).
+        // Off by default: the capture itself costs frame time, so normal
+        // play and performance measurement stay capture-free.
+        child.env("LARP_CARD_TIMES", "1");
     }
     // Auto inherits both overrides, including a disabled HID reader. Native
     // wins over SDL in the runtime, so reset that preference when requesting

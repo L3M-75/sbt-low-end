@@ -240,3 +240,16 @@ test('mean and p95 drift see session degradation', () => {
   assert.ok(Math.abs(pacing.p95DriftPercent - 100) < 0.01)
   assert.equal(pacing.medianAbsoluteDeviationMs, 0) // median 10, half the deviations are 0
 })
+
+test('diagnostic capture lines fill the CPU/GPU/wait split, absent lines stay null', () => {
+  const stats = session()
+  assert.equal(updateFrameMetrics(stats, 'INFO ordinary play line'), false)
+  assert.equal(stats.frameSplit, undefined)
+  updateFrameMetrics(stats, "INFO the card's time by what ran (LARP_CARD_TIMES), per frame over 600 frames: graphics queue 41.20 ms in 30 kinds, compute queue 2.10 ms in 4 kinds, 0.0 marks not taken")
+  updateFrameMetrics(stats, "INFO the title's frame in the layer (LARP_CARD_TIMES), per frame over 600 frames: its calls as ms inside (calls a frame, the longest in ms): ExecuteCommandLists 3.20 (40.0, 1.10); the present 1.10 (1.0, 2.00); of the waits for a frame event 1.0 a frame slept, 4.50 ms; from the title's signal of a fence to the fence's value: none signalled")
+  updateFrameMetrics(stats, "INFO the title's own Sleep calls (LARP_CARD_TIMES), per frame over 600 frames, by the place in the title's image that called (the return address; the heaviest of 3 places, 6.25 ms in all of them, threads added up): +0x1234 Sleep(1) 20.0 calls, 5.00 ms asleep, 1.25 ms between the calls of a loop")
+  assert.deepEqual(stats.frameSplit, {
+    graphicsQueueMs: 41.2, computeQueueMs: 2.1, layerCallsMs: 4.3,
+    eventWaitMs: 4.5, sleepMs: 6.25, frames: 600,
+  })
+})

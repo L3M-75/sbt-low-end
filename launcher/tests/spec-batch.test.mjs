@@ -168,3 +168,27 @@ test('v0.1.29: 2060-class presets open 60 cap + smart FG, report translation/mem
   const launcherSh = read('../../linux/tests/launcher.sh')
   assert.doesNotMatch(launcherSh, /LARP_LOG_FILE=\$\(</)
 })
+
+test('v0.1.30: split capture, 144/240 caps, 8 GiB class floor, preset parity guard', () => {
+  const frameMetrics = read('../src/frameMetrics.ts')
+  assert.match(frameMetrics, /updateFrameSplit/)
+  assert.match(frameMetrics, /text\.includes\(SPLIT_MARKER\)/)
+  assert.match(benchmark, /Bound verdict: GPU-bound/)
+  assert.match(benchmark, /Bound verdict: CPU\/layer-bound/)
+  assert.match(benchmark, /enable GPU crash diagnostics in Settings for one run/)
+  assert.match(benchmark, /7\.5 \* 2 \*\* 30/)
+  assert.match(benchmark, /Native base estimate/)
+  const controls = read('../src/controls.ts')
+  assert.match(controls, /\{ value: '144', label: '144' \}/)
+  assert.match(controls, /\{ value: '240', label: '240' \}/)
+  const env = read('../src-tauri/src/process/environment.rs')
+  assert.match(env, /child\.env\("LARP_CARD_TIMES", "1"\)/)
+  // Preset parity: every preset frame cap is a real control choice, and
+  // every preset upscaler mode is a known tier (no invented values).
+  const presets = read('../src/graphics-presets.ts')
+  const caps = [...controls.matchAll(/\{ value: '(\d+)', label: '\d+' \}/g)].map(m => m[1])
+  for (const m of presets.matchAll(/frameRate: '(\d+)'/g)) assert.ok(caps.includes(m[1]), m[1])
+  for (const m of presets.matchAll(/mode: '([a-z ]+)'/g)) {
+    assert.ok(['performance', 'balanced', 'quality', 'ultra quality'].includes(m[1]), m[1])
+  }
+})

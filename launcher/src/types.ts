@@ -197,6 +197,7 @@ export interface Hardware {
   additionalAdapters?: { gpu: string, vramBytes: number, driverVersion?: string }[]
   logicalCores: number
   ramBytes?: number
+  ramUsedBytes?: number
   os: string
 }
 
@@ -246,6 +247,19 @@ export interface FrameWindowSample {
   longestMs: number | null
 }
 
+export interface FrameSplitSample {
+  /** GPU queue time per frame from the diagnostic capture, ms. */
+  graphicsQueueMs: number | null
+  computeQueueMs: number | null
+  /** Title calls inside the layer per frame, ms (CPU-side layer work). */
+  layerCallsMs: number | null
+  /** Time asleep waiting for a frame event per frame, ms. */
+  eventWaitMs: number | null
+  /** Title Sleep-loop time per frame, ms. */
+  sleepMs: number | null
+  frames: number | null
+}
+
 export interface LiveTelemetry {
   startedAt: number | null
   fps: number | null
@@ -253,6 +267,8 @@ export interface LiveTelemetry {
   hasIntervalTotal?: boolean
   /** Rolling present-interval windows for frame-pacing measurement (spec §7). */
   frameWindows?: FrameWindowSample[]
+  /** Latest CPU/GPU/wait split from a diagnostic capture (spec §7). */
+  frameSplit?: FrameSplitSample
 }
 
 export interface Bindings {

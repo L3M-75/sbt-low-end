@@ -1,6 +1,6 @@
 import { graphicsPresets, matchesPreset, recommendedPreset } from './graphics-presets'
 import { state } from './state'
-import type { Hardware, LaunchOptions, Values } from './types'
+import type { FrameSplitSample, Hardware, LaunchOptions, Values } from './types'
 import type { VramObserved } from './budget'
 import { summarizeFramePacing, type FramePacingSummary } from './frameMetrics'
 import type { ShaderStats } from './shaderStats'
@@ -19,6 +19,7 @@ export interface BenchmarkSnapshot {
   framePacing?: FramePacingSummary | null
   shaderStats?: ShaderStats
   sessionSeconds?: number | null
+  frameSplit?: FrameSplitSample
 }
 
 const SETTING_KEYS = [
@@ -64,8 +65,8 @@ export function buildBenchmarkReport(snapshot: BenchmarkSnapshot): string {
     '',
     '[Hardware support]',
     // Spec §15: clear unsupported/below-floor reporting, measurement only.
-    hw?.vramBytes ? (hw.vramBytes >= 8 * 2 ** 30
-      ? 'VRAM floor: at or above the 8 GiB supported floor.'
+    hw?.vramBytes ? (hw.vramBytes >= 7.5 * 2 ** 30
+      ? 'VRAM floor: in the 8 GiB supported class (cards in this class report slightly under 8 GiB; that alone is not below-floor).'
       : 'VRAM floor: below the 8 GiB supported floor; Ultra Low / Safe presets and a benchmark report are recommended.')
       : 'VRAM floor: unknown (GPU not detected yet).',
     hw?.ramBytes ? (hw.ramBytes >= 16 * 2 ** 30
@@ -384,8 +385,26 @@ export function buildBenchmarkReport(snapshot: BenchmarkSnapshot): string {
   } else {
     lines.push('Translation verdict: unknown (no shader preparation stats this session).')
   }
-  lines.push('CPU/GPU/wait frame-time split: not collected by the launcher yet; do not infer CPU- vs GPU-bound from this report alone.')
-  lines.push('Diagnostic capture: for a comparable owner capture, run the same scene/route with frame generation off, then FSR 2x, then DLSS 2x if ready, and copy this report after each run.')
+  const split = snapshot.frameSplit
+  const gpuMs = split && (split.graphicsQueueMs != null || split.computeQueueMs != null)
+    ? (split.graphicsQueueMs ?? 0) + (split.computeQueueMs ?? 0) : null
+  if (split && (gpuMs != null || split.layerCallsMs != null || split.eventWaitMs != null)) {
+    const f = (v: number | null) => v == null ? 'unknown' : v.toFixed(2) + ' ms/frame'
+    lines.push(`CPU/GPU/wait split (diagnostic capture${split.frames ? `, ${Math.round(split.frames)} frames` : ''}): GPU queues ${f(gpuMs)} (graphics ${f(split.graphicsQueueMs)}, compute ${f(split.computeQueueMs)}), title calls in the layer ${f(split.layerCallsMs)}, frame-event wait ${f(split.eventWaitMs)}, title Sleep loops ${f(split.sleepMs)}.`)
+    const frameMs = pacing?.medianFrameMs ?? snapshot.frameMs ?? null
+    if (gpuMs != null && frameMs) {
+      lines.push(gpuMs >= frameMs * 0.85
+        ? 'Bound verdict: GPU-bound in this capture (queue time fills the frame); internal resolution/upscaler tier is the first lever, disclosed as a softness trade-off.'
+        : split.layerCallsMs != null && split.layerCallsMs >= frameMs * 0.4
+          ? 'Bound verdict: CPU/layer-bound in this capture (title calls in the layer are a large share of the frame); translation/submission cuts are the first lever, not quality cuts.'
+          : (split.eventWaitMs ?? 0) + (split.sleepMs ?? 0) >= frameMs * 0.4
+            ? 'Bound verdict: wait-bound in this capture (frame-event/Sleep waits are a large share); pacing/cap behaviour is the first suspect.'
+            : 'Bound verdict: mixed in this capture; no single side fills the frame, compare the same route with frame generation off before changing a preset.')
+    }
+  } else {
+    lines.push('CPU/GPU/wait frame-time split: not collected in this run; do not infer CPU- vs GPU-bound from this report alone.')
+  }
+  lines.push('Diagnostic capture: enable GPU crash diagnostics in Settings for one run to collect the CPU/GPU/wait split (it slightly lowers FPS, so measure performance with it off), run the same scene/route with frame generation off, then FSR 2x, then DLSS 2x if ready, and copy this report after each run.')
   if (observed && hw?.vramBytes) {
     const totalMb = hw.vramBytes / 2 ** 20
     lines.push(`Memory verdict: VRAM peak ${observed.peakUsedMb} MiB of ${Math.round(totalMb)} MiB (${(100 * observed.peakUsedMb / totalMb).toFixed(1)}%), median ${observed.medianUsedMb} MiB, median budget ${observed.medianBudgetMb} MiB.`)
@@ -396,8 +415,10 @@ export function buildBenchmarkReport(snapshot: BenchmarkSnapshot): string {
     lines.push('Memory verdict: VRAM use unknown (play first, then copy this report again).')
   }
   lines.push(hw?.ramBytes
-    ? `System RAM installed: ${gib(hw.ramBytes)} (RAM used is not collected automatically; note it in Manual notes).`
-    : 'System RAM installed: unknown (RAM used is not collected automatically).')
+    ? hw.ramUsedBytes
+      ? `System RAM: ${gib(hw.ramUsedBytes)} used of ${gib(hw.ramBytes)} installed (${(100 * hw.ramUsedBytes / hw.ramBytes).toFixed(0)}% used, ${(hw.ramBytes - hw.ramUsedBytes) / 2 ** 30 >= 0 ? gib(hw.ramBytes - hw.ramUsedBytes) : 'unknown'} available) when hardware was detected; copy this report after playing for the in-game picture.`
+      : `System RAM installed: ${gib(hw.ramBytes)} (RAM used unknown this run).`
+    : 'System RAM installed: unknown.')
   if (pacing) {
     const stable30 = pacing.medianFps >= 30 && pacing.low1FpsEstimate >= 24 && pacing.hitchWindowRatePercent <= 5
     lines.push(stable30
@@ -413,7 +434,13 @@ export function buildBenchmarkReport(snapshot: BenchmarkSnapshot): string {
       ? '60 FPS readiness: median displayed frame rate at or above 60 in this run.'
       : '60 FPS readiness: median displayed frame rate below 60 in this run; check cap, base frame rate, and frame generation state above.')
     if (!stable30) {
-      lines.push('Next ladder rung (suggestion only, nothing applied): first confirm warm cache and VRAM pressure above; then try Ultra Performance upscaling (disclosed trade-off: softer image) or the Potato preset, and re-measure the same route.')
+      const nativeEst = pacing.medianFps / mult
+      lines.push('Next ladder rung (suggestion only, nothing applied; preset changes can be undone in Settings): first confirm warm cache and VRAM pressure above.')
+      if (nativeEst < 30) lines.push(`Native base estimate ${nativeEst.toFixed(1)} FPS is under 30: try Ultra Performance upscaling (disclosed trade-off: softer image) next at the same output resolution, then re-measure the same route with frame generation off.`)
+      else lines.push(`Native base estimate ${nativeEst.toFixed(1)} FPS holds 30 but not stable-30 pacing: check hitch/cache verdicts above before lowering any quality setting.`)
+      if (observed && hw?.vramBytes && observed.peakUsedMb > 0.92 * (hw.vramBytes / 2 ** 20)) {
+        lines.push('Memory rung: VRAM peak is over 92% of the card; turning frame generation off frees roughly 0.3 GiB (disclosed trade-off: displayed frame rate halves) before any texture/draw cut.')
+      }
     }
   } else {
     lines.push('Stable-30 verdict: unknown (no frame pacing measurement yet).')
@@ -456,5 +483,6 @@ export function currentBenchmarkReport(): string {
     framePacing: summarizeFramePacing(state.telemetry.frameWindows),
     shaderStats: state.shaderStats,
     sessionSeconds: state.telemetry.startedAt ? (Date.now() - state.telemetry.startedAt) / 1000 : null,
+    frameSplit: state.telemetry.frameSplit,
   })
 }

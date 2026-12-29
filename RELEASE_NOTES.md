@@ -2,7 +2,7 @@
 
 ## العربية
 
-تحديث v0.1.29 يظهر داخل المشغّل، وفيه تحسينات أداء وثبات وتقارير قياس أوضح، خصوصًا لإعدادات الكروت الضعيفة والمتوسطة، بدون تنقيص أي إعداد جودة. حزم المودات الأربع مرفقة على إصدار v0.1.29 بنفس الملفات المتحقق منها، وتُثبّت من داخل المشغّل مثل قبل. إعداداتك وحفظك وموداتك محفوظة، وF9/F10 مثل ما هي. جرّب: حدّث من داخل المشغّل، طبّق الإعداد الموصى به لكرتك، العب نفس المشهد أكثر من مرة، وانسخ تقرير القياس بعد كل مرة وشاركه.
+تحديث v0.1.30 يظهر داخل المشغّل، وفيه تحسينات أداء وثبات وتقارير قياس أوضح تحدد وين عنق الزجاجة بالضبط، وخيارات سقف إطارات أعلى للشاشات السريعة، بدون تنقيص أي إعداد جودة. حزم المودات الأربع مرفقة على إصدار v0.1.30 بنفس الملفات المتحقق منها، وتُثبّت من داخل المشغّل مثل قبل. إعداداتك وحفظك وموداتك محفوظة، وF9/F10 مثل ما هي. جرّب: حدّث من داخل المشغّل، طبّق الإعداد الموصى به لكرتك، العب نفس المشهد أكثر من مرة، وانسخ تقرير القياس بعد كل مرة وشاركه.
 
 S.B.T مشروع L3M-75. أي نسخة معدّلة لازم تحتفظ بإشعارات الحقوق والنسبة والترخيص GPL-3.0-or-later، وما تُقدَّم على أنها إصدار S.B.T الرسمي.
 
@@ -14,7 +14,7 @@ S.B.T مشروع L3M-75. أي نسخة معدّلة لازم تحتفظ بإشع
 
 ## English
 
-In-launcher update to v0.1.29 with performance, stability and clearer benchmark-report improvements, especially for low-end and mid-range GPU presets, with no quality setting lowered. The four mods packs are attached to the v0.1.29 release with the same verified archives and install from inside the launcher as before. Settings, saves and mods preserved; F9/F10 untouched. Please test: update inside the launcher, apply the preset recommended for your GPU, play the same scene more than once, and copy the benchmark report after each run.
+In-launcher update to v0.1.30 with performance, stability and clearer benchmark-report improvements that pinpoint the bottleneck, plus higher frame-cap choices for high-refresh displays, with no quality setting lowered. The four mods packs are attached to the v0.1.30 release with the same verified archives and install from inside the launcher as before. Settings, saves and mods preserved; F9/F10 untouched. Please test: update inside the launcher, apply the preset recommended for your GPU, play the same scene more than once, and copy the benchmark report after each run.
 
 S.B.T is an L3M-75 project. Modified versions must retain the copyright, attribution and GPL-3.0-or-later license notices, and must not be presented as an official S.B.T release.
 

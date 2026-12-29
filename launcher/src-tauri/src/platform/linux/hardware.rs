@@ -160,9 +160,18 @@ fn describe(hardware: &mut Hardware, root: &Path, nvidia: &str) -> Inventory {
 
 /// MemTotal from /proc/meminfo, in bytes (spec §15 hardware reporting).
 fn parse_mem_total(meminfo: &str) -> Option<u64> {
-    let line: &str = meminfo.lines().find(|l: &&str| l.starts_with("MemTotal:"))?;
+    parse_mem_field(meminfo, "MemTotal:")
+}
+
+fn parse_mem_field(meminfo: &str, field: &str) -> Option<u64> {
+    let line: &str = meminfo.lines().find(|l: &&str| l.starts_with(field))?;
     let kib: u64 = line.split_whitespace().nth(1)?.parse::<u64>().ok()?;
     if kib > 0 { Some(kib * 1024) } else { None }
+}
+
+/// Used RAM at detection time: MemTotal - MemAvailable.
+fn parse_mem_used(meminfo: &str) -> Option<u64> {
+    Some(parse_mem_total(meminfo)?.saturating_sub(parse_mem_field(meminfo, "MemAvailable:")?))
 }
 
 fn empty_hardware() -> Hardware {
@@ -174,7 +183,8 @@ fn empty_hardware() -> Hardware {
         display_width: None,
         display_height: None,
         logical_cores: std::thread::available_parallelism().map_or(1, usize::from),
-        ram_bytes: None,
+            ram_bytes: None,
+            ram_used_bytes: None,
         os: std::env::consts::OS.to_owned(),
         driver: None,
         driver_version: None,
@@ -240,6 +250,7 @@ fn probe() -> (Hardware, Inventory) {
     }
     if let Ok(meminfo) = fs::read_to_string("/proc/meminfo") {
         hardware.ram_bytes = parse_mem_total(&meminfo);
+        hardware.ram_used_bytes = parse_mem_used(&meminfo);
     }
     if let Ok(kernel) = fs::read_to_string("/proc/sys/kernel/osrelease") {
         hardware
