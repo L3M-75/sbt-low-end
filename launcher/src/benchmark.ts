@@ -415,8 +415,10 @@ export function buildBenchmarkReport(snapshot: BenchmarkSnapshot): string {
     lines.push('Memory verdict: VRAM use unknown (play first, then copy this report again).')
   }
   lines.push(hw?.ramBytes
-    ? `System RAM installed: ${gib(hw.ramBytes)} (RAM used is not collected automatically; note it in Manual notes).`
-    : 'System RAM installed: unknown (RAM used is not collected automatically).')
+    ? hw.ramUsedBytes
+      ? `System RAM: ${gib(hw.ramUsedBytes)} used of ${gib(hw.ramBytes)} installed (${(100 * hw.ramUsedBytes / hw.ramBytes).toFixed(0)}% used, ${(hw.ramBytes - hw.ramUsedBytes) / 2 ** 30 >= 0 ? gib(hw.ramBytes - hw.ramUsedBytes) : 'unknown'} available) when hardware was detected; copy this report after playing for the in-game picture.`
+      : `System RAM installed: ${gib(hw.ramBytes)} (RAM used unknown this run).`
+    : 'System RAM installed: unknown.')
   if (pacing) {
     const stable30 = pacing.medianFps >= 30 && pacing.low1FpsEstimate >= 24 && pacing.hitchWindowRatePercent <= 5
     lines.push(stable30

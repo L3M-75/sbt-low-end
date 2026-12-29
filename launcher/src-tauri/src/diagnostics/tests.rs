@@ -14,7 +14,8 @@ fn hardware_fixture() -> hardware::Hardware {
         display_width: None,
         display_height: None,
         logical_cores: 8,
-        ram_bytes: None,
+            ram_bytes: None,
+            ram_used_bytes: None,
     }
 }
 
