@@ -199,6 +199,37 @@ export interface FramePacingSummary {
   p90DriftPercent: number | null
   /** Slowest / fastest window frame time ratio (spec §7 range ratio). */
   maxMinFrameRatio: number
+  /** Median absolute deviation of window frame time, ms (spec §7 robust spread). */
+  medianAbsoluteDeviationMs: number
+  /** MAD as % of the median window frame time. */
+  madMedianPercent: number
+  /** Frame-weighted mean after dropping the fastest/slowest 5% of windows. */
+  trimmedMeanFrameMs: number
+  /** (mean - trimmed mean) / trimmed mean, %: how much extremes lift the mean. */
+  trimmedMeanGapPercent: number
+  /** p90/p10 and p75/p25 window frame-time ratios (spec §7 spread ratios). */
+  p90p10Ratio: number
+  p75p25Ratio: number
+  /** % of windows within +/-10% of the median (two-sided tight pacing). */
+  withinTenPercentMedianRatePercent: number
+  /** % of windows faster than half the median: fast outliers (spec §7). */
+  fastOutlierWindowRatePercent: number
+  /** % of measured time in windows averaging below 30 / 60 FPS (spec §7). */
+  below30TimeSharePercent: number
+  below60TimeSharePercent: number
+  /** Hitch windows per 1000 measured frames (spec §7 density). */
+  hitchWindowsPer1000Frames: number
+  /** Mean per-window longest / median frame time, ms; null without data. */
+  meanLongestMs: number | null
+  meanMedianMs: number | null
+  /** p99 longest frame / median window frame time; null without data. */
+  p99LongestRatio: number | null
+  /**
+   * Second-half vs first-half frame-weighted mean and p95 window frame
+   * time, % (spec §12 drift). Null under 20 windows.
+   */
+  meanDriftPercent: number | null
+  p95DriftPercent: number | null
 }
 
 function percentile(sorted: number[], q: number): number {
@@ -236,6 +267,8 @@ export function summarizeFramePacing(windows: FrameWindowSample[] | undefined): 
   let gapFrames = 0
   let hitchFrames = 0
   let severeHitchFrames = 0
+  let longestSum = 0
+  let medianSum = 0
   const medianValues: number[] = []
   const longestValues: number[] = []
   for (const w of windows ?? []) {
@@ -248,6 +281,7 @@ export function summarizeFramePacing(windows: FrameWindowSample[] | undefined): 
     totalMs += w.frameMs * w.frames
     if (w.medianMs != null && Number.isFinite(w.medianMs) && w.medianMs > 0) {
       medianKnown++
+      medianSum += w.medianMs
       medianValues.push(w.medianMs)
       gapWeighted += w.frames * (w.frameMs - w.medianMs) / w.medianMs
       gapFrames += w.frames
@@ -255,6 +289,7 @@ export function summarizeFramePacing(windows: FrameWindowSample[] | undefined): 
     const longest = w.longestMs
     if (longest != null && Number.isFinite(longest)) {
       longestKnown++
+      longestSum += longest
       longestValues.push(longest)
       if (longestMs == null || longest > longestMs) longestMs = longest
       if (longest > 100) {
@@ -299,6 +334,10 @@ export function summarizeFramePacing(windows: FrameWindowSample[] | undefined): 
   let below120 = 0
   let veryTightConsistent = 0
   let outlierWindows = 0
+  let withinTenPercent = 0
+  let fastOutliers = 0
+  let below30Ms = 0
+  let below60Ms = 0
   const median = percentile(sorted, 0.5)
   for (const w of valid) {
     varianceSum += w.frames * (w.frameMs - mean) ** 2
@@ -306,6 +345,10 @@ export function summarizeFramePacing(windows: FrameWindowSample[] | undefined): 
     if (w.frameMs <= median * 1.25) tightConsistent++
     if (w.frameMs <= median * 1.1) veryTightConsistent++
     if (w.frameMs > median * 2) outlierWindows++
+    if (w.frameMs >= median * 0.9 && w.frameMs <= median * 1.1) withinTenPercent++
+    if (w.frameMs < median * 0.5) fastOutliers++
+    if (w.frameMs > 1000 / 30) below30Ms += w.frameMs * w.frames
+    if (w.frameMs > 1000 / 60) below60Ms += w.frameMs * w.frames
     if (w.frameMs > 1000 / 30) below30++
     if (w.frameMs > 1000 / 45) below45++
     if (w.frameMs > 1000 / 60) below60++
@@ -320,6 +363,8 @@ export function summarizeFramePacing(windows: FrameWindowSample[] | undefined): 
   let medianDriftPercent: number | null = null
   let tailDriftPercent: number | null = null
   let p90DriftPercent: number | null = null
+  let meanDriftPercent: number | null = null
+  let p95DriftPercent: number | null = null
   if (valid.length >= 20) {
     const half = Math.floor(valid.length / 2)
     const firstHalf = valid.slice(0, half).map(w => w.frameMs).sort((a, b) => a - b)
@@ -333,7 +378,30 @@ export function summarizeFramePacing(windows: FrameWindowSample[] | undefined): 
     const firstP90 = percentile(firstHalf, 0.9)
     const secondP90 = percentile(secondHalf, 0.9)
     if (firstP90 > 0) p90DriftPercent = 100 * (secondP90 - firstP90) / firstP90
+    const halfMean = (part: FrameWindowSample[]) => {
+      let partFrames = 0
+      let partMs = 0
+      for (const w of part) { partFrames += w.frames; partMs += w.frameMs * w.frames }
+      return partFrames > 0 ? partMs / partFrames : 0
+    }
+    const firstMean = halfMean(valid.slice(0, half))
+    const secondMean = halfMean(valid.slice(half))
+    if (firstMean > 0) meanDriftPercent = 100 * (secondMean - firstMean) / firstMean
+    const firstP95 = percentile(firstHalf, 0.95)
+    const secondP95 = percentile(secondHalf, 0.95)
+    if (firstP95 > 0) p95DriftPercent = 100 * (secondP95 - firstP95) / firstP95
   }
+  // Robust spread and trimmed mean (spec §7/§12): MAD ignores the tail the
+  // std dev chases; the trimmed mean shows what the extremes do to the mean.
+  const deviations = sorted.map(v => Math.abs(v - median)).sort((a, b) => a - b)
+  const mad = percentile(deviations, 0.5)
+  const trim = Math.floor(valid.length * 0.05)
+  const trimmedPart = [...valid].sort((a, b) => a.frameMs - b.frameMs)
+    .slice(trim, valid.length - trim || undefined)
+  let trimmedFrames = 0
+  let trimmedMs = 0
+  for (const w of trimmedPart) { trimmedFrames += w.frames; trimmedMs += w.frameMs * w.frames }
+  const trimmedMean = trimmedFrames > 0 ? trimmedMs / trimmedFrames : mean
   const p25 = percentile(sorted, 0.25)
   const p75 = percentile(sorted, 0.75)
   longestValues.sort((a, b) => a - b)
@@ -419,5 +487,23 @@ export function summarizeFramePacing(windows: FrameWindowSample[] | undefined): 
     severeHitchFrameSharePercent: frames > 0 ? 100 * severeHitchFrames / frames : 0,
     p90DriftPercent,
     maxMinFrameRatio: sorted[0] > 0 ? sorted[sorted.length - 1] / sorted[0] : 0,
+    medianAbsoluteDeviationMs: mad,
+    madMedianPercent: median > 0 ? 100 * mad / median : 0,
+    trimmedMeanFrameMs: trimmedMean,
+    trimmedMeanGapPercent: trimmedMean > 0 ? 100 * (mean - trimmedMean) / trimmedMean : 0,
+    p90p10Ratio: percentile(sorted, 0.1) > 0
+      ? percentile(sorted, 0.9) / percentile(sorted, 0.1) : 0,
+    p75p25Ratio: p25 > 0 ? p75 / p25 : 0,
+    withinTenPercentMedianRatePercent: 100 * withinTenPercent / valid.length,
+    fastOutlierWindowRatePercent: 100 * fastOutliers / valid.length,
+    below30TimeSharePercent: totalMs > 0 ? 100 * below30Ms / totalMs : 0,
+    below60TimeSharePercent: totalMs > 0 ? 100 * below60Ms / totalMs : 0,
+    hitchWindowsPer1000Frames: frames > 0 ? hitchWindows * 1000 / frames : 0,
+    meanLongestMs: longestKnown > 0 ? longestSum / longestKnown : null,
+    meanMedianMs: medianKnown > 0 ? medianSum / medianKnown : null,
+    p99LongestRatio: longestValues.length && median > 0
+      ? percentile(longestValues, 0.99) / median : null,
+    meanDriftPercent,
+    p95DriftPercent,
   }
 }
