@@ -8,14 +8,19 @@ export const presetAdvice = 'DLSS preset {0} is demanding on this GPU. Try prese
 const trims = [
   ['neural_rendering', 'off'], ['ray_reconstruction', 'off'], ['frame_warp', 'off'],
   ['dlssInt8', 'off'], ['dlssPreset', 'default'], ['texture_detail', '1 level down'],
-  ['texture_detail', '2 levels down'], ['frame_generation', 'off'], ['upscaler_mode', 'performance'], ['console', 'series-s'],
+  // Output above 1080p on an over-budget card (owner video: 1440p output,
+  // VRAM over budget, shared-memory spill) is trimmed before texture 2-down
+  // or frame generation off; disclosed, undoable, only via Trim to fit.
+  ['resolution', '1920x1080'], ['texture_detail', '2 levels down'],
+  ['frame_generation', 'off'], ['upscaler_mode', 'performance'],
+  ['upscaler_mode', 'ultra performance'], ['console', 'series-s'],
 ] as const
 type TrimKey = typeof trims[number][0]
 type TrimAction = { key: TrimKey; value: string }
 type LaunchTrimKey = Extract<TrimKey, keyof LaunchOptions>
 
 function isLaunchTrim(key: TrimKey): key is LaunchTrimKey {
-  return key === 'console' || key === 'dlssPreset' || key === 'dlssInt8'
+  return key === 'console' || key === 'dlssPreset' || key === 'dlssInt8' || key === 'resolution'
 }
 
 export interface ConfigFit {
@@ -188,6 +193,11 @@ export function evaluateConfigFit(hw: Hardware | undefined, config: Config, sett
     if (current.verdict !== 'over' && key !== 'dlssInt8' && key !== 'dlssPreset') continue
     if (!current.flagged_controls.includes(key) || Object.hasOwn(config.linux?.pins ?? {}, key)) continue
     if (key === 'texture_detail' && values[key] === value) continue
+    if (key === 'resolution') {
+      const [w, h] = outputSize(launch.console, launch.resolution, hw, launch.ultrawide).split('x').map(Number)
+      if (!(w * h > 1920 * 1080)) continue
+    }
+    if (key === 'upscaler_mode' && values[key] === value) continue
     if (isLaunchTrim(key)) launch[key] = value
     else values[key] = value
     const next = measureCurrent()

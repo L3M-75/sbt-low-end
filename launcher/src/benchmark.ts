@@ -419,6 +419,22 @@ export function buildBenchmarkReport(snapshot: BenchmarkSnapshot): string {
       ? `System RAM: ${gib(hw.ramUsedBytes)} used of ${gib(hw.ramBytes)} installed (${(100 * hw.ramUsedBytes / hw.ramBytes).toFixed(0)}% used, ${(hw.ramBytes - hw.ramUsedBytes) / 2 ** 30 >= 0 ? gib(hw.ramBytes - hw.ramUsedBytes) : 'unknown'} available) when hardware was detected; copy this report after playing for the in-game picture.`
       : `System RAM installed: ${gib(hw.ramBytes)} (RAM used unknown this run).`
     : 'System RAM installed: unknown.')
+  // v0.1.31, from owner video evidence: VRAM over the reported budget with
+  // shared-memory spill, low free system RAM, and output above the
+  // recommended preset resolution are stated plainly with disclosed rungs.
+  if (observed && observed.medianBudgetMb > 0 && observed.peakUsedMb > observed.medianBudgetMb) {
+    lines.push(`VRAM over-budget verdict: peak ${observed.peakUsedMb} MiB is above the reported median budget ${observed.medianBudgetMb} MiB; expect shared-memory spill and stutter tails until peak is within budget (goal: zero spill). Trim to fit in Settings now offers output 1920x1080 before deeper texture/frame-generation cuts, undoable.`)
+  }
+  if (hw?.ramBytes && hw.ramUsedBytes && hw.ramBytes - hw.ramUsedBytes < 2 * 2 ** 30) {
+    lines.push(`System RAM pressure verdict: under 2 GiB was available when hardware was detected (${gib(hw.ramBytes - hw.ramUsedBytes)} free); close background apps before measuring, streaming and shader preparation compete for RAM.`)
+  }
+  const [outW, outH] = clean(launch.resolution).split('x').map(Number)
+  if (outW * outH > 1920 * 1080) {
+    lines.push(`Output resolution verdict: ${outW}x${outH} output is above 1920x1080; on 8 GiB-class cards this alone can push VRAM over budget and lower native frame rate. Disclosed rung: compare the same route at 1920x1080 output (softer on a higher-resolution display) before any texture cut.`)
+  }
+  if (pacing && (pacing.low1FpsEstimate < 24 || (pacing.longestMs ?? 0) > 100)) {
+    lines.push(`Tail verdict: 1% low estimate ${pacing.low1FpsEstimate.toFixed(1)} FPS, 0.1% low estimate ${pacing.low01FpsEstimate.toFixed(1)} FPS, longest frame ${pacing.longestMs == null ? 'unknown' : pacing.longestMs.toFixed(1) + ' ms'}; tails this deep usually track VRAM spill, streaming, or cold cache before average frame rate.`)
+  }
   if (pacing) {
     const stable30 = pacing.medianFps >= 30 && pacing.low1FpsEstimate >= 24 && pacing.hitchWindowRatePercent <= 5
     lines.push(stable30

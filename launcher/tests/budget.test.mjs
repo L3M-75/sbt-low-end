@@ -54,15 +54,15 @@ test('trim and undo contain only affected controls and skip inactive features an
   assert.equal(fit.estimated_gb * 1024, 11076)
   assert.equal(fit.segments.find(s => s.id === 'neural_rendering').labelKey, 'Neural Rendering')
   assert.deepEqual(fit.trim_actions.map(a => a.key), [
-    'neural_rendering', 'ray_reconstruction', 'frame_warp', 'dlssPreset', 'texture_detail', 'texture_detail', 'frame_generation', 'upscaler_mode',
+    'neural_rendering', 'ray_reconstruction', 'frame_warp', 'dlssPreset', 'texture_detail', 'resolution',
   ])
   const { apply, undo } = trimEdits(cfg, values, fit.trim_actions)
-  assert.deepEqual(apply.launch, { dlssPreset: 'default' })
-  assert.deepEqual(undo.launch, { dlssPreset: 'M' })
+  assert.deepEqual(apply.launch, { dlssPreset: 'default', resolution: '1920x1080' })
+  assert.deepEqual(undo.launch, { dlssPreset: 'M', resolution: 'default' })
   const after = evaluateConfigFit(ampere, config({ ...cfg.launch, ...apply.launch }), { ...values, ...apply.settings })
-  assert.equal(after.verdict, 'tight')
+  assert.equal(after.verdict, 'fits')
   assert.deepEqual(after.trim_actions, [])
-  assert.match(after.reasons[0].key, /Distant textures/)
+  assert.deepEqual(after.reasons, [])
   assert.deepEqual({ ...values, ...apply.settings, ...undo.settings }, values)
   for (const edit of [apply, undo]) assert.ok(!('frame_rate' in edit.settings))
   const linux = { ...cfg, linux: { pins: { frame_generation: '3x', upscaler_mode: 'quality' } } }
@@ -256,9 +256,13 @@ test('an untouched partial tier trim keeps Undo even with more granular trims av
 test('a new over-budget edit offers a second trim and Undo restores only that trim', () => {
   const app = fixture()
   app.handleFitAction('trim-fit')
-  assert.equal(app.currentFit().verdict, 'tight')
+  assert.equal(app.currentFit().verdict, 'fits')
   assert.match(app.renderFitHint(), /undo-fit/)
   app.values.neural_rendering = 'on'
+  app.values.texture_detail = 'full'
+  app.values.frame_generation = '4x'
+  app.values.ray_reconstruction = 'on'
+  app.config.launch.resolution = '3840x2160'
   assert.equal(app.currentFit().verdict, 'over')
   const before = structuredClone(app.values)
   assert.match(app.renderFitHint(), /trim-fit/)
@@ -315,6 +319,8 @@ test('only over offers a trim and never from temporary startup values', () => {
   app.values.frame_generation = '3x'
   assert.match(app.renderFitHint(), /trim-fit/)
   app.values.frame_generation = '4x'
+  app.values.ray_reconstruction = 'on'
+  app.config.launch.resolution = '3840x2160'
   assert.match(app.renderFitHint(), /trim-fit/)
   app.config = config({ dlssPreset: 'M' })
   app.values = {}
@@ -346,7 +352,7 @@ test('one click trim and Undo preserve intervening FPS and frame generation edit
   app.hardware = undefined
   assert.equal(app.renderFitHint(), '')
   app.hardware = ampere
-  assert.equal(app.currentFit().verdict, 'tight')
+  assert.equal(app.currentFit().verdict, 'fits')
   assert.equal(app.config.launch.console, 'series-x')
   app.values.frame_rate = '40'
   app.handleFitAction('undo-fit')

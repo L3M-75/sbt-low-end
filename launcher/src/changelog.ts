@@ -8,6 +8,17 @@ export interface ReleaseEntry {
 
 export const releaseHistory: ReleaseEntry[] = [
   {
+    version: '0.1.31',
+    en: [
+      'VRAM Trim to fit now offers 1920x1080 output before deeper texture or frame-generation cuts when a card is over budget, with undo; a warning appears for output above 1080p on RTX 2060-class cards. Benchmark report adds VRAM over-budget/shared-spill, low system RAM, output-resolution, and frame-tail verdicts with disclosed rungs.',
+      'Mods install from inside the launcher as before, same verified packs. No quality setting is lowered silently; every rung is disclosed and undoable.',
+    ],
+    ar: [
+      'قصّ VRAM صار يعرض إخراج 1920x1080 قبل قصّ أعمق للخامات أو توليد الإطارات إذا الكرت فوق الميزانية، مع تراجع؛ ويظهر تنبيه للإخراج فوق 1080p على كروت فئة RTX 2060. تقرير القياس صار فيه أحكام تجاوز ميزانية VRAM والتسريب للذاكرة المشتركة وانخفاض رامات النظام ودقة الإخراج وذيول الإطارات مع درجات مكشوفة.',
+      'المودات تُثبّت من داخل المشغّل مثل قبل، بنفس الحزم المتحقق منها. ما ينقص أي إعداد جودة بصمت؛ كل درجة مكشوفة وقابلة للتراجع.',
+    ],
+  },
+  {
     version: '0.1.30',
     en: [
       'Benchmark report now collects a CPU/GPU/wait frame-time split from a diagnostic capture run and states a bound verdict, so the next performance cut targets the measured bottleneck instead of guessing. Frame cap choices now include 144 and 240 for high-refresh displays.',

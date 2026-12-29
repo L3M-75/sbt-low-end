@@ -192,3 +192,15 @@ test('v0.1.30: split capture, 144/240 caps, 8 GiB class floor, preset parity gua
     assert.ok(['performance', 'balanced', 'quality', 'ultra quality'].includes(m[1]), m[1])
   }
 })
+
+test('v0.1.31: VRAM trim resolution rung, 2060 output warning, memory/tail verdicts', () => {
+  const budget = read('../src/budget.ts')
+  assert.match(budget, /\['resolution', '1920x1080'\]/)
+  assert.match(budget, /\['upscaler_mode', 'ultra performance'\]/)
+  const presets = read('../src/graphics-presets.ts')
+  assert.match(presets, /Output above 1920x1080 on an RTX 2060-class card/)
+  assert.match(benchmark, /VRAM over-budget verdict/)
+  assert.match(benchmark, /System RAM pressure verdict/)
+  assert.match(benchmark, /Output resolution verdict/)
+  assert.match(benchmark, /Tail verdict/)
+})
