@@ -197,3 +197,46 @@ test('p90 drift sees upper-quartile degradation the median misses', () => {
   assert.ok(Math.abs(pacing.medianDriftPercent) < 0.01)
   assert.ok(Math.abs(pacing.p90DriftPercent - 100) < 0.01)
 })
+
+test('MAD, trimmed mean, spread ratios and time shares are measured', () => {
+  const win = (frameMs, medianMs, longestMs) => ({ frames: 60, frameMs, medianMs, longestMs })
+  // 8 calm 10 ms windows, then 2 severe 50 ms windows (longest 150 ms).
+  const pacing = summarizeFramePacing([
+    ...Array.from({ length: 8 }, () => win(10, 10, 20)),
+    win(50, 40, 150), win(50, 40, 150),
+  ])
+  assert.equal(pacing.medianAbsoluteDeviationMs, 0) // median deviation is 0
+  assert.equal(pacing.madMedianPercent, 0)
+  // Trim drops floor(10*0.05)=0 windows, so trimmed mean equals the mean.
+  assert.ok(Math.abs(pacing.trimmedMeanFrameMs - pacing.meanFrameMs) < 0.01)
+  assert.ok(Math.abs(pacing.trimmedMeanGapPercent) < 0.01)
+  assert.equal(pacing.p90p10Ratio, 5) // p90 50 / p10 10
+  assert.equal(pacing.p75p25Ratio, 1)
+  assert.equal(pacing.withinTenPercentMedianRatePercent, 80)
+  assert.equal(pacing.fastOutlierWindowRatePercent, 0)
+  // Severe windows hold 6000 of 10800 measured ms, all below 30 FPS.
+  assert.ok(Math.abs(pacing.below30TimeSharePercent - 100 * 6000 / 10800) < 0.01)
+  assert.ok(Math.abs(pacing.below60TimeSharePercent - 100 * 6000 / 10800) < 0.01)
+  assert.ok(Math.abs(pacing.hitchWindowsPer1000Frames - 2000 / 600) < 0.01)
+  assert.equal(pacing.meanLongestMs, 46) // (8*20 + 2*150) / 10
+  assert.equal(pacing.meanMedianMs, 16) // (8*10 + 2*40) / 10
+  assert.equal(pacing.p99LongestRatio, 15) // 150 / median 10
+  assert.equal(pacing.meanDriftPercent, null) // under 20 windows
+  assert.equal(pacing.p95DriftPercent, null)
+  const bare = summarizeFramePacing([win(10, null, null)])
+  assert.equal(bare.meanLongestMs, null)
+  assert.equal(bare.meanMedianMs, null)
+  assert.equal(bare.p99LongestRatio, null)
+})
+
+test('mean and p95 drift see session degradation', () => {
+  const win = (frameMs) => ({ frames: 60, frameMs, medianMs: null, longestMs: 20 })
+  // First half all 10 ms; second half all 20 ms: mean and p95 drift +100%.
+  const pacing = summarizeFramePacing([
+    ...Array.from({ length: 20 }, () => win(10)),
+    ...Array.from({ length: 20 }, () => win(20)),
+  ])
+  assert.ok(Math.abs(pacing.meanDriftPercent - 100) < 0.01)
+  assert.ok(Math.abs(pacing.p95DriftPercent - 100) < 0.01)
+  assert.equal(pacing.medianAbsoluteDeviationMs, 0) // median 10, half the deviations are 0
+})
