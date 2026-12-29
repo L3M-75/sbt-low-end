@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.31
+
+- **VRAM over-budget trim rung (owner video evidence)**: Trim to fit now offers output 1920x1080 before texture 2-levels-down or frame-generation off when the estimate is over budget and output is above 1080p, plus an Ultra Performance upscaler rung after Performance; both disclosed and undoable, nothing applied automatically. RTX 2060-class cards get an honest warning when output is above 1920x1080 (measured: VRAM over budget, shared-memory spill, low native frame rate).
+- **Memory/tail verdicts**: benchmark report states VRAM peak above the reported median budget (shared-spill/stutter-tail risk, goal zero spill), system RAM under 2 GiB available, output above 1920x1080 with a disclosed same-route 1080p comparison rung, and a 1%/0.1% low + longest-frame tail verdict. Suggestion only.
+- **Mods packs on v0.1.31**: the four mods packs move to the v0.1.31 release (same verified archives/hashes), installing from inside the launcher as before.
+- Settings, saves, mods, shader cache, and game files are preserved. No quality setting lowered silently, no design change, ENG-0004 opt-in switches untouched. No FPS claim; owner same-scene 1080p vs 1440p, FG off then FSR 2x, reports decide the next cut toward 60 native / 120 with frame generation.
+
 ## 0.1.30
 
 - **CPU/GPU/wait split collection + bound verdict**: the existing GPU crash diagnostics opt-in now also enables the engine diagnostic capture; the launcher parses its card-queue, layer-call, frame-event-wait and Sleep-loop lines (literal-marker gated, fixture-tested, absent lines stay null) and the benchmark report states the split with a GPU-bound / CPU-layer-bound / wait-bound / mixed verdict. Capture is off by default because it costs frame time; measure performance with it off. This targets the owner-measured ~20 native FPS base: the next cut follows the measured bottleneck, no FPS claim.

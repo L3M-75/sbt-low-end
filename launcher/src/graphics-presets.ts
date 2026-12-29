@@ -232,6 +232,10 @@ export function gpuWarnings(): string[] {
   if (/2060/.test(name) && !/2060\s*super/.test(name) && vram > 0 && vram <= 6.5) {
     warnings.push('RTX 2060 6 GB: VRAM headroom is very limited. Safe 2060 enables 2x frame generation, which costs extra VRAM; turn it off in Graphics/F10 if you see VRAM pressure or stutter.')
   }
+  const [outW, outH] = (state.config.launch.resolution ?? '').split('x').map(Number)
+  if (/2060/.test(name) && outW * outH > 1920 * 1080) {
+    warnings.push('Output above 1920x1080 on an RTX 2060-class card is heavy: measured VRAM over budget with shared-memory spill and low native frame rate. Balanced 2060 Super (1920x1080) is the recommended starting point; keep higher output only if your benchmark report shows VRAM within budget.')
+  }
   if (/3060/.test(name) && vram > 0 && vram <= 8.5) {
     warnings.push('RTX 3060 8 GB: this variant has less VRAM than the 12 GB model, so Balanced 3060 is not recommended.')
   }
