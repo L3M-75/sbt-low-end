@@ -115,6 +115,9 @@ pub struct LaunchOptions {
     /// Restore missing rainfall during free roam.
     pub rain_fix: bool,
     pub gpu_crash_diagnostics: bool,
+    pub exp_cbv_scratch_reuse: bool,
+    pub exp_async_close: bool,
+    pub exp_copy_slab_bins: bool,
     #[serde(flatten, with = "ds_input")]
     pub ds_input: PlayStationInput,
     pub ds_triggers: bool,
@@ -141,6 +144,9 @@ impl LaunchOptions {
             auto_minimize: defaults.auto_minimize,
             auto_runtimes: defaults.auto_runtimes,
             gpu_crash_diagnostics: defaults.gpu_crash_diagnostics,
+            exp_cbv_scratch_reuse: defaults.exp_cbv_scratch_reuse,
+            exp_async_close: defaults.exp_async_close,
+            exp_copy_slab_bins: defaults.exp_copy_slab_bins,
             ..self.clone()
         }
     }
@@ -158,6 +164,9 @@ impl LaunchOptions {
             auto_minimize: local.auto_minimize,
             auto_runtimes: local.auto_runtimes,
             gpu_crash_diagnostics: local.gpu_crash_diagnostics,
+            exp_cbv_scratch_reuse: local.exp_cbv_scratch_reuse,
+            exp_async_close: local.exp_async_close,
+            exp_copy_slab_bins: local.exp_copy_slab_bins,
             ..self.clone()
         }
     }
@@ -194,6 +203,9 @@ impl Default for LaunchOptions {
             weather_fix: false,
             rain_fix: false,
             gpu_crash_diagnostics: false,
+            exp_cbv_scratch_reuse: false,
+            exp_async_close: false,
+            exp_copy_slab_bins: false,
             ds_input: PlayStationInput::Auto,
             ds_triggers: true,
             ds_trigger_strength: "strong".into(),

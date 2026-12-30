@@ -44,6 +44,9 @@ function saveConfig(flashLabel?: string, edit?: ConfigEdit, retryEdit?: () => Pr
     'autoMinimize',
     'autoRuntimes',
     'gpuCrashDiagnostics',
+    'expCbvScratchReuse',
+    'expAsyncClose',
+    'expCopySlabBins',
   ])
   if (state.config.activeProfile === 'Default' && Object.keys(state.boot.defaultLaunch)
     .some(key => !localLaunchKeys.has(key) && isLaunchModified(key as keyof LaunchOptions))) forkDefaultProfile()

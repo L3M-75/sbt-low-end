@@ -189,7 +189,7 @@ test('v0.1.30: split capture, 144/240 caps, 8 GiB class floor, preset parity gua
   const caps = [...controls.matchAll(/\{ value: '(\d+)', label: '\d+' \}/g)].map(m => m[1])
   for (const m of presets.matchAll(/frameRate: '(\d+)'/g)) assert.ok(caps.includes(m[1]), m[1])
   for (const m of presets.matchAll(/mode: '([a-z ]+)'/g)) {
-    assert.ok(['performance', 'balanced', 'quality', 'ultra quality'].includes(m[1]), m[1])
+    assert.ok(['performance', 'balanced', 'quality', 'ultra quality', 'ultra performance'].includes(m[1]), m[1])
   }
 })
 
@@ -213,4 +213,36 @@ test('v0.1.32: frame-cost accounting, draw/density rung, VRAM number clarity', (
   assert.match(benchmark, /VRAM numbers explained/)
   const fit = read('../src/vram-fit.ts')
   assert.match(fit, /Estimate vs usable budget, not card total/)
+})
+
+test('v0.1.33: experimental native-60 preset, ENG-0004 A/B switches, warm-cache/zero-spill proof', () => {
+  const presets = read('../src/graphics-presets.ts')
+  assert.match(presets, /native-60-experimental/)
+  assert.match(presets, /mode: 'ultra performance', texture: '2 levels down', draw: '40%', density: '20%'/)
+  assert.match(presets, /Experimental, not a promise/)
+  const env = read('../src-tauri/src/process/environment.rs')
+  for (const name of ['LARP_CBV_SCRATCH_REUSE', 'LARP_ASYNC_CLOSE', 'LARP_COPY_SLAB_BINS']) {
+    assert.match(env, new RegExp('child\\.env\\("' + name + '", "1"\\)'))
+  }
+  const config = read('../src-tauri/src/config.rs')
+  assert.match(config, /exp_cbv_scratch_reuse: false/)
+  assert.match(config, /exp_async_close: false/)
+  assert.match(config, /exp_copy_slab_bins: false/)
+  assert.match(benchmark, /\[Experimental A\/B\]/)
+  assert.match(benchmark, /Warm-cache proof/)
+  assert.match(benchmark, /Zero-spill verdict/)
+  assert.match(benchmark, /one thing per run/)
+  // Deepened held batch: no silent heavy inheritance under the light preset.
+  assert.match(presets, /resets heavy detail overrides and manual memory budgets to Auto/)
+  assert.match(presets, /launch\.streamBudget = null/)
+  assert.match(presets, /launch\.cardBudget = null/)
+  assert.match(presets, /launch\.keptMipsMb = null/)
+  assert.match(presets, /launch\.autoMinimize = true/)
+  assert.match(benchmark, /Manual memory budget verdict/)
+  assert.match(benchmark, /Heavy detail override verdict/)
+  assert.match(benchmark, /Background headroom verdict/)
+  // Adjusted from owner v0.1.32 video: 1440p output inherited, spill, busiest thread 100%.
+  assert.match(presets, /launch\.ultrawide = false/)
+  assert.match(benchmark, /Ultrawide output verdict/)
+  assert.match(benchmark, /Single-thread verdict/)
 })

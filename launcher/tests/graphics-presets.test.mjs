@@ -70,12 +70,13 @@ test('all six S.B.T presets set console, resolution and personal-choice keys on 
       assert.ok(choices.includes('c("' + value + '",'), key + '=' + value)
     }
     assert.equal(Array.from(app.graphicsPresets(), preset => preset.id).join(','),
-      'max-fps,performance,potato,ultra-low,safe-2060,balanced-2060-super,balanced-3060,balanced,quality')
+      'max-fps,performance,potato,ultra-low,safe-2060,balanced-2060-super,native-60-experimental,balanced-3060,balanced,quality')
     for (const [id, console, resolution, mode, texture, draw, density, frameRate, frameGen] of [
       ['potato', 'series-s', '1280x720', 'performance', '2 levels down', '40%', '20%', '30', 'off'],
       ['ultra-low', 'series-s', '1280x720', 'performance', '2 levels down', '50%', '40%', '30', 'off'],
       ['safe-2060', 'series-s', '1920x1080', 'performance', '1 level down', '50%', '50%', '60', '2x'],
       ['balanced-2060-super', 'series-s', '1920x1080', 'performance', '1 level down', '50%', '30%', '60', '2x'],
+      ['native-60-experimental', 'series-s', '1920x1080', 'ultra performance', '2 levels down', '40%', '20%', '60', '2x'],
       ['balanced-3060', 'series-s', '1920x1080', 'quality', 'full', '80%', '75%', '60', '2x'],
       ['balanced', 'series-x', 'default', 'quality', 'full', '80%', '75%', '60', '2x'],
       ['quality', 'series-x', 'default', 'ultra quality', 'full', '100%', '100%', 'default', '2x'],
@@ -110,7 +111,7 @@ test('all six S.B.T presets set console, resolution and personal-choice keys on 
       assert.equal(app.values.panel_scale, '75%', id)
       assert.equal(app.graphicsPresets().find(app.matchesPreset).id, id)
     }
-    assert.equal(app.writes.length, 8)
+    assert.equal(app.writes.length, 9)
     // Console switch away from Quality breaks the match; Undo restores it.
     app.applyConsoleProfile('series-s')
     assert.equal(app.graphicsPresets().find(app.matchesPreset), undefined)

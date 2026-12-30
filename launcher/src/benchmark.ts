@@ -485,6 +485,66 @@ export function buildBenchmarkReport(snapshot: BenchmarkSnapshot): string {
     lines.push(`VRAM numbers explained: card total ${totalMb} MiB; runtime median budget ${observed.medianBudgetMb} MiB (the share the title may use before shared-memory spill); observed peak ${observed.peakUsedMb} MiB. The launcher fit meter shows an estimate range against its budget, the in-game overlay shows used against the runtime budget, so the two denominators differ and neither is the card total.`)
   }
 
+  // v0.1.33 experimental batch (held for owner A/B): state exactly which
+  // experimental switches were on, prove warm cache, and judge spill by
+  // peak vs runtime budget. One switch at a time, same route.
+  lines.push('', '[Experimental A/B]')
+  const expOn = [
+    launch.expCbvScratchReuse ? 'CBV scratch reuse' : null,
+    launch.expAsyncClose ? 'async command-list close' : null,
+    launch.expCopySlabBins ? 'copy slab bins' : null,
+  ].filter(Boolean)
+  lines.push(expOn.length
+    ? `Experimental engine switches ON: ${expOn.join(', ')}.${expOn.length > 1 ? ' More than one is on, so this run cannot attribute any change; retest one at a time.' : ' Compare against the same route with it off.'}`
+    : 'Experimental engine switches: all off (baseline). Enable only one at a time in Settings > Advanced > Performance for an A/B run.')
+  if (shaders && shaders.total != null && shaders.cached != null && shaders.total > 0) {
+    const hit = 100 * shaders.cached / shaders.total
+    lines.push(hit >= 90
+      ? `Warm-cache proof: ${shaders.cached}/${shaders.total} shaders cached (${hit.toFixed(1)}%), ${shaders.newlyTranslated ?? 'unknown'} newly translated; warm reuse proven for this run.`
+      : `Warm-cache proof: NOT proven (${shaders.cached}/${shaders.total} cached, ${hit.toFixed(1)}%, ${shaders.newlyTranslated ?? 'unknown'} newly translated); do not judge a preset or switch from this run, repeat after full preparation.`)
+  } else {
+    lines.push('Warm-cache proof: unknown (no shader preparation stats this session).')
+  }
+  if (observed && observed.medianBudgetMb > 0) {
+    lines.push(observed.peakUsedMb <= observed.medianBudgetMb
+      ? `Zero-spill verdict: held (peak ${observed.peakUsedMb} MiB within median budget ${observed.medianBudgetMb} MiB).`
+      : `Zero-spill verdict: not held (peak ${observed.peakUsedMb} MiB above median budget ${observed.medianBudgetMb} MiB by ${observed.peakUsedMb - observed.medianBudgetMb} MiB); shared-memory spill is expected until peak fits the budget.`)
+  } else {
+    lines.push('Zero-spill verdict: unknown (no VRAM budget observation yet).')
+  }
+  // Deepened held batch: name inherited frame-cost suspects explicitly so a
+  // flat FPS result is attributable instead of mysterious. Manual memory
+  // budgets can starve streaming or force spill; heavy detail overrides
+  // surviving a preset keep geometry/shader cost high; low free RAM is the
+  // background-app robustness signal.
+  const manualBudgets = [
+    launch.streamBudget != null ? `streamBudget=${launch.streamBudget}` : null,
+    launch.cardBudget != null ? `cardBudget=${launch.cardBudget}` : null,
+    launch.keptMipsMb != null ? `keptMipsMb=${launch.keptMipsMb}` : null,
+    launch.mipBias != null ? `mipBias=${launch.mipBias}` : null,
+  ].filter(Boolean)
+  lines.push(manualBudgets.length
+    ? `Manual memory budget verdict: ${manualBudgets.join(', ')} set by hand; a fixed budget can starve streaming or force shared-memory spill. The experimental Native 60 preset resets these to Auto (undoable); compare the same route before keeping a manual value.`
+    : 'Manual memory budget verdict: all Auto; no fixed budget is starving streaming or forcing spill.')
+  const heavyKeys = ['bvh_quality', 'global_illumination_quality', 'reflection_quality', 'directional_shadow_quality', 'local_shadow_quality', 'lighting_quality', 'particle_quality', 'tessellation', 'volumetrics_quality', 'water_quality', 'vehicle_max_texture_quality', 'texture_streaming_quality']
+  const heavyOn = heavyKeys.filter(key => snapshot.values[key] && snapshot.values[key] !== 'default')
+  lines.push(heavyOn.length
+    ? `Heavy detail override verdict: ${heavyOn.length} detail override(s) still set (${heavyOn.join(', ')}); these keep geometry/shader/residency cost high even under a light preset. The experimental Native 60 preset resets them to Series S defaults (undoable).`
+    : 'Heavy detail override verdict: none set; detail cost is at console-profile defaults.')
+  if (hw?.ramBytes && hw.ramUsedBytes) {
+    const freeGib = (hw.ramBytes - hw.ramUsedBytes) / 2 ** 30
+    lines.push(freeGib >= 4
+      ? `Background headroom verdict: ${freeGib.toFixed(2)} GiB RAM was free at detection; normal background apps should not ruin pacing, judge any remaining tails by VRAM spill/cache above.`
+      : `Background headroom verdict: only ${freeGib.toFixed(2)} GiB RAM was free at detection; streaming and shader preparation compete with background apps, so tails may track RAM pressure before GPU cost.`)
+  } else {
+    lines.push('Background headroom verdict: unknown (free RAM not measured this run).')
+  }
+  lines.push(launch.ultrawide
+    ? 'Ultrawide output verdict: ultrawide is ON; it can keep display-size output (e.g. 2560x1440) alive and push VRAM over budget with shared-memory spill even when internal resolution is low. The experimental Native 60 preset turns it off so 1920x1080 is the real output (undoable).'
+    : 'Ultrawide output verdict: off; the configured output resolution is the real output.')
+  lines.push('Single-thread verdict: record busiest-thread % in the manual notes below; if it sits at ~100% while total CPU is lower, one translation thread is the ceiling and background apps compete with it directly — tails (1%/0.1% lows, longest frame) are the judge, not average FPS.')
+  lines.push('A/B protocol: same route, warm cache, frame generation off for native ms/frame, then FSR 2x; change only one thing per run (preset, or one experimental switch) and copy this report each time.')
+
   lines.push(
     '',
     '[Manual benchmark notes]',
@@ -498,7 +558,7 @@ export function buildBenchmarkReport(snapshot: BenchmarkSnapshot): string {
     'Long-frame / hitch count:',
     'Startup shader-load seconds (warm, 2nd launch):',
     'Startup shader-load seconds (first launch after update):',
-    'CPU usage % / GPU usage %:',
+    'CPU usage % / GPU usage % / busiest thread %:',
     'RAM used GiB / VRAM used GiB:',
     'Loading time seconds (Play to responsive menu):',
     'Crash or visual problem:',

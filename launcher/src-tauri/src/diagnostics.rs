@@ -299,7 +299,7 @@ fn report(
             "dlssPreset": opt.dlss_preset, "dlssInt8": opt.dlss_int8,
             "useMfgUnlocker": opt.use_mfg_unlocker, "asyncCompute": opt.async_compute,
             "disableNativeMods": opt.disable_native_mods, "prepareMode": opt.prepare_mode,
-            "lazyPipelines": opt.lazy_pipelines, "gpuCrashDiagnostics": opt.gpu_crash_diagnostics,
+            "lazyPipelines": opt.lazy_pipelines, "gpuCrashDiagnostics": opt.gpu_crash_diagnostics, "expCbvScratchReuse": opt.exp_cbv_scratch_reuse, "expAsyncClose": opt.exp_async_close, "expCopySlabBins": opt.exp_copy_slab_bins,
             "vsync": opt.vsync, "allowTearing": opt.allow_tearing, "ultrawide": opt.ultrawide,
             "mipBias": opt.mip_bias, "streamBudget": opt.stream_budget, "cardBudget": opt.card_budget,
             "keptMipsMb": opt.kept_mips_mb, "subrenderWorkers": opt.subrender_workers,

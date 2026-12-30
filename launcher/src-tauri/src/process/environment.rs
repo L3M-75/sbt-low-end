@@ -467,6 +467,18 @@ fn build_for_adapter(
         // play and performance measurement stay capture-free.
         child.env("LARP_CARD_TIMES", "1");
     }
+    // ENG-0004 experimental switches: opt-in only, set only when the player
+    // enabled that single A/B option. Never default-on: each worsened
+    // streaming p99 when measured (lessons.md ENG-0004).
+    if launch.exp_cbv_scratch_reuse {
+        child.env("LARP_CBV_SCRATCH_REUSE", "1");
+    }
+    if launch.exp_async_close {
+        child.env("LARP_ASYNC_CLOSE", "1");
+    }
+    if launch.exp_copy_slab_bins {
+        child.env("LARP_COPY_SLAB_BINS", "1");
+    }
     // Auto inherits both overrides, including a disabled HID reader. Native
     // wins over SDL in the runtime, so reset that preference when requesting
     // SDL. Auto mode still allows HID fallback if SDL cannot open the pad.

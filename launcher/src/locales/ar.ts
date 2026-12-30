@@ -2189,4 +2189,13 @@ export default {
   "Old mods clean-reinstall failed; your old files were restored.": "فشل تنظيف المودات القديمة وإعادة تثبيتها؛ رجّعنا ملفاتك القديمة مثل ما كانت.",
   "Retry clean reinstall": "إعادة محاولة التنظيف والتثبيت",
   "Old mods were cleaned and reinstalled correctly: {0}": "نظّفنا المودات القديمة وأعدنا تثبيتها صح: {0}",
+  "Experimental: CBV scratch reuse": "تجريبي: إعادة استخدام CBV scratch",
+  "A/B only, one switch at a time on the same route. Previously worsened streaming tails; off by default.": "A/B فقط، مفتاح واحد كل مرة بنفس المسار. سبق أن ساء ذيول الستريمنق؛ مطفأ افتراضيًا.",
+  "Experimental: async command-list close": "تجريبي: إغلاق قوائم الأوامر غير المتزامن",
+  "Experimental: copy slab bins": "تجريبي: صناديق copy slab",
+  "A/B only, one switch at a time on the same route. Previously lowered VRAM but worsened streaming tails; off by default.": "A/B فقط، مفتاح واحد كل مرة بنفس المسار. سبق أن خفّض VRAM لكن ساء ذيول الستريمنق؛ مطفأ افتراضيًا.",
+  "Native 60 (experimental)": "60 صافي (تجريبي)",
+  "Experimental, not a promise: Series S · 1920×1080 · Ultra Performance upscaling (softer image) · quarter textures · 40% draw · 20% density (fewer distant objects, people and vehicles) · 60 FPS cap · smart 2× frame generation. It also resets heavy detail overrides and manual memory budgets to Auto so nothing heavy is inherited silently, and turns ultrawide output off so 1920x1080 is the real output (owner video still showed 2560x1440 output inherited), and minimizes the launcher while playing. Measure the same route with frame generation off for native FPS; undo in Settings if image or pacing is worse.": "تجريبي، مو وعد: Series S · ‏1920×1080 · ترقية Ultra Performance (صورة أنعم) · خامات ربع · رسم 40% · كثافة 20% (أشياء وناس وسيارات أبعد أقل) · سقف 60 FPS · توليد إطارات ذكي 2×. ويعيد التجاوزات الثقيلة وميزانيات الذاكرة اليدوية إلى تلقائي حتى لا يُورث شيء ثقيل بصمت، ويطفي إخراج ultrawide حتى يكون 1920x1080 هو الإخراج الحقيقي، ويصغّر المشغّل أثناء اللعب. قس نفس المسار وتوليد الإطارات مطفأ للفريمات الصافية؛ تراجع من الإعدادات إذا الصورة أو الإيقاع أسوأ.",
+  "Test alone on the same route and compare ms per native frame and tails. Off by default; it worsened streaming tails when measured before.": "جرّبه وحده بنفس المسار وقارن ms للفريم الصافي والذيول. مطفأ افتراضيًا؛ سبق أن ساء ذيول الستريمنق عند قياسه.",
+  "Test alone on the same route and compare ms per native frame, tails and VRAM. Off by default; it lowered VRAM but worsened streaming tails when measured before.": "جرّبه وحده بنفس المسار وقارن ms للفريم الصافي والذيول وVRAM. مطفأ افتراضيًا؛ سبق أن خفّض VRAM لكن ساء ذيول الستريمنق عند قياسه.",
 } satisfies Record<string, string>

@@ -8,6 +8,19 @@ export interface ReleaseEntry {
 
 export const releaseHistory: ReleaseEntry[] = [
   {
+    version: '0.1.33',
+    en: [
+      'Experimental Native 60 preset (disclosed and undoable, not a promise): 1920x1080, Ultra Performance upscaling, quarter textures, 40% draw, 20% density, smart 2x frame generation. Three experimental engine switches are separate opt-in A/B toggles, off by default; test one at a time on the same route.',
+      'Benchmark report adds an Experimental A/B section: which switches were on, warm-cache proof, and a zero-spill VRAM verdict. Mods install from inside the launcher as before, same verified packs. No quality setting is lowered silently.',
+      'The experimental preset also resets heavy detail overrides and manual memory budgets to Auto (disclosed, undoable) and minimizes the launcher while playing, so nothing heavy is inherited silently; the report names manual budgets, heavy overrides, and background RAM headroom.',
+    ],
+    ar: [
+      'إعداد تجريبي «60 صافي» (مكشوف وقابل للتراجع، مو وعد): إخراج 1920x1080، ترقية Ultra Performance، خامات ربع، رسم 40%، كثافة 20%، توليد إطارات ذكي 2x. وثلاثة مفاتيح محرك تجريبية كخيارات A/B منفصلة، مطفأة افتراضيًا؛ جرّب واحدًا كل مرة بنفس المسار.',
+      'تقرير القياس صار فيه قسم A/B تجريبي: أي المفاتيح كانت شغالة، إثبات الكاش الدافئ، وحكم صفر تسريب VRAM. المودات تُثبّت من داخل المشغّل مثل قبل، بنفس الحزم المتحقق منها. ما ينقص أي إعداد جودة بصمت.',
+      'الإعداد التجريبي يعيد أيضًا التجاوزات الثقيلة وميزانيات الذاكرة اليدوية إلى تلقائي (مكشوف وقابل للتراجع) ويصغّر المشغّل أثناء اللعب، حتى لا يُورث شيء ثقيل بصمت؛ والتقرير يسمّي الميزانيات اليدوية والتجاوزات الثقيلة وهامش رام الخلفية.',
+    ],
+  },
+  {
     version: '0.1.32',
     en: [
       'Benchmark report adds frame-cost accounting: ms per native frame, how much less work per frame 30/60 native still needs, and how to read CPU/GPU utilization honestly. The ladder now suggests a disclosed draw/density rung before more resolution cuts, and VRAM numbers (card total vs budget vs estimate vs peak) are explained in the report and fit meter.',
