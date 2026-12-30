@@ -42,6 +42,10 @@ const profiles = [
     mode: 'performance', texture: '1 level down', draw: '50%', density: '30%',
     frameRate: '60', frameGen: true, effectsOff: true, perfOverlay: true, vsync: true,
     hint: 'Series S · 1920×1080 · Performance upscaling · half textures · 50% draw · 30% density · 60 FPS cap with VSync · smart 2× frame generation (FSR fallback, DLSS when ready; adds VRAM/latency, best with a stable base frame rate).' },
+  { id: 'native-60-experimental', label: 'Native 60 (experimental)', console: 'series-s', resolution: '1920x1080',
+    mode: 'ultra performance', texture: '2 levels down', draw: '40%', density: '20%',
+    frameRate: '60', frameGen: true, effectsOff: true, perfOverlay: true, vsync: true,
+    hint: 'Experimental, not a promise: Series S · 1920×1080 · Ultra Performance upscaling (softer image) · quarter textures · 40% draw · 20% density (fewer distant objects, people and vehicles) · 60 FPS cap · smart 2× frame generation. It also resets heavy detail overrides and manual memory budgets to Auto so nothing heavy is inherited silently, and turns ultrawide output off so 1920x1080 is the real output (owner video still showed 2560x1440 output inherited), and minimizes the launcher while playing. Measure the same route with frame generation off for native FPS; undo in Settings if image or pacing is worse.' },
   { id: 'balanced-3060', label: 'Balanced 3060', console: 'series-s', resolution: '1920x1080',
     mode: 'quality', texture: 'full', draw: '80%', density: '75%',
     frameRate: '60', frameGen: true, effectsOff: false, perfOverlay: false, vsync: false,
@@ -192,6 +196,15 @@ export function graphicsPresets() {
       settings.neural_rendering = 'off'
       settings.frame_warp = 'off'
     }
+    if (profile.id === 'native-60-experimental') {
+      // Deepened held batch: an experimental light preset must not silently
+      // inherit heavy detail overrides (partial Pro-style tweaks survive the
+      // majority-match console reset) or manual memory budgets that can
+      // starve streaming / force shared-memory spill. Resetting to the
+      // Series S defaults and Auto budgets is disclosed in the hint and
+      // fully undoable (presetUndo captures every owned key).
+      for (const key of Object.keys(proDetail)) settings[key] = 'default'
+    }
     for (const key of pins) delete settings[key]
     const launch: Partial<LaunchOptions> = parity
       ? { ...fg.launch }
@@ -203,6 +216,24 @@ export function graphicsPresets() {
           lazyPipelines: false,
           asyncCompute: true,
         }
+    if (profile.id === 'native-60-experimental') {
+      // Auto memory budgets (no invented fixed caps), default DLSS model
+      // preset (heavy M/L models cost frame time on RTX 20/30), diagnostics
+      // off for scored runs, and a minimized launcher so background-app
+      // headroom is not spent on the launcher itself. All undoable.
+      launch.streamBudget = null
+      launch.cardBudget = null
+      launch.keptMipsMb = null
+      launch.mipBias = null
+      launch.dlssPreset = 'default'
+      launch.gpuCrashDiagnostics = false
+      launch.autoMinimize = true
+      // Owner v0.1.32 video: output stayed 2560x1440 (internal 720p) with
+      // VRAM over budget + shared spill and busiest CPU thread at 100%.
+      // An inherited ultrawide flag can keep display-size output alive, so
+      // the experimental preset owns it explicitly (disclosed, undoable).
+      launch.ultrawide = false
+    }
     if (!parity && profile.perfOverlay) launch.perfOverlay = true
     if (!parity) {
       // Deterministic pacing: a preset must not inherit tearing/VSync from
@@ -297,6 +328,7 @@ export function matchesPreset({ launch, settings }: GraphicsPreset): boolean {
   if (state.hardwarePending) return false
   if (launch.console && state.config.launch.console !== launch.console) return false
   if (launch.resolution && state.config.launch.resolution !== launch.resolution) return false
+  if (launch.ultrawide !== undefined && state.config.launch.ultrawide !== launch.ultrawide) return false
   return Object.entries(settings).every(([key, value]) =>
     key === 'frame_generation' || key === 'frame_generator' || settingValue(key) === value)
 }

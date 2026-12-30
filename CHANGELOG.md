@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.33
+
+- **Experimental Native 60 preset (disclosed, undoable, not a promise)**: Series S, 1920x1080 output, Ultra Performance upscaling (softer image), quarter textures, draw 40%, crowd/traffic density 20% (fewer distant objects/people/vehicles), 60 FPS cap, smart 2x frame generation. Biggest safe batch toward 60 native on RTX 2060-class cards; measure the same route with frame generation off for native FPS.
+- **ENG-0004 switches as separate experimental A/B options**: CBV scratch reuse, async command-list close, and copy slab bins are now individual opt-in toggles in Settings > Advanced > Performance, all off by default and local to this machine (not shared in profiles). Each previously worsened streaming tails when measured, so test one at a time on the same route; never enabled by a preset.
+- **Experimental A/B benchmark section**: report states which experimental switches were on (and warns if more than one), warm-cache proof (cached/total and newly translated; not proven below 90%), zero-spill verdict (peak vs runtime VRAM budget), and the same-route A/B protocol. Frame-cost accounting from v0.1.32 continues.
+- **No silent heavy inheritance (deepened held batch)**: the experimental preset also resets heavy detail overrides to Series S defaults and manual stream/card/texture-cache budgets plus mip bias to Auto (disclosed in the hint, fully undoable), returns the DLSS model preset to Default, turns GPU crash diagnostics off for scored runs, and minimizes the launcher while playing for background headroom. The benchmark report now names manual memory budgets, surviving heavy detail overrides, and background RAM headroom so a flat result is attributable.
+- **Adjusted from owner v0.1.32 video**: output stayed 2560x1440 (internal 720p), VRAM over budget with shared spill, busiest CPU thread 100%, tails 1% low 10 / longest ~101-137ms. The experimental preset now also turns ultrawide output off (disclosed, undoable) so 1920x1080 is the real output, and the benchmark report names ultrawide inheritance and the single-thread ceiling (busiest-thread % in manual notes).
+- **Mods packs on v0.1.33**: the four mods packs move to the v0.1.33 release (same verified archives/hashes), installing from inside the launcher as before.
+- Settings, saves, mods, shader cache, and game files are preserved. No quality setting lowered silently, no design change. No FPS claim; owner same-route A/B reports decide what stays.
+
 ## 0.1.32
 
 - **Frame-cost accounting (owner idea, measured correctly)**: benchmark report adds a [Frame cost] section — ms per native/rendered frame, cost factor still needed to reach 30/60 native, halving arithmetic labeled not-a-claim, GPU-queue and CPU-layer cost shares when a diagnostic capture exists, and how to read utilization (high % with rising FPS is a win; lower % at same FPS is headroom for background apps). Goal is halving work per frame, not halving utilization %.

@@ -64,6 +64,9 @@ export interface LaunchOptions {
   weatherFix: boolean
   rainFix: boolean
   gpuCrashDiagnostics: boolean
+  expCbvScratchReuse: boolean
+  expAsyncClose: boolean
+  expCopySlabBins: boolean
   dsInput: 'auto' | 'native' | 'sdl'
   dsTriggers: boolean
   dsTriggerStrength: string

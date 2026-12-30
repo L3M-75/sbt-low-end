@@ -296,6 +296,18 @@ export const settingCopy: Record<string, SettingCopy> = {
     label: 'GPU crash diagnostics',
     description: 'Records extra detail for crash reports. Slightly lowers the frame rate.',
   },
+  expCbvScratchReuse: {
+    label: 'Experimental: CBV scratch reuse',
+    description: 'Test alone on the same route and compare ms per native frame and tails. Off by default; it worsened streaming tails when measured before.',
+  },
+  expAsyncClose: {
+    label: 'Experimental: async command-list close',
+    description: 'Test alone on the same route and compare ms per native frame and tails. Off by default; it worsened streaming tails when measured before.',
+  },
+  expCopySlabBins: {
+    label: 'Experimental: copy slab bins',
+    description: 'Test alone on the same route and compare ms per native frame, tails and VRAM. Off by default; it lowered VRAM but worsened streaming tails when measured before.',
+  },
   cardBudget: { label: 'VRAM limit', description: 'How much VRAM the game may use.' },
   streamBudget: {
     label: 'Texture streaming budget',
