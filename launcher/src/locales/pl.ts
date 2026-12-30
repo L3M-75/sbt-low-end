@@ -312,6 +312,7 @@ export default {
   "Could not export the profile.": "Nie udało się wyeksportować profilu.",
   "Could not open the profile.": "Nie udało się otworzyć profilu.",
   "Approx. VRAM fit": "Szacowane użycie VRAM",
+  "Estimate vs usable budget, not card total: card {0} GB, budget ~{1} GB. The in-game overlay uses the runtime budget, so its numbers differ.": "Szacunek wobec użytecznego budżetu, nie całkowitej pamięci karty: karta {0} GB, budżet ~{1} GB. Nakładka w grze używa budżetu środowiska, więc liczby się różnią.",
   "About {0}-{1} GB of ~{2} GB": "Oko\u0142o {0}-{1} GB z ~{2} GB",
   "Fits.": "Wystarczy pami\u0119ci.",
   "Fits. Full texture detail.": "Wystarczy pami\u0119ci. Pe\u0142na szczeg\u00f3\u0142owo\u015b\u0107 tekstur.",

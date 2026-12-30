@@ -312,6 +312,7 @@ export default {
   "Could not export the profile.": "تعذر تصدير الملف الشخصي.",
   "Could not open the profile.": "تعذر فتح الملف الشخصي.",
   "Approx. VRAM fit": "تقدير استهلاك ذاكرة الفيديو",
+  "Estimate vs usable budget, not card total: card {0} GB, budget ~{1} GB. The in-game overlay uses the runtime budget, so its numbers differ.": "تقدير مقابل الميزانية القابلة للاستخدام، مو إجمالي الكرت: الكرت {0} GB والميزانية ~{1} GB. أوفرلاي اللعبة يستخدم ميزانية وقت التشغيل، فأرقامه تختلف.",
   "About {0}-{1} GB of ~{2} GB": "\u062d\u0648\u0627\u0644\u064a {0}-{1} \u063a\u064a\u063a\u0627\u0628\u0627\u064a\u062a \u0645\u0646 \u0646\u062d\u0648 {2} \u063a\u064a\u063a\u0627\u0628\u0627\u064a\u062a",
   "Fits.": "\u0627\u0644\u0630\u0627\u0643\u0631\u0629 \u0643\u0627\u0641\u064a\u0629.",
   "Fits. Full texture detail.": "\u0627\u0644\u0630\u0627\u0643\u0631\u0629 \u0643\u0627\u0641\u064a\u0629. \u062a\u0641\u0627\u0635\u064a\u0644 \u0627\u0644\u062e\u0627\u0645\u0627\u062a \u0643\u0627\u0645\u0644\u0629.",

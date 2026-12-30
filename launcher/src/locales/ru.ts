@@ -310,6 +310,7 @@ export default {
   "Could not export the profile.": "Не удалось экспортировать профиль.",
   "Could not open the profile.": "Не удалось открыть профиль.",
   "Approx. VRAM fit": "Оценка расхода видеопамяти",
+  "Estimate vs usable budget, not card total: card {0} GB, budget ~{1} GB. The in-game overlay uses the runtime budget, so its numbers differ.": "Оценка относительно доступного бюджета, а не полного объёма карты: карта {0} ГБ, бюджет ~{1} ГБ. Игровой оверлей использует бюджет среды выполнения, поэтому цифры отличаются.",
   "About {0}-{1} GB of ~{2} GB": "\u041e\u043a\u043e\u043b\u043e {0}-{1} \u0413\u0411 \u0438\u0437 ~{2} \u0413\u0411",
   "Fits.": "\u041f\u0430\u043c\u044f\u0442\u0438 \u0445\u0432\u0430\u0442\u0430\u0435\u0442.",
   "Fits. Full texture detail.": "\u041f\u0430\u043c\u044f\u0442\u0438 \u0445\u0432\u0430\u0442\u0430\u0435\u0442. \u041f\u043e\u043b\u043d\u0430\u044f \u0434\u0435\u0442\u0430\u043b\u0438\u0437\u0430\u0446\u0438\u044f \u0442\u0435\u043a\u0441\u0442\u0443\u0440.",

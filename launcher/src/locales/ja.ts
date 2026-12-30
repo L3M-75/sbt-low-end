@@ -309,6 +309,7 @@ export default {
   "Could not export the profile.": "プロファイルをエクスポートできませんでした。",
   "Could not open the profile.": "プロファイルを開けませんでした。",
   "Approx. VRAM fit": "VRAM 使用量の目安",
+  "Estimate vs usable budget, not card total: card {0} GB, budget ~{1} GB. The in-game overlay uses the runtime budget, so its numbers differ.": "カード総量ではなく使用可能予算に対する推定：カード {0} GB、予算 ~{1} GB。ゲーム内オーバーレイは実行時予算を使うため数値が異なります。",
   "About {0}-{1} GB of ~{2} GB": "\u7d04{2} GB\u306e\u3046\u3061\u7d04{0}-{1} GB",
   "Fits.": "\u5bb9\u91cf\u5185\u3067\u3059\u3002",
   "Fits. Full texture detail.": "\u5bb9\u91cf\u5185\u3067\u3059\u3002\u30c6\u30af\u30b9\u30c1\u30e3\u306f\u6700\u9ad8\u7cbe\u7d30\u3067\u3059\u3002",

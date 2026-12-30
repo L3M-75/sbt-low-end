@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.32
+
+- **Frame-cost accounting (owner idea, measured correctly)**: benchmark report adds a [Frame cost] section — ms per native/rendered frame, cost factor still needed to reach 30/60 native, halving arithmetic labeled not-a-claim, GPU-queue and CPU-layer cost shares when a diagnostic capture exists, and how to read utilization (high % with rising FPS is a win; lower % at same FPS is headroom for background apps). Goal is halving work per frame, not halving utilization %.
+- **Draw/density rung before more pixel cuts**: owner v0.1.31 video showed cutting internal resolution to 720p did not raise native FPS (~20-23, VRAM still over budget with shared spill), so the ladder now suggests the disclosed draw 40% / crowd+traffic density 20% rung (fewer distant objects/people/vehicles) before Ultra Performance. Suggestion only, undoable, nothing applied automatically.
+- **VRAM numbers explained**: benchmark report and the launcher fit meter now distinguish card total, usable/runtime budget, estimate range, and observed peak, so launcher and in-game overlay numbers no longer look contradictory.
+- **Mods packs on v0.1.32**: the four mods packs move to the v0.1.32 release (same verified archives/hashes), installing from inside the launcher as before.
+- Settings, saves, mods, shader cache, and game files are preserved. No quality setting lowered silently, no design change, ENG-0004 opt-in switches untouched. No FPS claim; owner same-route reports decide the next cut toward 60 native / 120 with frame generation.
+
 ## 0.1.31
 
 - **VRAM over-budget trim rung (owner video evidence)**: Trim to fit now offers output 1920x1080 before texture 2-levels-down or frame-generation off when the estimate is over budget and output is above 1080p, plus an Ultra Performance upscaler rung after Performance; both disclosed and undoable, nothing applied automatically. RTX 2060-class cards get an honest warning when output is above 1920x1080 (measured: VRAM over budget, shared-memory spill, low native frame rate).

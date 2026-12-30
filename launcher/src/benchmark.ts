@@ -452,7 +452,7 @@ export function buildBenchmarkReport(snapshot: BenchmarkSnapshot): string {
     if (!stable30) {
       const nativeEst = pacing.medianFps / mult
       lines.push('Next ladder rung (suggestion only, nothing applied; preset changes can be undone in Settings): first confirm warm cache and VRAM pressure above.')
-      if (nativeEst < 30) lines.push(`Native base estimate ${nativeEst.toFixed(1)} FPS is under 30: try Ultra Performance upscaling (disclosed trade-off: softer image) next at the same output resolution, then re-measure the same route with frame generation off.`)
+      if (nativeEst < 30) lines.push(`Native base estimate ${nativeEst.toFixed(1)} FPS is under 30: owner evidence shows cutting internal resolution alone may not raise native FPS when geometry/shader/residency cost dominates, so try the disclosed draw/density rung first (draw 40%, crowd/traffic density 20%; trade-off: fewer distant objects and people/vehicles), re-measure the same route with frame generation off, and only then Ultra Performance upscaling (disclosed trade-off: softer image).`)
       else lines.push(`Native base estimate ${nativeEst.toFixed(1)} FPS holds 30 but not stable-30 pacing: check hitch/cache verdicts above before lowering any quality setting.`)
       if (observed && hw?.vramBytes && observed.peakUsedMb > 0.92 * (hw.vramBytes / 2 ** 20)) {
         lines.push('Memory rung: VRAM peak is over 92% of the card; turning frame generation off frees roughly 0.3 GiB (disclosed trade-off: displayed frame rate halves) before any texture/draw cut.')
@@ -460,6 +460,29 @@ export function buildBenchmarkReport(snapshot: BenchmarkSnapshot): string {
     }
   } else {
     lines.push('Stable-30 verdict: unknown (no frame pacing measurement yet).')
+  }
+
+  // v0.1.32 frame-cost accounting: the goal is halving work per frame,
+  // not halving utilization %. Uncapped, utilization stays near 100% even
+  // as FPS rises; a win shows as higher FPS at the same %, or the same FPS
+  // at lower % (headroom for background apps).
+  lines.push('', '[Frame cost]')
+  if (pacing) {
+    const mult = fg === '2x' ? 2 : fg === '3x' ? 3 : fg === '4x' ? 4 : 1
+    const nativeMs = pacing.medianFrameMs * mult
+    const nativeFps = 1000 / nativeMs
+    lines.push(`Native frame cost: ${nativeMs.toFixed(2)} ms per rendered frame (median, ~${nativeFps.toFixed(1)} native FPS${mult > 1 ? ', displayed median divided by ' + fg + ' generation' : ''}).`)
+    lines.push(`Cost factor to 60 native: ${(nativeMs / (1000 / 60)).toFixed(2)}x less work per frame needed (60 native = 16.67 ms/frame); to 30 native: ${(nativeMs / (1000 / 30)).toFixed(2)}x.`)
+    lines.push(`Halving arithmetic (not a claim): halving total work per frame would give ~${(nativeMs / 2).toFixed(2)} ms/frame, about ${(nativeFps * 2).toFixed(0)} native FPS if every component halved and nothing else became the limit.`)
+    lines.push('Utilization reading: CPU/GPU % staying high while FPS rises is a win, not a failure; lower % at the same FPS is headroom. Judge cuts by ms per native frame and 1%/0.1% tails on the same route, not by utilization % alone.')
+    if (split && gpuMs != null) lines.push(`GPU queue cost share: ${gpuMs.toFixed(2)} of ${nativeMs.toFixed(2)} ms per native frame (${(100 * gpuMs / nativeMs).toFixed(0)}%).`)
+    if (split && split.layerCallsMs != null) lines.push(`CPU layer cost share: ${split.layerCallsMs.toFixed(2)} of ${nativeMs.toFixed(2)} ms per native frame (${(100 * split.layerCallsMs / nativeMs).toFixed(0)}%).`)
+  } else {
+    lines.push('Native frame cost: unknown (no frame pacing measurement yet).')
+  }
+  if (observed && hw?.vramBytes) {
+    const totalMb = Math.round(hw.vramBytes / 2 ** 20)
+    lines.push(`VRAM numbers explained: card total ${totalMb} MiB; runtime median budget ${observed.medianBudgetMb} MiB (the share the title may use before shared-memory spill); observed peak ${observed.peakUsedMb} MiB. The launcher fit meter shows an estimate range against its budget, the in-game overlay shows used against the runtime budget, so the two denominators differ and neither is the card total.`)
   }
 
   lines.push(
