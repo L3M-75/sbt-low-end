@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.34
+
+- **Streaming completion is the target (owner v0.1.33 A/B evidence)**: the experimental preset's deep quality cuts (Ultra Performance, quarter textures, 40% draw, 20% density) gave the same native FPS (~18-23 driving) with delayed blurry texture/road completion at speed, each ENG-0004 switch alone did not fix completion, and all three together were worse (more hitching, drawing delay, artifacts, unloaded road barriers) — they stay off by default and are never bundled. Revisiting a loaded area reached ~26-27 FPS but graphics stayed incomplete with degraded street/tree/car quality; the owner explicitly rejects trading quality for FPS, so success is faster completion at the same or better quality, not lower mips/draw. The experimental preset therefore restores Balanced upscaling, half textures, 50% draw and 30% density (disclosed, undoable) instead of trading image quality for no measured gain; 1920x1080 output, ultrawide off, Auto budgets and heavy-override reset stay.
+- **Streaming completion on by default, one risky toggle**: copy placement headroom is on by default (streamed copies admitted sooner at driving speed; turn off in Settings > Advanced > Performance only if the report shows shared-memory spill). Streaming translator priority stays the single clearly-labeled experimental toggle, off by default, because it may compete with game threads. One decisive drive judges completion at speed plus zero VRAM spill, not standing FPS; no toggle matrix.
+- **Benchmark streaming completion verdict**: the report now asks for completion-at-speed evidence in Manual notes and states the v0.1.33 owner evidence behind the change. No FPS claim.
+- **Mods packs on v0.1.34**: the four mods packs move to the v0.1.34 release (same verified archives/hashes), installing from inside the launcher as before.
+- Settings, saves, mods, shader cache, and game files are preserved. No quality setting lowered silently, no design change.
+
 ## 0.1.33
 
 - **Experimental Native 60 preset (disclosed, undoable, not a promise)**: Series S, 1920x1080 output, Ultra Performance upscaling (softer image), quarter textures, draw 40%, crowd/traffic density 20% (fewer distant objects/people/vehicles), 60 FPS cap, smart 2x frame generation. Biggest safe batch toward 60 native on RTX 2060-class cards; measure the same route with frame generation off for native FPS.

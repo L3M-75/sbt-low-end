@@ -308,6 +308,14 @@ export const settingCopy: Record<string, SettingCopy> = {
     label: 'Experimental: copy slab bins',
     description: 'Test alone on the same route and compare ms per native frame, tails and VRAM. Off by default; it lowered VRAM but worsened streaming tails when measured before.',
   },
+  expStreamPriority: {
+    label: 'Experimental: streaming translator priority',
+    description: 'Test alone on the same driving route: does the road/texture completion keep up at speed, and do ms per native frame and tails hold? Off by default.',
+  },
+  expCopyHeadroom: {
+    label: 'Copy placement headroom',
+    description: 'On by default for faster streamed-copy admission at driving speed; turn off only if the report shows shared-memory spill.',
+  },
   cardBudget: { label: 'VRAM limit', description: 'How much VRAM the game may use.' },
   streamBudget: {
     label: 'Texture streaming budget',

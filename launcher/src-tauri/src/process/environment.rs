@@ -479,6 +479,20 @@ fn build_for_adapter(
     if launch.exp_copy_slab_bins {
         child.env("LARP_COPY_SLAB_BINS", "1");
     }
+    // v0.1.34 streaming-completion A/B switches (owner evidence: delayed
+    // texture/road completion at driving speed, flat native FPS). Existing
+    // engine flags, opt-in only, one at a time; never preset-enabled.
+    if launch.exp_stream_priority {
+        // Translator threads at ABOVE_NORMAL within the streaming cap
+        // (thin.rs PriorityMode::AboveNormal) instead of demand-only boost.
+        child.env("LARP_THIN_PRIORITY", "above");
+    }
+    if launch.exp_copy_headroom {
+        // Smaller reserve beside copy placement than the 768 MiB upscaler
+        // default (cardmem.rs copy_placement_cap): streamed copies are
+        // admitted sooner; spill verdict in the report is the guard.
+        child.env("LARP_COPY_ADMIT_RESERVE_MB", "256");
+    }
     // Auto inherits both overrides, including a disabled HID reader. Native
     // wins over SDL in the runtime, so reset that preference when requesting
     // SDL. Auto mode still allows HID fallback if SDL cannot open the pad.

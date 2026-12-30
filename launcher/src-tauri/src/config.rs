@@ -118,6 +118,8 @@ pub struct LaunchOptions {
     pub exp_cbv_scratch_reuse: bool,
     pub exp_async_close: bool,
     pub exp_copy_slab_bins: bool,
+    pub exp_stream_priority: bool,
+    pub exp_copy_headroom: bool,
     #[serde(flatten, with = "ds_input")]
     pub ds_input: PlayStationInput,
     pub ds_triggers: bool,
@@ -147,6 +149,8 @@ impl LaunchOptions {
             exp_cbv_scratch_reuse: defaults.exp_cbv_scratch_reuse,
             exp_async_close: defaults.exp_async_close,
             exp_copy_slab_bins: defaults.exp_copy_slab_bins,
+            exp_stream_priority: defaults.exp_stream_priority,
+            exp_copy_headroom: defaults.exp_copy_headroom,
             ..self.clone()
         }
     }
@@ -167,6 +171,8 @@ impl LaunchOptions {
             exp_cbv_scratch_reuse: local.exp_cbv_scratch_reuse,
             exp_async_close: local.exp_async_close,
             exp_copy_slab_bins: local.exp_copy_slab_bins,
+            exp_stream_priority: local.exp_stream_priority,
+            exp_copy_headroom: local.exp_copy_headroom,
             ..self.clone()
         }
     }
@@ -206,6 +212,8 @@ impl Default for LaunchOptions {
             exp_cbv_scratch_reuse: false,
             exp_async_close: false,
             exp_copy_slab_bins: false,
+            exp_stream_priority: false,
+            exp_copy_headroom: true,
             ds_input: PlayStationInput::Auto,
             ds_triggers: true,
             ds_trigger_strength: "strong".into(),

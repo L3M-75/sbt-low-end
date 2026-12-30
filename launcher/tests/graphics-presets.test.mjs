@@ -76,7 +76,7 @@ test('all six S.B.T presets set console, resolution and personal-choice keys on 
       ['ultra-low', 'series-s', '1280x720', 'performance', '2 levels down', '50%', '40%', '30', 'off'],
       ['safe-2060', 'series-s', '1920x1080', 'performance', '1 level down', '50%', '50%', '60', '2x'],
       ['balanced-2060-super', 'series-s', '1920x1080', 'performance', '1 level down', '50%', '30%', '60', '2x'],
-      ['native-60-experimental', 'series-s', '1920x1080', 'ultra performance', '2 levels down', '40%', '20%', '60', '2x'],
+      ['native-60-experimental', 'series-s', '1920x1080', 'balanced', '1 level down', '50%', '30%', '60', '2x'],
       ['balanced-3060', 'series-s', '1920x1080', 'quality', 'full', '80%', '75%', '60', '2x'],
       ['balanced', 'series-x', 'default', 'quality', 'full', '80%', '75%', '60', '2x'],
       ['quality', 'series-x', 'default', 'ultra quality', 'full', '100%', '100%', 'default', '2x'],

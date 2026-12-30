@@ -268,6 +268,18 @@ export const launchFields: LaunchFieldMeta[] = [
     control: 'toggle',
   },
   {
+    key: 'expStreamPriority',
+    label: 'Experimental: streaming translator priority',
+    description: 'The one risky piece, off by default: raises translation priority so streamed roads/textures complete sooner at speed, but may compete with game threads. Only try it if the default drive still lags.',
+    control: 'toggle',
+  },
+  {
+    key: 'expCopyHeadroom',
+    label: 'Copy placement headroom',
+    description: 'On by default: leaves less VRAM reserved beside copy placement so streamed copies are admitted sooner at driving speed. Turn off only if the benchmark report shows shared-memory spill.',
+    control: 'toggle',
+  },
+  {
     key: 'lazyPipelines',
     label: 'Lazy Pipeline Compilation',
     description: 'Starts faster, but new areas stutter the first time.',
@@ -570,6 +582,8 @@ export const advancedEngineFields: string[] = [
   'expCbvScratchReuse',
   'expAsyncClose',
   'expCopySlabBins',
+  'expStreamPriority',
+  'expCopyHeadroom',
   'subrenderWorkers',
   'mipBias',
   'streamBudget',
