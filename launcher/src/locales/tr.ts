@@ -312,6 +312,7 @@ export default {
   "Could not export the profile.": "Profil dışa aktarılamadı.",
   "Could not open the profile.": "Profil açılamadı.",
   "Approx. VRAM fit": "Tahmini VRAM kullanımı",
+  "Estimate vs usable budget, not card total: card {0} GB, budget ~{1} GB. The in-game overlay uses the runtime budget, so its numbers differ.": "Kart toplamına değil kullanılabilir bütçeye göre tahmin: kart {0} GB, bütçe ~{1} GB. Oyun içi katman çalışma bütçesini kullanır, bu yüzden sayılar farklıdır.",
   "About {0}-{1} GB of ~{2} GB": "Yakla\u015f\u0131k {2} GB belle\u011fin {0}-{1} GB kadar\u0131",
   "Fits.": "Bellek yeterli.",
   "Fits. Full texture detail.": "Bellek yeterli. Doku ayr\u0131nt\u0131s\u0131 tam.",

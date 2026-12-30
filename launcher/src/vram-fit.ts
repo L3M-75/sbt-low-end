@@ -112,6 +112,7 @@ export function renderFitBar(fit: ConfigFit, open = false): string {
       ${reasons.map(text => `<p class="fit-reason">${text}</p>`).join('')}
       ${parts.map(part => `<button type="button" id="uses-${part.id}" data-use="${part.id}">
         <span>${tx(part.labelKey)}</span> <bdi>${tx('{0} GB', number(part.gb))}</bdi></button>`).join('')}
+      <p class="fit-history">${tx('Estimate vs usable budget, not card total: card {0} GB, budget ~{1} GB. The in-game overlay uses the runtime budget, so its numbers differ.', number(fit.total_vram_gb), number(fit.budget_gb))}</p>
       ${history ? `<p class="fit-history">${history}</p>` : ''}
     </div>
   </section>`

@@ -8,6 +8,17 @@ export interface ReleaseEntry {
 
 export const releaseHistory: ReleaseEntry[] = [
   {
+    version: '0.1.32',
+    en: [
+      'Benchmark report adds frame-cost accounting: ms per native frame, how much less work per frame 30/60 native still needs, and how to read CPU/GPU utilization honestly. The ladder now suggests a disclosed draw/density rung before more resolution cuts, and VRAM numbers (card total vs budget vs estimate vs peak) are explained in the report and fit meter.',
+      'Mods install from inside the launcher as before, same verified packs. No quality setting is lowered silently; every rung is disclosed and undoable.',
+    ],
+    ar: [
+      'تقرير القياس صار فيه حساب تكلفة الفريم: كم ملي ثانية للفريم الصافي، وكم لازم يخف الشغل لكل فريم عشان 30/60 صافي، وكيف تقرأ استهلاك المعالج والكرت بصدق. السلّم صار يقترح درجة رسم/كثافة مكشوفة قبل قصّ دقة زيادة، وأرقام VRAM (إجمالي الكرت مقابل الميزانية والتقدير والذروة) صارت موضحة في التقرير وعداد الملاءمة.',
+      'المودات تُثبّت من داخل المشغّل مثل قبل، بنفس الحزم المتحقق منها. ما ينقص أي إعداد جودة بصمت؛ كل درجة مكشوفة وقابلة للتراجع.',
+    ],
+  },
+  {
     version: '0.1.31',
     en: [
       'VRAM Trim to fit now offers 1920x1080 output before deeper texture or frame-generation cuts when a card is over budget, with undo; a warning appears for output above 1080p on RTX 2060-class cards. Benchmark report adds VRAM over-budget/shared-spill, low system RAM, output-resolution, and frame-tail verdicts with disclosed rungs.',

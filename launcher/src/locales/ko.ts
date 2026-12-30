@@ -312,6 +312,7 @@ export default {
   "Could not export the profile.": "프로필을 내보내지 못했습니다.",
   "Could not open the profile.": "프로필을 열지 못했습니다.",
   "Approx. VRAM fit": "예상 VRAM 사용량",
+  "Estimate vs usable budget, not card total: card {0} GB, budget ~{1} GB. The in-game overlay uses the runtime budget, so its numbers differ.": "카드 총량이 아닌 사용 가능 예산 대비 추정치: 카드 {0} GB, 예산 ~{1} GB. 인게임 오버레이는 런타임 예산을 써서 수치가 다릅니다.",
   "About {0}-{1} GB of ~{2} GB": "\uc57d {2} GB \uc911 \uc57d {0}-{1} GB",
   "Fits.": "\uba54\ubaa8\ub9ac\uac00 \ucda9\ubd84\ud569\ub2c8\ub2e4.",
   "Fits. Full texture detail.": "\uba54\ubaa8\ub9ac\uac00 \ucda9\ubd84\ud569\ub2c8\ub2e4. \ud14d\uc2a4\ucc98 \uc138\ubd80 \uc218\uc900\uc774 \ucd5c\ub300\uc785\ub2c8\ub2e4.",

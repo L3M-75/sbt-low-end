@@ -313,6 +313,7 @@ export default {
   "Could not export the profile.": "無法匯出設定檔。",
   "Could not open the profile.": "無法開啟設定檔。",
   "Approx. VRAM fit": "預估顯示記憶體用量",
+  "Estimate vs usable budget, not card total: card {0} GB, budget ~{1} GB. The in-game overlay uses the runtime budget, so its numbers differ.": "這是相對可用預算的估計，不是顯卡總量：顯卡 {0} GB，預算 ~{1} GB。遊戲內覆蓋層使用執行階段預算，因此數字不同。",
   "About {0}-{1} GB of ~{2} GB": "\u7d04 {2} GB \u4e2d\u4f7f\u7528\u7d04 {0}-{1} GB",
   "Fits.": "\u986f\u793a\u8a18\u61b6\u9ad4\u8db3\u5920\u3002",
   "Fits. Full texture detail.": "\u986f\u793a\u8a18\u61b6\u9ad4\u8db3\u5920\u3002\u53ef\u4fdd\u7559\u5b8c\u6574\u6750\u8cea\u7d30\u7bc0\u3002",

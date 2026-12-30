@@ -204,3 +204,13 @@ test('v0.1.31: VRAM trim resolution rung, 2060 output warning, memory/tail verdi
   assert.match(benchmark, /Output resolution verdict/)
   assert.match(benchmark, /Tail verdict/)
 })
+
+test('v0.1.32: frame-cost accounting, draw/density rung, VRAM number clarity', () => {
+  assert.match(benchmark, /\[Frame cost\]/)
+  assert.match(benchmark, /halving work per frame/)
+  assert.match(benchmark, /Cost factor to 60 native/)
+  assert.match(benchmark, /draw 40%, crowd\/traffic density 20%/)
+  assert.match(benchmark, /VRAM numbers explained/)
+  const fit = read('../src/vram-fit.ts')
+  assert.match(fit, /Estimate vs usable budget, not card total/)
+})

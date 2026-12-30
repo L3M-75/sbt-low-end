@@ -312,6 +312,7 @@ export default {
   "Could not export the profile.": "无法导出方案。",
   "Could not open the profile.": "无法打开方案。",
   "Approx. VRAM fit": "显存占用估算",
+  "Estimate vs usable budget, not card total: card {0} GB, budget ~{1} GB. The in-game overlay uses the runtime budget, so its numbers differ.": "这是相对可用预算的估计，不是显卡总量：显卡 {0} GB，预算 ~{1} GB。游戏内覆盖层使用运行时预算，因此数字不同。",
   "About {0}-{1} GB of ~{2} GB": "\u7ea6 {2} GB \u4e2d\u4f7f\u7528\u7ea6 {0}-{1} GB",
   "Fits.": "\u663e\u5b58\u5145\u8db3\u3002",
   "Fits. Full texture detail.": "\u663e\u5b58\u5145\u8db3\u3002\u53ef\u4fdd\u7559\u5b8c\u6574\u7eb9\u7406\u7ec6\u8282\u3002",
