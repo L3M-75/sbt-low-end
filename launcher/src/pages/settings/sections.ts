@@ -41,8 +41,8 @@ export const groups: Partial<Record<SettingsTab, Group[]>> = {
   ],
   advanced: [
     ['Rendering', ['dlssPreset', 'dlssInt8', 'frame_warp_reach', 'scaling_mode', 'taa', 'motion_blur_scale', 'motion_blur_limit']],
-    ['Performance', ['asyncCompute', 'subrenderWorkers', 'prepareMode', 'lazyPipelines', 'gpuCrashDiagnostics', 'expCbvScratchReuse', 'expAsyncClose', 'expCopySlabBins']],
     ['Memory', ['cardBudget', 'streamBudget', 'keptMipsMb', 'mipBias', 'dstorageCacheGb']],
+    ['Performance', ['asyncCompute', 'subrenderWorkers', 'prepareMode', 'lazyPipelines', 'gpuCrashDiagnostics', 'expCbvScratchReuse', 'expAsyncClose', 'expCopySlabBins', 'expStreamPriority', 'expCopyHeadroom']],
     ['Presentation', ['allowTearing', 'sync_interval']],
     ['Overrides', ['experimental', 'mfgUnlocker', 'shaderReplace', 'driverProfile']],
   ],

@@ -8,6 +8,17 @@ export interface ReleaseEntry {
 
 export const releaseHistory: ReleaseEntry[] = [
   {
+    version: '0.1.34',
+    en: [
+      'Streaming completion focus: owner A/B showed the experimental preset deep quality cuts gave the same native FPS with slower texture/road completion at driving speed, so Balanced upscaling, half textures, 50% draw and 30% density are restored (disclosed, undoable).',
+      'Copy placement headroom is on by default for faster streaming completion; one experimental streaming-priority toggle stays off by default in Settings > Advanced > Performance. One decisive drive judges completion at speed plus VRAM spill. Benchmark report adds a streaming completion verdict. Mods install from inside the launcher as before.',
+    ],
+    ar: [
+      'تركيز على اكتمال الستريمنق: تجربة المالك أظهرت أن قصّ الجودة العميق بالإعداد التجريبي أعطى نفس الفريمات الصافية مع اكتمال أبطأ للخامات والطرق أثناء القيادة، فأُرجعت ترقية Balanced وخامات نصف ورسم 50% وكثافة 30% (مكشوف وقابل للتراجع).',
+      'مساحة نسخ الستريمنق شغالة افتراضيًا لاكتمال أسرع؛ ومفتاح أولوية ستريمنق تجريبي واحد يبقى مطفأ افتراضيًا في الإعدادات > المتقدمة > الأداء. قيادة حاسمة وحدة تحكم على الاكتمال بالسرعة وتسريب VRAM. تقرير القياس صار فيه حكم اكتمال الستريمنق. المودات تُثبّت من داخل المشغّل مثل قبل.',
+    ],
+  },
+  {
     version: '0.1.33',
     en: [
       'Experimental Native 60 preset (disclosed and undoable, not a promise): 1920x1080, Ultra Performance upscaling, quarter textures, 40% draw, 20% density, smart 2x frame generation. Three experimental engine switches are separate opt-in A/B toggles, off by default; test one at a time on the same route.',

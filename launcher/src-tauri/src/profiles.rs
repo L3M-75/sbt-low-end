@@ -151,6 +151,8 @@ fn portable_launch(json: &str) -> Result<LaunchOptions> {
         "expCbvScratchReuse",
         "expAsyncClose",
         "expCopySlabBins",
+        "expStreamPriority",
+        "expCopyHeadroom",
     ] {
         fields.remove(local_key);
     }

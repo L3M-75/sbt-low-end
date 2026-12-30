@@ -67,6 +67,8 @@ export interface LaunchOptions {
   expCbvScratchReuse: boolean
   expAsyncClose: boolean
   expCopySlabBins: boolean
+  expStreamPriority: boolean
+  expCopyHeadroom: boolean
   dsInput: 'auto' | 'native' | 'sdl'
   dsTriggers: boolean
   dsTriggerStrength: string

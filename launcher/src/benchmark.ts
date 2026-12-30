@@ -493,6 +493,8 @@ export function buildBenchmarkReport(snapshot: BenchmarkSnapshot): string {
     launch.expCbvScratchReuse ? 'CBV scratch reuse' : null,
     launch.expAsyncClose ? 'async command-list close' : null,
     launch.expCopySlabBins ? 'copy slab bins' : null,
+    launch.expStreamPriority ? 'streaming translator priority' : null,
+    launch.expCopyHeadroom ? 'copy placement headroom (default on)' : null,
   ].filter(Boolean)
   lines.push(expOn.length
     ? `Experimental engine switches ON: ${expOn.join(', ')}.${expOn.length > 1 ? ' More than one is on, so this run cannot attribute any change; retest one at a time.' : ' Compare against the same route with it off.'}`
@@ -543,6 +545,7 @@ export function buildBenchmarkReport(snapshot: BenchmarkSnapshot): string {
     ? 'Ultrawide output verdict: ultrawide is ON; it can keep display-size output (e.g. 2560x1440) alive and push VRAM over budget with shared-memory spill even when internal resolution is low. The experimental Native 60 preset turns it off so 1920x1080 is the real output (undoable).'
     : 'Ultrawide output verdict: off; the configured output resolution is the real output.')
   lines.push('Single-thread verdict: record busiest-thread % in the manual notes below; if it sits at ~100% while total CPU is lower, one translation thread is the ceiling and background apps compete with it directly — tails (1%/0.1% lows, longest frame) are the judge, not average FPS.')
+  lines.push('Streaming completion verdict: judge this run at driving speed, not standing still — note in Manual notes whether roads, cars and textures completed before arrival or only caught up when slowing/stopping. Owner v0.1.33 evidence: preset quality cuts and each ENG-0004 switch alone left native FPS ~18-23 driving with delayed completion, so completion speed plus zero spill is the v0.1.34 target, not another quality cut. All three ENG-0004 switches together were WORSE on the owner card (more hitching, drawing delay, artifacts, unloaded road barriers); keep them off and never bundle them.')
   lines.push('A/B protocol: same route, warm cache, frame generation off for native ms/frame, then FSR 2x; change only one thing per run (preset, or one experimental switch) and copy this report each time.')
 
   lines.push(

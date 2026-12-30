@@ -218,7 +218,8 @@ test('v0.1.32: frame-cost accounting, draw/density rung, VRAM number clarity', (
 test('v0.1.33: experimental native-60 preset, ENG-0004 A/B switches, warm-cache/zero-spill proof', () => {
   const presets = read('../src/graphics-presets.ts')
   assert.match(presets, /native-60-experimental/)
-  assert.match(presets, /mode: 'ultra performance', texture: '2 levels down', draw: '40%', density: '20%'/)
+  assert.match(presets, /mode: 'balanced', texture: '1 level down', draw: '50%', density: '30%'/)
+  assert.match(presets, /gave the same native FPS with slower texture completion/)
   assert.match(presets, /Experimental, not a promise/)
   const env = read('../src-tauri/src/process/environment.rs')
   for (const name of ['LARP_CBV_SCRATCH_REUSE', 'LARP_ASYNC_CLOSE', 'LARP_COPY_SLAB_BINS']) {
@@ -245,4 +246,17 @@ test('v0.1.33: experimental native-60 preset, ENG-0004 A/B switches, warm-cache/
   assert.match(presets, /launch\.ultrawide = false/)
   assert.match(benchmark, /Ultrawide output verdict/)
   assert.match(benchmark, /Single-thread verdict/)
+})
+
+test('v0.1.34: streaming completion switches, restored preset quality, verdict', () => {
+  const env = read('../src-tauri/src/process/environment.rs')
+  assert.match(env, /child\.env\("LARP_THIN_PRIORITY", "above"\)/)
+  assert.match(env, /child\.env\("LARP_COPY_ADMIT_RESERVE_MB", "256"\)/)
+  const config = read('../src-tauri/src/config.rs')
+  assert.match(config, /exp_stream_priority: false/)
+  assert.match(config, /exp_copy_headroom: true/)
+  assert.match(benchmark, /Streaming completion verdict/)
+  const controls = read('../src/controls.ts')
+  assert.match(controls, /Experimental: streaming translator priority/)
+  assert.match(controls, /Copy placement headroom/)
 })
