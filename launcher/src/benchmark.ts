@@ -83,6 +83,18 @@ export function buildBenchmarkReport(snapshot: BenchmarkSnapshot): string {
         ? `Driver warning: NVIDIA ${match[1]} has known crashes with this compatibility layer family (AMER guidance); 616.92 or 617.42 are the recommended known-good drivers.`
         : 'Driver warning: none (no known-bad NVIDIA 621.x driver detected).'
     })(),
+    // Owner v0.1.36 startup crash (2027-01-01): 0xC0000005 on Play with
+    // NVIDIA 621.47 + MFG Unlocker on, stack through a game-folder proxy
+    // mod. Warning only; the one-change-at-a-time test order decides.
+    (() => {
+      const badDriver = /\b621\.\d+\b/.test(String(hw?.driverVersion ?? ''))
+      return badDriver && launch.useMfgUnlocker
+        ? 'Startup crash risk: NVIDIA 621.x driver + Unlock frame generation are both on (owner v0.1.36 Play crash combination). Test one change at a time: Unlock frame generation off first, then driver 617.42/616.92 if it still crashes.'
+        : 'Startup crash risk: 621.x + Unlock frame generation combination not detected.'
+    })(),
+    launch.disableNativeMods
+      ? 'Native mods off note: this only disables .dll/.asi mods in the mods folders; game-folder proxy mods (for example an Arabic/localization proxy) still load and are not covered by this switch.'
+      : 'Native mods off note: native mods are enabled.',
     hw?.logicalCores ? (hw.logicalCores >= 4
       ? 'CPU threads: 4 or more logical threads.'
       : 'CPU threads: below 4 logical threads; expect CPU-bound frame pacing.')

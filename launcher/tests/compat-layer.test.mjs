@@ -51,3 +51,15 @@ test('settings UI, benchmark stamp, diagnostics and docs name the bundle', () =>
   assert.match(read('../../apps/larp/src/main.rs'), /LARP_ENGINE/)
   assert.match(read('../../CREDITS.md'), /MorizBrasco\/amer/)
 })
+
+test('v0.1.37 report warns on 621.x + MFG unlocker startup-crash combination', () => {
+  const bench = read('../src/benchmark.ts')
+  assert.match(bench, /Startup crash risk: NVIDIA 621\.x driver \+ Unlock frame generation/)
+  assert.match(bench, /badDriver && launch\.useMfgUnlocker/)
+  assert.match(bench, /game-folder proxy mods .* still load/)
+  // tracing-core is a dependency at 0.1.36; the 0.1.37 version bump must
+  // never rewrite it (that broke the first v0.1.37 release build).
+  for (const lock of ['../../Cargo.lock', '../src-tauri/Cargo.lock']) {
+    assert.match(read(lock), /name = "tracing-core"\nversion = "0\.1\.36"/)
+  }
+})
