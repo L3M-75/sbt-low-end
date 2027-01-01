@@ -20,6 +20,12 @@ original S.B.T creation.
   the save-restore newer-progress warning). No Suspect or Darner code was
   copied; see `docs/suspect-comparison.md`.
   - Source: https://github.com/DKSus17/Suspect
+- **AMER** by Moriz Brasco and contributors (GPL-3.0) — v0.1.37 adopted
+  guidance/bundle ideas from AMER v7.0.3 (recording fast-path defaults,
+  long-session VRAM headroom theme, NVIDIA 621.x known-crash driver
+  warning). No AMER code, branding or assets were copied; see
+  `docs/compat-layer.md`.
+  - Source: https://github.com/MorizBrasco/amer
 - Other contributors and adapted components are credited in the source,
   `CHANGELOG.md`, third-party license files, and the upstream history.
 

@@ -82,6 +82,10 @@ const RUNTIME_ONLY: &[&str] = &[
     "LARP_ADAPTIVE_MIP_LIMITS",
     "LARP_TEXTURE_ALLOC_INFO_CACHE",
     "LARP_TEXTURE_AT_CACHE",
+    // v0.1.37 AMER-inspired bundle fast paths: recording-time descriptor
+    // mirroring / release handling only, never a pipeline description.
+    "LARP_OPT_VIEW_MIRROR",
+    "LARP_OPT_RELEASE_HELD",
     "LARP_TEXHEAP_FAST_SEARCH",
     "LARP_CARD_HEAP_MB",
     "LARP_GEOMETRY_CHUNK_MB",

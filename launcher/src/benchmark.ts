@@ -74,6 +74,15 @@ export function buildBenchmarkReport(snapshot: BenchmarkSnapshot): string {
       ? 'System RAM: 16 GiB or more.'
       : 'System RAM: below 16 GiB; shader preparation and streaming compete for memory, keep other apps closed.')
       : 'System RAM: unknown.',
+    // AMER v7.0.3 guidance (MorizBrasco/amer): NVIDIA 621.x drivers have
+    // known crashes in this layer family; 616.92 / 617.42 are the
+    // recommended known-good drivers. Warning only, nothing is changed.
+    (() => {
+      const match = String(hw?.driverVersion ?? '').match(/\b(621\.\d+)\b/)
+      return match
+        ? `Driver warning: NVIDIA ${match[1]} has known crashes with this compatibility layer family (AMER guidance); 616.92 or 617.42 are the recommended known-good drivers.`
+        : 'Driver warning: none (no known-bad NVIDIA 621.x driver detected).'
+    })(),
     hw?.logicalCores ? (hw.logicalCores >= 4
       ? 'CPU threads: 4 or more logical threads.'
       : 'CPU threads: below 4 logical threads; expect CPU-bound frame pacing.')

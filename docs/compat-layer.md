@@ -49,12 +49,15 @@ bundle of existing layer switches together for a single A/B test:
 | Memory/VRAM | `LARP_HEAP_COALESCE=1`, `LARP_COPY_SLAB_REUSE=1` | Coalesce heap writes; reuse freed copy-slab slots |
 | Storage/streaming | `LARP_DSTORAGE_STARVATION_GUARD=1`, `LARP_DSTORAGE_PRIORITY=match` | Guard reader starvation; DirectStorage workers match translator priority (new delta) |
 | Shaders | `LARP_DRIVER_CACHE_WARM=1`, `LARP_COMPILER_GUARD=1` | Force driver shader-cache warm at startup (new delta); guard driver compiler faults (AMD) |
+| Recording CPU (AMER-inspired) | `LARP_OPT_VIEW_MIRROR=1`, `LARP_OPT_RELEASE_HELD=1`, `LARP_TEXTURE_AT_CACHE=1` | Descriptor view-mirror + release-held fast paths and bounded texture-lookup cache: less recording-thread CPU (new deltas) |
+| VRAM long session (AMER-inspired) | `LARP_KEPT_MIPS_MB=256` | Cap kept unused mips at 256 MiB for VRAM headroom in long sessions; an explicit player kept-mips setting still wins (new delta) |
 
 Most of these are already default-on in the engine; the bundle sets them
 explicitly so an inherited kill-switch cannot silently disable part of the
 layer, and the launcher clears their inherited values when the switch is
 off. The honest new deltas are MMCSS, DirectStorage priority matching,
-forced driver-cache warm, and submit-ahead.
+forced driver-cache warm, submit-ahead, the AMER-inspired recording
+fast paths, and the 256 MiB kept-mip ceiling.
 
 **Deliberately not bundled:** the ENG-0004 switches (CBV scratch reuse,
 async command-list close, copy slab bins, streaming translator priority,
@@ -84,3 +87,37 @@ Deferred with reasons: shader-crash single-retry isolation, 3-long-frame
 stop bypass, in-memory shader retention at 16 GB RAM, MVFG, and a second
 engine — each needs its own design/measurement and bundling them here would
 risk stability. See `docs/suspect-comparison.md`.
+
+## AMER comparison (v7.0.3, MorizBrasco/amer, GPL-3.0)
+
+Inspected 2027-01-01: AMER v7.0.3 (2026-12-31) is a 4 GB VRAM stability/
+recovery hotfix on top of v7.0.2 (VRAM handling, pause-map smoothness,
+DLSS Multi-Frame Generation, 4 GB mode, Export/Import settings, full
+DualSense in Native PC), v7.0.1 (long-session VRAM/gameplay smoothness,
+extra crash protection, smarter system warnings) and v7.0.0 (Native PC
+engine, synced F9/F10, keybind editor, frame generation in both
+engines). Ideas adopted into this bundle, credited, no AMER code,
+branding or assets copied: the recording fast paths AMER runs by
+default (`OPT_VIEW_MIRROR`, `OPT_RELEASE_HELD` — already present in
+S.B.T's engine as opt-ins), the bounded texture-lookup cache, a
+kept-mip VRAM ceiling for long-session headroom (AMER's VRAM theme,
+adapted to S.B.T's 8 GiB floor instead of its 4 GB quality preset),
+and the NVIDIA 621.x known-crash driver warning in the benchmark
+report (616.92 / 617.42 recommended; warning only).
+
+Already in S.B.T, so nothing to add: 1-click pagefile fix, NVIDIA
+shader-heap profile, high-performance GPU preference, settings
+export/import via profiles, DualSense controls, keybind editor,
+frame generation (incl. FSR/XeSS on RTX 20), crowd/traffic density,
+FPS cap, shader preparation, crash diagnostics, rollback updates.
+
+Not added, with reasons: a second Native PC/Classic engine and DLSS
+MVFG (separate projects; bundling risks stability), F9/F10 redesign
+(owner rule: untouched), 4 GB quality-cut preset (below S.B.T's
+8 GiB floor; no quality cut in this bundle), tiered WDDM residency
+priority (S.B.T resources are placed; `SetResidencyPriority` on placed
+resources is forbidden and triggers 0x887A0001 — see `mips.rs`),
+committed-RT placed test, NVAPI CVV, descriptor stripes, fast heap
+tables, copy memo, memory orphans and ownerless-view cap (engine
+ports from AMER's tree; each needs its own design and on-device
+measurement before it can ship, even experimental).

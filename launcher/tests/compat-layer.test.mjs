@@ -22,7 +22,8 @@ test('bundle applies curated layer switches and never bundles ENG-0004', () => {
     'LARP_COALESCE_SENDS', 'LARP_COALESCE_LIST_BARRIERS', 'LARP_COALESCE_MIXED_BARRIERS',
     'LARP_HEAP_COALESCE', 'LARP_COPY_SLAB_REUSE', 'LARP_DSTORAGE_STARVATION_GUARD',
     'LARP_DSTORAGE_PRIORITY', 'LARP_DRIVER_CACHE_WARM', 'LARP_SUBMIT_AHEAD',
-    'LARP_COMPILER_GUARD',
+    'LARP_COMPILER_GUARD', 'LARP_OPT_VIEW_MIRROR', 'LARP_OPT_RELEASE_HELD',
+    'LARP_TEXTURE_AT_CACHE', 'LARP_KEPT_MIPS_MB',
   ]) assert.ok(bundle.includes(key), key)
   for (const risky of [
     'LARP_CBV_SCRATCH_REUSE', 'LARP_ASYNC_CLOSE', 'LARP_COPY_SLAB_BINS',
@@ -40,4 +41,7 @@ test('settings UI, benchmark stamp, diagnostics and docs name the bundle', () =>
   const doc = read('../../docs/compat-layer.md')
   assert.match(doc, /experimental prerelease/)
   assert.match(doc, /How to test/)
+  assert.match(doc, /AMER/)
+  assert.match(read('../src/benchmark.ts'), /621/)
+  assert.match(read('../../CREDITS.md'), /MorizBrasco\/amer/)
 })

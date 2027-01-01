@@ -143,6 +143,9 @@ pub(super) const MANAGED_LARP_ENV_KEYS: &[&str] = &[
     "LARP_DRIVER_CACHE_WARM",
     "LARP_SUBMIT_AHEAD",
     "LARP_COMPILER_GUARD",
+    "LARP_OPT_VIEW_MIRROR",
+    "LARP_OPT_RELEASE_HELD",
+    "LARP_TEXTURE_AT_CACHE",
 ];
 
 /// v0.1.37 experimental complete compatibility layer bundle: curated
@@ -154,6 +157,11 @@ pub(super) const MANAGED_LARP_ENV_KEYS: &[&str] = &[
 /// The ENG-0004 switches (CBV scratch reuse, async close, copy slab bins,
 /// streaming priority, copy headroom) are deliberately NOT bundled: owner
 /// A/B showed them together worse, so they stay individual opt-ins.
+/// AMER-inspired additions (MorizBrasco/amer v7.0.3, GPL-3.0; ideas only,
+/// no code copied): descriptor view-mirror and release-held fast paths and
+/// the bounded texture-lookup cache cut recording CPU, and a 256 MiB
+/// kept-mip ceiling leaves long-session VRAM headroom (an explicit player
+/// kept-mips setting still wins, it is applied after the bundle).
 pub(super) const COMPAT_LAYER_ENV: &[(&str, &str)] = &[
     ("LARP_BG_ECORES", "1"),
     ("LARP_AUDIO_ASYNC", "1"),
@@ -169,6 +177,10 @@ pub(super) const COMPAT_LAYER_ENV: &[(&str, &str)] = &[
     ("LARP_DRIVER_CACHE_WARM", "1"),
     ("LARP_SUBMIT_AHEAD", "1"),
     ("LARP_COMPILER_GUARD", "1"),
+    ("LARP_OPT_VIEW_MIRROR", "1"),
+    ("LARP_OPT_RELEASE_HELD", "1"),
+    ("LARP_TEXTURE_AT_CACHE", "1"),
+    ("LARP_KEPT_MIPS_MB", "256"),
 ];
 
 /// A `LARP_*` variable (its name in upper case) the launcher owns: cleared before each launch
