@@ -513,8 +513,8 @@ export function buildBenchmarkReport(snapshot: BenchmarkSnapshot): string {
     launch.expCopyHeadroom ? 'copy placement headroom (opt-in, 512 MiB reserve)' : null,
   ].filter(Boolean)
   lines.push(launch.expCompatLayer
-    ? 'Compatibility layer bundle: ON (v0.1.37 experimental master switch). Compare against the same route with it OFF; keep only if ms/native-frame and 1% low improve, streaming completes at speed, and zero-spill holds. Turn it off in Settings > Advanced > Performance to return to stable behavior.'
-    : 'Compatibility layer bundle: OFF (stable behavior). Turn on Experimental: complete compatibility layer in Settings > Advanced > Performance for the v0.1.37 A/B run.')
+    ? 'Compatibility layer bundle: ON (v0.1.37 experimental master switch, Engine B second engine: direct upload/memory path, isolated engine-b cache/saves). Compare against the same route with it OFF (stable engine); keep only if ms/native-frame and 1% low improve, streaming completes at speed, zero-spill holds and there is no crash. Report any crash with this report; turn it off in Settings > Advanced > Performance to return to the stable engine instantly.'
+    : 'Compatibility layer bundle: OFF (stable engine). Turn on Experimental: complete compatibility layer in Settings > Advanced > Performance for the v0.1.37 Engine B A/B run.')
   lines.push(expOn.length
     ? `Experimental engine switches ON: ${expOn.join(', ')}.${expOn.length > 1 ? ' More than one is on, so this run cannot attribute any change; retest one at a time.' : ' Compare against the same route with it off.'}`
     : 'Experimental engine switches: all off (baseline). Enable only one at a time in Settings > Advanced > Performance for an A/B run.')

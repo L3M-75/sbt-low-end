@@ -282,7 +282,7 @@ export const launchFields: LaunchFieldMeta[] = [
   {
     key: 'expCompatLayer',
     label: 'Experimental: complete compatibility layer',
-    description: 'Master switch, off by default. Turns on the curated compatibility bundle (CPU placement, audio priority, barrier/submit coalescing, copy-slab reuse, DirectStorage guard, driver-cache warm) for one A/B test. The risky ENG-0004 switches stay separate and off. Turn it off to return to stable behavior.',
+    description: 'Master switch, off by default. Turns on the curated compatibility bundle plus Engine B, the experimental second engine (direct upload/memory path, isolated cache and saves; may crash on some drivers) for one A/B test. The risky ENG-0004 switches stay separate and off. Turn it off to return to the stable engine instantly.',
     control: 'toggle',
   },
   {

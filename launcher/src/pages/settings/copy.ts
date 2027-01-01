@@ -318,7 +318,7 @@ export const settingCopy: Record<string, SettingCopy> = {
   },
   expCompatLayer: {
     label: 'Experimental: complete compatibility layer',
-    description: 'One master switch for the v0.1.37 experimental compatibility bundle. Off = stable v0.1.36 behavior. On = curated layer switches together for a same-route A/B; compare ms per native frame, 1% low, streaming completion and zero VRAM spill, then keep it only if it wins. Risky ENG-0004 switches are not bundled.',
+    description: 'One master switch for the v0.1.37 experimental compatibility bundle and Engine B second engine (direct upload/memory path, isolated engine-b cache/settings/saves; may crash on some drivers). Off = stable engine. On = same-route A/B; compare ms per native frame, 1% low, streaming completion, zero VRAM spill and crashes, then keep it only if it wins. Risky ENG-0004 switches are not bundled.',
   },
   cardBudget: { label: 'VRAM limit', description: 'How much VRAM the game may use.' },
   streamBudget: {

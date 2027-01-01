@@ -304,7 +304,9 @@ fn report(
             "keptMipsMb": opt.kept_mips_mb, "subrenderWorkers": opt.subrender_workers,
             "expCbvScratchReuse": opt.exp_cbv_scratch_reuse, "expAsyncClose": opt.exp_async_close,
             "expCopySlabBins": opt.exp_copy_slab_bins, "expStreamPriority": opt.exp_stream_priority,
-            "expCopyHeadroom": opt.exp_copy_headroom, "expCompatLayer": opt.exp_compat_layer, "lazyPipelines": opt.lazy_pipelines,
+            "expCopyHeadroom": opt.exp_copy_headroom, "expCompatLayer": opt.exp_compat_layer,
+            "engine": if opt.exp_compat_layer { "engine-b" } else { "stable" },
+            "lazyPipelines": opt.lazy_pipelines,
             "gpuCrashDiagnostics": opt.gpu_crash_diagnostics,
         });
         let _ = writeln!(text, "Current launch settings: {launch}");

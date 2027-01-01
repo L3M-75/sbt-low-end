@@ -181,6 +181,9 @@ const RUNTIME_ONLY: &[&str] = &[
     "LARP_KEEP_DRAWN_PIPELINES",
     "LARP_KEEP_WORLD_LOAD",
     "LARP_KEPT_MIPS_MB",
+    // Engine B direct upload/memory path: runtime placement only, the
+    // translated shaders and pipeline descriptions are unchanged.
+    "LARP_ENGINE", "LARP_OBJECT_DIRECT", "LARP_HEAP_DIRECT", "LARP_FED_DIRECT",
     "LARP_QUAD_PREWARM",
     "LARP_QUAD_VARIANT_WAIT",
     "LARP_PIPELINE_WAIT_MS",

@@ -24,7 +24,9 @@ test('bundle applies curated layer switches and never bundles ENG-0004', () => {
     'LARP_DSTORAGE_PRIORITY', 'LARP_DRIVER_CACHE_WARM', 'LARP_SUBMIT_AHEAD',
     'LARP_COMPILER_GUARD', 'LARP_OPT_VIEW_MIRROR', 'LARP_OPT_RELEASE_HELD',
     'LARP_TEXTURE_AT_CACHE', 'LARP_KEPT_MIPS_MB',
+    'LARP_ENGINE', 'LARP_OBJECT_DIRECT', 'LARP_HEAP_DIRECT', 'LARP_FED_DIRECT',
   ]) assert.ok(bundle.includes(key), key)
+  assert.match(bundle, /\("LARP_ENGINE", "engine-b"\)/)
   for (const risky of [
     'LARP_CBV_SCRATCH_REUSE', 'LARP_ASYNC_CLOSE', 'LARP_COPY_SLAB_BINS',
     'LARP_THIN_PRIORITY', 'LARP_COPY_ADMIT_RESERVE_MB',
@@ -43,5 +45,9 @@ test('settings UI, benchmark stamp, diagnostics and docs name the bundle', () =>
   assert.match(doc, /How to test/)
   assert.match(doc, /AMER/)
   assert.match(read('../src/benchmark.ts'), /621/)
+  assert.match(read('../src/benchmark.ts'), /Engine B second engine/)
+  assert.match(read('../src-tauri/src/process/environment.rs'), /join\("engine-b"\)/)
+  assert.match(read('../src-tauri/src/diagnostics.rs'), /"engine": if opt\.exp_compat_layer/)
+  assert.match(read('../../apps/larp/src/main.rs'), /LARP_ENGINE/)
   assert.match(read('../../CREDITS.md'), /MorizBrasco\/amer/)
 })

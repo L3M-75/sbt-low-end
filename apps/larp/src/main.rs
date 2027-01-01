@@ -321,6 +321,13 @@ fn main() -> Result<()> {
         build = std::hint::black_box(BUILD_ID),
         "S.B.T build"
     );
+    // Crash diagnostics: name the engine path this process runs, so a
+    // report can attribute a crash to the stable engine or to the
+    // experimental second engine (Engine B, direct upload/memory path).
+    tracing::info!(
+        engine = std::env::var("LARP_ENGINE").unwrap_or_else(|_| "stable".to_string()),
+        "S.B.T engine"
+    );
     larp_tracy::thread_name("larp-main");
     larp_tracy::wait_for_profiler();
     let cli = Cli::try_parse().unwrap_or_else(|error| {

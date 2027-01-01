@@ -51,6 +51,7 @@ bundle of existing layer switches together for a single A/B test:
 | Shaders | `LARP_DRIVER_CACHE_WARM=1`, `LARP_COMPILER_GUARD=1` | Force driver shader-cache warm at startup (new delta); guard driver compiler faults (AMD) |
 | Recording CPU (AMER-inspired) | `LARP_OPT_VIEW_MIRROR=1`, `LARP_OPT_RELEASE_HELD=1`, `LARP_TEXTURE_AT_CACHE=1` | Descriptor view-mirror + release-held fast paths and bounded texture-lookup cache: less recording-thread CPU (new deltas) |
 | VRAM long session (AMER-inspired) | `LARP_KEPT_MIPS_MB=256` | Cap kept unused mips at 256 MiB for VRAM headroom in long sessions; an explicit player kept-mips setting still wins (new delta) |
+| Second engine (Engine B) | `LARP_ENGINE=engine-b`, `LARP_OBJECT_DIRECT=1`, `LARP_HEAP_DIRECT=1`, `LARP_FED_DIRECT=1` | Alternate direct upload/memory engine path (below), isolated `engine-b` cache/data directories |
 
 Most of these are already default-on in the engine; the bundle sets them
 explicitly so an inherited kill-switch cannot silently disable part of the
@@ -84,9 +85,37 @@ files, no protection bypass, GPL credits kept.
    the next update.
 
 Deferred with reasons: shader-crash single-retry isolation, 3-long-frame
-stop bypass, in-memory shader retention at 16 GB RAM, MVFG, and a second
-engine — each needs its own design/measurement and bundling them here would
-risk stability. See `docs/suspect-comparison.md`.
+stop bypass, in-memory shader retention at 16 GB RAM, and MVFG — each
+needs its own design/measurement. See `docs/suspect-comparison.md`.
+
+## Second engine (Engine B) — owner-directed
+
+AMER (Native PC/Classic/No-RT) and Suspect (Native/Classic) ship two
+engines with separate files, caches, settings and saves. At the owner's
+direction the v0.1.37 bundle now carries S.B.T's second engine, **Engine
+B**, inside the same master switch: switch off = stable engine, switch
+on = Engine B, instantly reversible.
+
+What Engine B actually is, honestly: the **same S.B.T binary** running its
+alternate **direct upload/memory engine path** — buffer objects, the fed
+heap and fed slabs are written in place in CPU-mapped card memory
+(`LARP_OBJECT_DIRECT`, `LARP_HEAP_DIRECT`, `LARP_FED_DIRECT`, existing
+opt-in engine paths) instead of going through queued copy-queue uploads.
+That can cut recording/upload CPU and copy-queue latency; it can also
+crash on some drivers, which is exactly what this experimental A/B is
+for. It is **not** AMER Native, Suspect Native or Darner code, and no
+code, branding or assets were copied (GPL ideas credited in CREDITS.md).
+
+Isolation, like the dual-engine launchers: Engine B uses
+`<cache>/engine-b` and `<data>/engine-b`, so its shader cache, settings
+and saves never mix with the stable engine's. First Engine B run
+therefore prepares shaders into its own cache and starts from its own
+settings/saves; turning the switch off returns to the stable engine with
+its cache and saves untouched. The engine logs `S.B.T engine` with
+`engine=engine-b` or `engine=stable`, diagnostics record `"engine"`, and
+the benchmark report stamps Engine B ON/OFF, so any crash report names
+the engine that crashed. Report crashes with the copied benchmark report
+and the driver version; they go first into the next update.
 
 ## AMER comparison (v7.0.3, MorizBrasco/amer, GPL-3.0)
 
@@ -111,8 +140,9 @@ export/import via profiles, DualSense controls, keybind editor,
 frame generation (incl. FSR/XeSS on RTX 20), crowd/traffic density,
 FPS cap, shader preparation, crash diagnostics, rollback updates.
 
-Not added, with reasons: a second Native PC/Classic engine and DLSS
-MVFG (separate projects; bundling risks stability), F9/F10 redesign
+Not added, with reasons: AMER's Native PC engine binary itself and DLSS
+MVFG (separate projects; S.B.T's Engine B above is its own direct
+upload/memory path, not AMER code), F9/F10 redesign
 (owner rule: untouched), 4 GB quality-cut preset (below S.B.T's
 8 GiB floor; no quality cut in this bundle), tiered WDDM residency
 priority (S.B.T resources are placed; `SetResidencyPriority` on placed

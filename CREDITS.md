@@ -23,8 +23,10 @@ original S.B.T creation.
 - **AMER** by Moriz Brasco and contributors (GPL-3.0) — v0.1.37 adopted
   guidance/bundle ideas from AMER v7.0.3 (recording fast-path defaults,
   long-session VRAM headroom theme, NVIDIA 621.x known-crash driver
-  warning). No AMER code, branding or assets were copied; see
-  `docs/compat-layer.md`.
+  warning) and, with Suspect, the dual-engine concept behind Engine B
+  (S.B.T's own direct upload/memory path with isolated cache/saves; not
+  AMER Native or Darner code). No AMER code, branding or assets were
+  copied; see `docs/compat-layer.md`.
   - Source: https://github.com/MorizBrasco/amer
 - Other contributors and adapted components are credited in the source,
   `CHANGELOG.md`, third-party license files, and the upstream history.

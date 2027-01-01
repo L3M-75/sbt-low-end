@@ -146,6 +146,10 @@ pub(super) const MANAGED_LARP_ENV_KEYS: &[&str] = &[
     "LARP_OPT_VIEW_MIRROR",
     "LARP_OPT_RELEASE_HELD",
     "LARP_TEXTURE_AT_CACHE",
+    "LARP_ENGINE",
+    "LARP_OBJECT_DIRECT",
+    "LARP_HEAP_DIRECT",
+    "LARP_FED_DIRECT",
 ];
 
 /// v0.1.37 experimental complete compatibility layer bundle: curated
@@ -162,6 +166,17 @@ pub(super) const MANAGED_LARP_ENV_KEYS: &[&str] = &[
 /// the bounded texture-lookup cache cut recording CPU, and a 256 MiB
 /// kept-mip ceiling leaves long-session VRAM headroom (an explicit player
 /// kept-mips setting still wins, it is applied after the bundle).
+/// Second engine ("Engine B", owner-directed after AMER/Suspect dual-engine
+/// comparison): the same S.B.T binary on its alternate direct
+/// upload/memory engine path -- buffer objects, fed heap and fed slabs
+/// written in place in CPU-mapped card memory instead of queued copy-queue
+/// uploads. It is not AMER Native or Suspect Native/Darner code. Engine B
+/// runs with isolated cache/data directories (see build_for_adapter), so
+/// its shader cache, settings and saves never mix with the stable engine;
+/// turning the master switch off returns to the stable engine instantly.
+/// Direct mapped-card-memory writes may crash on some drivers; that risk
+/// is the point of the experimental A/B and crash reports record the
+/// engine via LARP_ENGINE.
 pub(super) const COMPAT_LAYER_ENV: &[(&str, &str)] = &[
     ("LARP_BG_ECORES", "1"),
     ("LARP_AUDIO_ASYNC", "1"),
@@ -181,6 +196,10 @@ pub(super) const COMPAT_LAYER_ENV: &[(&str, &str)] = &[
     ("LARP_OPT_RELEASE_HELD", "1"),
     ("LARP_TEXTURE_AT_CACHE", "1"),
     ("LARP_KEPT_MIPS_MB", "256"),
+    ("LARP_ENGINE", "engine-b"),
+    ("LARP_OBJECT_DIRECT", "1"),
+    ("LARP_HEAP_DIRECT", "1"),
+    ("LARP_FED_DIRECT", "1"),
 ];
 
 /// A `LARP_*` variable (its name in upper case) the launcher owns: cleared before each launch
@@ -319,9 +338,34 @@ fn build_for_adapter(
     config::validate_path("cacheDir", &paths.cache_dir)?;
     config::validate_path("shaderReplace", &paths.shader_replace)?;
 
+    // Engine B (experimental bundle on) is isolated like AMER/Suspect's
+    // second engine: its own cache and data (settings/saves) directories,
+    // so a crashy experimental run cannot poison the stable engine's
+    // shader cache or saves. Off = the stable directories, unchanged.
+    let engine_b = config.launch.exp_compat_layer;
+    let cache_dir = if engine_b {
+        paths.cache_dir.join("engine-b")
+    } else {
+        paths.cache_dir.clone()
+    };
+    let data_dir = if engine_b && paths.data_dir.is_absolute() {
+        paths.data_dir.join("engine-b")
+    } else {
+        paths.data_dir.clone()
+    };
+    if engine_b && write {
+        fs::create_dir_all(&cache_dir).with_context(|| {
+            format!("Creating the Engine B cache directory: {}", cache_dir.display())
+        })?;
+        if data_dir.is_absolute() {
+            fs::create_dir_all(&data_dir).with_context(|| {
+                format!("Creating the Engine B data directory: {}", data_dir.display())
+            })?;
+        }
+    }
     // Both run and prepare-shaders open this subdirectory. A valid cache
     // root can still contain a file or an inaccessible folder named shaders.
-    let shaders = config::writable_dir(&paths.cache_dir.join("shaders"))?;
+    let shaders = config::writable_dir(&cache_dir.join("shaders"))?;
     if write {
         fs::create_dir_all(&shaders).with_context(|| {
             format!("Creating the shader cache directory: {}", shaders.display())
@@ -329,7 +373,7 @@ fn build_for_adapter(
     }
     child
         .env("LARP_GAME_DIR", &paths.game_dir)
-        .env("LARP_CACHE_DIR", &paths.cache_dir);
+        .env("LARP_CACHE_DIR", &cache_dir);
     let shader_replace = crate::pcsetup::resolve_shader_replace_dir(config, root);
     let Some(dir) = shader_replace else {
         #[cfg(target_os = "linux")]
@@ -346,8 +390,8 @@ fn build_for_adapter(
     let launch = &config.launch;
     if kind == Kind::Shaders {
         // Match the screen effects selected during play without requiring a writable profile.
-        if paths.data_dir.is_absolute() {
-            child.env("LARP_DATA_DIR", &paths.data_dir);
+        if data_dir.is_absolute() {
+            child.env("LARP_DATA_DIR", &data_dir);
         }
         // shader_cache::pipeline_host bypasses the offline hardware host for WARP.
         // Keep software validation independent of gameplay's plugin settings.
@@ -368,7 +412,7 @@ fn build_for_adapter(
             config::validate_path("bindings", &paths.bindings)
                 .context("Key bindings file (Settings → Launcher → Folders → Key bindings file)")?;
         }
-        let data = config::data_dir(&paths.data_dir)?;
+        let data = config::data_dir(&data_dir)?;
         child.env("LARP_DATA_DIR", data);
         let bindings_file = if saved_bindings {
             Some(paths.bindings.clone())
@@ -448,8 +492,8 @@ fn build_for_adapter(
     if let Some(dir) = streamline_dir {
         child.env("LARP_STREAMLINE_DIR", dir);
     }
-    let saved_settings = if paths.data_dir.is_absolute() {
-        settings::load(&paths.data_dir).unwrap_or_default()
+    let saved_settings = if data_dir.is_absolute() {
+        settings::load(&data_dir).unwrap_or_default()
     } else {
         Values::new()
     };
