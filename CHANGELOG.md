@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.36
+
+- **Suspect v3.3.0 comparison batch (guidance only, ideas credited)**: deep comparison in `docs/suspect-comparison.md`. S.B.T already had prepare-shaders, launcher keybinds, save import/backup/restore, DLSS model choices, FSR/XeSS frame generation for RTX 20, crash diagnostics, rollback updates, and per-author mods; the separable gaps are adopted here and the engine-level items (shader-crash single-retry isolation, 3-long-frame stop bypass, in-memory shader retention, MVFG, dual engine) are deferred with reasons. No Suspect/Darner code copied; GPL credits in CREDITS.md.
+- **VSync + frame-generation real-frame guidance**: Settings now states how many real frames generation is built from under the current cap (cap divided by multiplier, or refresh-rate wording with no cap) and warns under 20 real frames, where generated frames come out broken. The benchmark report adds the same base verdict and VSync note. Guidance only; no setting, preset, or default changed.
+- **DLSS model K A/B hint (RTX 40)**: with model M/L at Quality/Balanced on Ada, Settings suggests lighter model K as a same-route A/B (may be softer in motion). Default unchanged without on-device measurement.
+- **Save-restore newer-progress warning**: restoring a backup made before the newest current save now warns in the confirm dialog (current saves are still backed up first, undo unchanged).
+- **60-native measurement/bottleneck protocol**: benchmark report `[60 native plan]` now carries the full owner test sequence (Run 0 baseline with warm cache >=90% gate, leak/spill-zero gate, real 1080p vs 1440p same-scene A/B, one rung at a time chosen by GPU/CPU/spill shares, keep only rungs that cut ms/native-frame, revert the rest, frame generation last from a stable >=20/ideally 30 real base); same plan documented in PERFORMANCE.md. Guidance only, no FPS claim.
+- **Mods packs on v0.1.36**: the four mods packs move to the v0.1.36 release (same verified archives/hashes), installing from inside the launcher as before.
+- Settings, saves, mods, shader cache, and game files are preserved. F9/F10 untouched. No FPS claim.
+
 ## 0.1.35
 
 - **Crash fix**: copy placement headroom (default-on in v0.1.34 at a 256 MiB VRAM reserve) is now off by default, and saved-on configs are clamped to a safer 512 MiB reserve, reducing shared-memory spill/crash risk on weak cards. The toggle remains in Settings > Advanced > Performance for A/B testing only with zero spill.

@@ -635,6 +635,7 @@ test('renderInspectorNotes shows frame generation warnings and runtime callouts 
     neuralRenderingWarning: () => '<div class="experimental-warning">openNR paused</div>',
     runtimeNote: () => '<div class="quick-runtime">Installing Streamline</div>',
     renderDlssRuntimeCallouts: () => '<div class="callout">Install XeSS</div>',
+    renderFgGuidanceCallouts: () => '<div class="callout">Real frames</div>',
   }
   runInNewContext(launcherScript(fn.getText()), s)
   const host = { querySelector: () => null }
@@ -642,6 +643,7 @@ test('renderInspectorNotes shows frame generation warnings and runtime callouts 
   assert.match(graphics, /openNR paused/)
   assert.match(graphics, /Installing Streamline/)
   assert.match(graphics, /Install XeSS/)
+  assert.match(graphics, /Real frames/)
   s.settingsTab = 'advanced'
   assert.equal(s.renderInspectorNotes(false, host), '<div class="experimental-warning">openNR paused</div>')
   s.settingsTab = 'display'

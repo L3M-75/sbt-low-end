@@ -32,9 +32,15 @@ export function confirmSaveImport(preview: ImportPreview): Promise<boolean> {
       : `<p>${tx('No current slots will be replaced.')}</p>`}`, t('Import'))
 }
 
-export function confirmSaveRestore(backup: SaveBackup): Promise<boolean> {
+export function confirmSaveRestore(backup: SaveBackup, currentNewest?: number | null): Promise<boolean> {
+  // Suspect-style warning (idea only): restoring a backup made before the
+  // newest current save replaces newer progress. The backup date is when
+  // the copy was made, so this is a warning, not proof of lost progress;
+  // current saves are still backed up first either way.
+  const older = !!(currentNewest && backup.created && backup.created < currentNewest)
   return confirmChange(t('Restore this backup?'), `
     <p>${esc(saveDate(backup.created))} · ${esc(slotCount(backup.slots))}</p>
     <p class="save-path"><bdi dir="ltr">${esc(backup.id)}</bdi></p>
+    ${older ? `<p class="save-warning">${tx('This backup was made before your newest save ({0}). Restoring it replaces that newer progress.', saveDate(currentNewest))}</p>` : ''}
     <p>${tx('This replaces all current saves with the contents of this backup.')}</p>`, t('Restore backup'))
 }

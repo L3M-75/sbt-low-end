@@ -115,6 +115,37 @@ same save/route that previously crashed or stuttered. A result only counts as
 better if frame time, 1% low, hitches, VRAM pressure, and crashes improve or
 stay equal; a higher average FPS with worse hitches is not a win.
 
+## 60-native measurement / bottleneck plan (RTX 2060-class)
+
+The benchmark report carries this protocol in its `[60 native plan]`
+section; this is the same sequence for the owner test. 60 native needs
+16.67 ms/frame; at ~18–23 native FPS that is ~2.6–3.3× less work per
+frame, so no single toggle is promised to reach it. Stable 30 native +
+2× frame generation is the realistic 60-displayed path meanwhile.
+
+1. **Run 0 baseline**: recommended preset, experimental switches all
+   off, frame generation off, shaders fully prepared, warm cache ≥90%
+   (below that the run does not count), same scene/route, 3+ minutes
+   after warm-up, copy the benchmark report.
+2. **Gate 1 — leak/spill zero**: the zero-spill verdict must hold (VRAM
+   peak within budget). If not, fix spill first (real 1920×1080 output,
+   ultrawide off, Auto budgets) and re-baseline; spill alone caps FPS
+   and poisons every later comparison.
+3. **Gate 2 — output A/B**: same scene at real 1920×1080 vs 2560×1440,
+   nothing else changed. Keep 1080p only if ms/native-frame drops.
+4. **One rung at a time, chosen by shares**: GPU queue share dominant →
+   upscaler/internal-resolution rung; CPU layer share or busiest thread
+   dominant → draw/density rung; VRAM peak/spill dominant →
+   texture/budget rung. One experimental switch at a time, never
+   bundled; copy headroom only with zero spill.
+5. **Keep/revert rule**: after each rung, same route, frame generation
+   off, copy the report. Keep the rung only if ms/native-frame and 1%
+   low improve with spill still zero; otherwise revert it before trying
+   the next rung. Quality traded for no measured gain is not kept.
+6. **Frame generation last**: 2× (FSR on RTX 20) only once the real base
+   is stable at/above 20 FPS, ideally 30; report displayed vs native
+   separately. Under 20 real frames, generated frames come out broken.
+
 ## Known gaps and closure plan
 
 - Test S.B.T on the owner's RTX 2060 Super + Ryzen 5 3600X + 32 GB RAM and

@@ -1,4 +1,5 @@
 import { icons, launchFields } from '../../controls'
+import { dlssModelKAdvice, vsyncFgGuidance } from '../../fg-guidance'
 import { activeConsoleProfile, needsMoreVram, presetHistory } from '../../graphics-presets'
 import { t } from '../../i18n'
 import { getFieldDimState, isBusyProcess, isNvidiaGpu, renderSegmentedHtml, runtimeInstallStatus, selectedFrameGenProvider, settingValue, tx } from '../../render'
@@ -62,4 +63,39 @@ function renderDlssRuntimeCallouts(): string {
     .join('')
 }
 
-export { renderDlssRuntimeCallouts }
+// Suspect-inspired guidance (idea only): how many real frames frame
+// generation is built from under the current cap/VSync, and the lighter
+// DLSS model K as an A/B on RTX 40. Guidance only, nothing is changed.
+function renderFgGuidanceCallouts(): string {
+  const notes: string[] = []
+  const fg = vsyncFgGuidance({
+    frameGeneration: settingValue('frame_generation'),
+    frameRate: settingValue('frame_rate'),
+    vsync: state.config.launch.vsync,
+    syncInterval: settingValue('sync_interval'),
+  })
+  if (fg && fg.displayedCeiling != null && fg.realFrames != null) {
+    const real = Math.round(fg.realFrames * 10) / 10
+    notes.push(fg.lowBase
+      ? tx('Frame generation {0} under a {1} FPS cap is built from about {2} real frames per second. Under 20 real frames, generated frames can look broken: raise the cap, lower the multiplier, or turn VSync off.', fg.multiplier + '×', fg.displayedCeiling, real)
+      : tx('Frame generation {0} under a {1} FPS cap is built from about {2} real frames per second.', fg.multiplier + '×', fg.displayedCeiling, real))
+  } else if (fg && state.config.launch.vsync) {
+    notes.push(tx('VSync with frame generation {0}: your screen refresh rate divided by {1} is how many real frames the generated frames are built from. Under 20 real frames they can look broken.', fg.multiplier + '×', fg.multiplier))
+  }
+  if (dlssModelKAdvice({
+    arch: state.hardware?.arch,
+    dlssPreset: state.config.launch.dlssPreset,
+    upscalerMode: settingValue('upscaler_mode'),
+  })) {
+    notes.push(tx('DLSS model {0} is heavy on RTX 40 at Quality/Balanced. Model K is lighter and may be a little softer in motion: try it as an A/B on the same route. Nothing was changed for you.', state.config.launch.dlssPreset))
+  }
+  return notes.map(note => `
+        <div class="callout" role="note">
+          <div class="callout-body">
+            <span class="callout-icon">${icons.info}</span>
+            <p class="callout-text">${note}</p>
+          </div>
+        </div>`).join('')
+}
+
+export { renderDlssRuntimeCallouts, renderFgGuidanceCallouts }

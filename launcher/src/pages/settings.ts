@@ -20,7 +20,7 @@ import { type Page, views } from '../views'
 import { drawGraphicsTop, showPreset } from './settings/graphics-top'
 
 export { showPreset }
-import { renderDlssRuntimeCallouts } from './settings/presets'
+import { renderDlssRuntimeCallouts, renderFgGuidanceCallouts } from './settings/presets'
 import { renderSection } from './settings/rows'
 import { filterRow, highlighted, searchTerms } from './settings/search'
 import { changedSettings } from './settings/defaults'
@@ -304,7 +304,7 @@ function replaceSettingsRows(host: HTMLElement, fragment: DocumentFragment, fall
 function renderInspectorNotes(filtering: boolean, host: HTMLElement): string {
   if (!filtering) {
     if (state.settingsTab === 'graphics') {
-      return neuralRenderingWarning() + runtimeNote('dlss') + renderDlssRuntimeCallouts()
+      return neuralRenderingWarning() + runtimeNote('dlss') + renderDlssRuntimeCallouts() + renderFgGuidanceCallouts()
     }
     if (state.settingsTab === 'advanced') {
       return neuralRenderingWarning()

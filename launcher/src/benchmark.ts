@@ -2,6 +2,7 @@ import { graphicsPresets, matchesPreset, recommendedPreset } from './graphics-pr
 import { state } from './state'
 import type { FrameSplitSample, Hardware, LaunchOptions, Values } from './types'
 import type { VramObserved } from './budget'
+import { FG_CLEAN_BASE_FLOOR } from './fg-guidance'
 import { summarizeFramePacing, type FramePacingSummary } from './frameMetrics'
 import type { ShaderStats } from './shaderStats'
 
@@ -446,6 +447,12 @@ export function buildBenchmarkReport(snapshot: BenchmarkSnapshot): string {
     } else {
       lines.push(`Rendered-vs-generated: frame generation off, so median ${pacing.medianFps.toFixed(1)} FPS is native/rendered.`)
     }
+    if (mult > 1 && pacing.medianFps / mult < FG_CLEAN_BASE_FLOOR) {
+      lines.push(`Frame-generation base verdict: generated frames are built from roughly ${(pacing.medianFps / mult).toFixed(1)} real frames per second, under the ${FG_CLEAN_BASE_FLOOR} floor where they come out broken (edges/thin objects blur or flicker). Raise the real base first (cap, draw/density, upscaler rung) or lower the multiplier; more generated frames cannot fix a low base.`)
+    }
+    if (mult > 1 && launch.vsync) {
+      lines.push(`VSync + frame generation: displayed frames are capped by the screen refresh (and frame cap ${clean(snapshot.values.frame_rate ?? 'default')}), so real frames are roughly the displayed rate divided by ${mult}. If that leaves under ${FG_CLEAN_BASE_FLOOR} real frames, turn VSync off or raise the cap before judging frame generation.`)
+    }
     lines.push(pacing.medianFps >= 60
       ? '60 FPS readiness: median displayed frame rate at or above 60 in this run.'
       : '60 FPS readiness: median displayed frame rate below 60 in this run; check cap, base frame rate, and frame generation state above.')
@@ -552,6 +559,7 @@ export function buildBenchmarkReport(snapshot: BenchmarkSnapshot): string {
   lines.push('Safe ladder, one rung per same-route A/B run, keep only rungs that cut ms/native-frame without spill or worse tails: (1) zero spill first — peak VRAM within budget, ultrawide off, 1920x1080 real output, Auto budgets; spill alone can cap FPS. (2) Warm shader cache >=90% before judging. (3) Internal resolution/upscaler rung (Balanced -> Performance -> Ultra Performance) only if GPU queue share dominates. (4) Draw/density rung (50/30 -> 40/20) only if CPU layer share or busiest thread dominates. (5) Texture rung (half -> quarter) only if VRAM peak is the limit. (6) One experimental switch at a time, never bundled; copy headroom only with zero spill.')
   lines.push('Owner v0.1.34 video evidence: 17-21 FPS standing/settings-open at 2560x1440 output / 1280x720 internal, ~48-60 ms/frame, 1% low ~9-11. Internal resolution is already low, so pixel shading alone does not explain it; do not claim GPU or CPU bound without GPU/CPU/busiest-thread usage in the report. First A/B: real 1920x1080 output (ultrawide off) vs 2560x1440 same scene, experimental switches all off, then read GPU queue vs CPU layer shares and zero-spill verdict to choose the next rung.')
   lines.push('Stop rule: if a rung does not cut ms/native-frame on the same route, revert it — quality traded for no measured gain is not kept. Report each run with this section so the next rung is chosen from GPU/CPU/spill shares, not guesses.')
+  lines.push('Measurement protocol (owner test sequence): Run 0 baseline — recommended preset, experimental switches all off, frame generation OFF, prepare shaders fully, warm cache >=90% (see Warm-cache proof; below 90% the run does not count), same scene/route, 3+ minutes after warm-up, copy this report. Gate 1 leak/spill zero — zero-spill verdict must hold (peak within budget); if not, fix spill first (1080p real output, ultrawide off, Auto budgets) and re-baseline, because spill/leak alone caps FPS and poisons every later comparison. Gate 2 output A/B — same scene at real 1920x1080 vs 2560x1440, nothing else changed; keep 1080p only if ms/native-frame drops. Then one rung at a time chosen by shares: GPU queue share dominant -> upscaler/internal-resolution rung; CPU layer share or busiest thread dominant -> draw/density rung; VRAM peak/spill dominant -> texture/budget rung. After each rung, same route, frame generation off, copy the report; keep the rung only if ms/native-frame and 1% low improve with spill still zero, otherwise revert it before trying the next. Finish with frame generation 2x (FSR on RTX 20) only once the real base is stable at/above 20, ideally 30, and report displayed vs native separately.')
 
   lines.push(
     '',

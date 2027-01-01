@@ -8,6 +8,11 @@ export interface ReleaseEntry {
 
 export const releaseHistory: ReleaseEntry[] = [
   {
+    version: '0.1.36',
+    en: ['Suspect-inspired guidance: Settings shows how many real frames frame generation is built from under your cap/VSync and warns under 20 real frames; benchmark report adds the same verdict. RTX 40 with DLSS model M/L gets a lighter model-K A/B hint. Restoring an old save backup now warns if it predates your newest save. Nothing changed for you automatically; F9/F10 untouched.'],
+    ar: ['إرشادات مستوحاة من Suspect: الإعدادات تعرض كم إطار حقيقي يُبنى عليه توليد الإطارات مع حدّك/VSync وتحذّر تحت 20 إطار حقيقي؛ وتقرير القياس فيه نفس الحكم. RTX 40 مع موديل DLSS M/L يحصل تلميح تجربة موديل K الأخف. واسترجاع نسخة حفظ قديمة صار يحذّر إذا كانت قبل أحدث حفظ عندك. ما تغيّر شي تلقائيًا؛ F9/F10 مثل ما هي.'],
+  },
+  {
     version: '0.1.35',
     en: ['Crash fix: copy placement headroom is off by default and clamped to a safer VRAM reserve for saved-on configs, reducing spill/crash risk on weak cards. Mods install from inside the launcher as before. F9/F10 untouched.'],
     ar: ['إصلاح كراشات: مساحة نسخ الستريمنق صارت مطفأة افتراضيًا ومحدودة باحتياطي VRAM آمن للإعدادات المحفوظة، لتقليل التسريب والكراش على الكروت الضعيفة. المودات تُثبّت من داخل المشغّل مثل قبل. F9/F10 مثل ما هي.'],

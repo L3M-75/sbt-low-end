@@ -14,6 +14,12 @@ original S.B.T creation.
 - **larp / LarpCity contributors** — the original Xbox Series compatibility
   layer work that Vodka builds on.
   - Source: https://github.com/larpcity/larp
+- **Suspect** by DKSus17 and contributors (GPL-3.0) — v0.1.36 adopted
+  guidance ideas from Suspect v3.3.0 (VSync/frame-generation real-frame
+  guidance, the under-20-real-frames warning, DLSS model-K A/B hint, and
+  the save-restore newer-progress warning). No Suspect or Darner code was
+  copied; see `docs/suspect-comparison.md`.
+  - Source: https://github.com/DKSus17/Suspect
 - Other contributors and adapted components are credited in the source,
   `CHANGELOG.md`, third-party license files, and the upstream history.
 

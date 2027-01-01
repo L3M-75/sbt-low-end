@@ -284,7 +284,7 @@ async function runSaveAction(name: string, triggerBtn?: HTMLButtonElement): Prom
         void refreshSaveSources()
       })
     } else if (name === 'saves-restore' && entry) {
-      if (!await confirmSaveRestore(entry) || saveChangesBlocked() || dataDir !== state.config.paths.dataDir) return
+      if (!await confirmSaveRestore(entry, snapshot?.current?.newest) || saveChangesBlocked() || dataDir !== state.config.paths.dataDir) return
       await changeSaves(name, async () => {
         const undo = await restoreSaves(dataDir, entry.id)
         if (dataDir !== state.config.paths.dataDir) return
