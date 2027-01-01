@@ -280,6 +280,12 @@ export const launchFields: LaunchFieldMeta[] = [
     control: 'toggle',
   },
   {
+    key: 'expCompatLayer',
+    label: 'Experimental: complete compatibility layer',
+    description: 'Master switch, off by default. Turns on the curated compatibility bundle (CPU placement, audio priority, barrier/submit coalescing, copy-slab reuse, DirectStorage guard, driver-cache warm) for one A/B test. The risky ENG-0004 switches stay separate and off. Turn it off to return to stable behavior.',
+    control: 'toggle',
+  },
+  {
     key: 'lazyPipelines',
     label: 'Lazy Pipeline Compilation',
     description: 'Starts faster, but new areas stutter the first time.',
@@ -584,6 +590,7 @@ export const advancedEngineFields: string[] = [
   'expCopySlabBins',
   'expStreamPriority',
   'expCopyHeadroom',
+  'expCompatLayer',
   'subrenderWorkers',
   'mipBias',
   'streamBudget',

@@ -316,6 +316,10 @@ export const settingCopy: Record<string, SettingCopy> = {
     label: 'Copy placement headroom',
     description: 'Off by default (v0.1.35 crash fix) for stability; turn on only if the report shows zero shared-memory spill.',
   },
+  expCompatLayer: {
+    label: 'Experimental: complete compatibility layer',
+    description: 'One master switch for the v0.1.37 experimental compatibility bundle. Off = stable v0.1.36 behavior. On = curated layer switches together for a same-route A/B; compare ms per native frame, 1% low, streaming completion and zero VRAM spill, then keep it only if it wins. Risky ENG-0004 switches are not bundled.',
+  },
   cardBudget: { label: 'VRAM limit', description: 'How much VRAM the game may use.' },
   streamBudget: {
     label: 'Texture streaming budget',

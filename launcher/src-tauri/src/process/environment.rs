@@ -129,6 +129,46 @@ pub(super) const MANAGED_LARP_ENV_KEYS: &[&str] = &[
     "LARP_COPY_SLAB_BINS",
     "LARP_THIN_PRIORITY",
     "LARP_COPY_ADMIT_RESERVE_MB",
+    "LARP_BG_ECORES",
+    "LARP_AUDIO_ASYNC",
+    "LARP_AUDIO_MMCSS",
+    "LARP_BARRIER_MERGE",
+    "LARP_COALESCE_SENDS",
+    "LARP_COALESCE_LIST_BARRIERS",
+    "LARP_COALESCE_MIXED_BARRIERS",
+    "LARP_HEAP_COALESCE",
+    "LARP_COPY_SLAB_REUSE",
+    "LARP_DSTORAGE_STARVATION_GUARD",
+    "LARP_DSTORAGE_PRIORITY",
+    "LARP_DRIVER_CACHE_WARM",
+    "LARP_SUBMIT_AHEAD",
+    "LARP_COMPILER_GUARD",
+];
+
+/// v0.1.37 experimental complete compatibility layer bundle: curated
+/// existing layer switches applied together only when the player turns the
+/// master switch on. Most are already default-on in the engine and are set
+/// explicitly so an inherited kill-switch cannot silently disable part of
+/// the layer; the real deltas are audio MMCSS, DirectStorage priority
+/// matching translators, forced driver-cache warm, and submit-ahead.
+/// The ENG-0004 switches (CBV scratch reuse, async close, copy slab bins,
+/// streaming priority, copy headroom) are deliberately NOT bundled: owner
+/// A/B showed them together worse, so they stay individual opt-ins.
+pub(super) const COMPAT_LAYER_ENV: &[(&str, &str)] = &[
+    ("LARP_BG_ECORES", "1"),
+    ("LARP_AUDIO_ASYNC", "1"),
+    ("LARP_AUDIO_MMCSS", "1"),
+    ("LARP_BARRIER_MERGE", "1"),
+    ("LARP_COALESCE_SENDS", "1"),
+    ("LARP_COALESCE_LIST_BARRIERS", "1"),
+    ("LARP_COALESCE_MIXED_BARRIERS", "1"),
+    ("LARP_HEAP_COALESCE", "1"),
+    ("LARP_COPY_SLAB_REUSE", "1"),
+    ("LARP_DSTORAGE_STARVATION_GUARD", "1"),
+    ("LARP_DSTORAGE_PRIORITY", "match"),
+    ("LARP_DRIVER_CACHE_WARM", "1"),
+    ("LARP_SUBMIT_AHEAD", "1"),
+    ("LARP_COMPILER_GUARD", "1"),
 ];
 
 /// A `LARP_*` variable (its name in upper case) the launcher owns: cleared before each launch
@@ -491,6 +531,11 @@ fn build_for_adapter(
         // Translator threads at ABOVE_NORMAL within the streaming cap
         // (thin.rs PriorityMode::AboveNormal) instead of demand-only boost.
         child.env("LARP_THIN_PRIORITY", "above");
+    }
+    if launch.exp_compat_layer {
+        for (key, value) in COMPAT_LAYER_ENV {
+            child.env(key, value);
+        }
     }
     if launch.exp_copy_headroom {
         // v0.1.35 crash fix: v0.1.34 shipped this default-on at 256 MiB,

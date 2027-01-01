@@ -153,6 +153,7 @@ fn portable_launch(json: &str) -> Result<LaunchOptions> {
         "expCopySlabBins",
         "expStreamPriority",
         "expCopyHeadroom",
+        "expCompatLayer",
     ] {
         fields.remove(local_key);
     }

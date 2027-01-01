@@ -120,6 +120,7 @@ pub struct LaunchOptions {
     pub exp_copy_slab_bins: bool,
     pub exp_stream_priority: bool,
     pub exp_copy_headroom: bool,
+    pub exp_compat_layer: bool,
     #[serde(flatten, with = "ds_input")]
     pub ds_input: PlayStationInput,
     pub ds_triggers: bool,
@@ -151,6 +152,7 @@ impl LaunchOptions {
             exp_copy_slab_bins: defaults.exp_copy_slab_bins,
             exp_stream_priority: defaults.exp_stream_priority,
             exp_copy_headroom: defaults.exp_copy_headroom,
+            exp_compat_layer: defaults.exp_compat_layer,
             ..self.clone()
         }
     }
@@ -173,6 +175,7 @@ impl LaunchOptions {
             exp_copy_slab_bins: local.exp_copy_slab_bins,
             exp_stream_priority: local.exp_stream_priority,
             exp_copy_headroom: local.exp_copy_headroom,
+            exp_compat_layer: local.exp_compat_layer,
             ..self.clone()
         }
     }
@@ -214,6 +217,7 @@ impl Default for LaunchOptions {
             exp_copy_slab_bins: false,
             exp_stream_priority: false,
             exp_copy_headroom: false,
+            exp_compat_layer: false,
             ds_input: PlayStationInput::Auto,
             ds_triggers: true,
             ds_trigger_strength: "strong".into(),

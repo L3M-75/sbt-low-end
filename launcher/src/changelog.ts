@@ -8,6 +8,11 @@ export interface ReleaseEntry {
 
 export const releaseHistory: ReleaseEntry[] = [
   {
+    version: '0.1.37',
+    en: ['Experimental prerelease: complete compatibility layer behind one master switch in Settings > Advanced > Performance, off by default. On applies the curated layer bundle (CPU placement, audio MMCSS, barrier/submit coalescing, submit-ahead, heap/copy-slab reuse, DirectStorage guard + priority, driver-cache warm) for one same-route A/B; the benchmark report stamps bundle ON/OFF. Risky ENG-0004 switches stay separate and off. Turn it off to return to stable behavior; F9/F10 untouched.'],
+    ar: ['إصدار تجريبي: طبقة التوافق الكاملة وراء مفتاح رئيسي واحد في الإعدادات > المتقدمة > الأداء، مطفأ افتراضيًا. تشغيله يطبّق حزمة الطبقة المنتقاة (مواضع المعالج، MMCSS للصوت، دمج الحواجز والإرسال، الإرسال المسبق، إعادة استخدام الهيب وألواح النسخ، حماية وأولوية DirectStorage، تجهيز كاش التعريف) لاختبار نفس المسار A/B؛ وتقرير القياس يختم حالة الحزمة. مفاتيح ENG-0004 الخطرة تبقى منفصلة ومطفأة. طفّيه للرجوع للمستقر؛ F9/F10 مثل ما هي.'],
+  },
+  {
     version: '0.1.36',
     en: ['Suspect-inspired guidance: Settings shows how many real frames frame generation is built from under your cap/VSync and warns under 20 real frames; benchmark report adds the same verdict. RTX 40 with DLSS model M/L gets a lighter model-K A/B hint. Restoring an old save backup now warns if it predates your newest save. Nothing changed for you automatically; F9/F10 untouched.'],
     ar: ['إرشادات مستوحاة من Suspect: الإعدادات تعرض كم إطار حقيقي يُبنى عليه توليد الإطارات مع حدّك/VSync وتحذّر تحت 20 إطار حقيقي؛ وتقرير القياس فيه نفس الحكم. RTX 40 مع موديل DLSS M/L يحصل تلميح تجربة موديل K الأخف. واسترجاع نسخة حفظ قديمة صار يحذّر إذا كانت قبل أحدث حفظ عندك. ما تغيّر شي تلقائيًا؛ F9/F10 مثل ما هي.'],

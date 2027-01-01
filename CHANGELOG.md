@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.37 (experimental prerelease)
+
+- **Complete compatibility layer, one master switch (experimental, off by default)**: Settings > Advanced > Performance gains «Experimental: complete compatibility layer». On applies a curated bundle of existing layer switches together for one same-route A/B: background E-core placement, async audio + MMCSS, barrier merge/coalescing, submit coalescing + submit-ahead, heap coalescing, copy-slab reuse, DirectStorage starvation guard + priority matching translators, forced driver shader-cache warm, compiler guard. Most were already default-on and are set explicitly so an inherited kill-switch cannot silently disable part of the layer; the new deltas are MMCSS, DirectStorage priority, forced cache warm, and submit-ahead. Off = stable behavior; inherited bundle values are cleared. Full organized map and test protocol in `docs/compat-layer.md`.
+- **ENG-0004 switches deliberately not bundled**: CBV scratch reuse, async close, copy slab bins, streaming priority, and copy headroom stay individual opt-ins, off by default — owner A/B showed them together worse.
+- **Benchmark bundle stamp**: the report states `Compatibility layer bundle: ON/OFF` with the keep/revert rule (ms/native-frame, 1% low, streaming completion, zero spill). Diagnostics record the switch state. The switch is local to this machine, never shared in profiles.
+- **Mods packs on v0.1.37**: the four mods packs move to the v0.1.37 prerelease (same verified archives/hashes), installing from inside the launcher as before.
+- Settings, saves, mods, shader cache, and game files are preserved. F9/F10 untouched. No preset/default/quality change outside the master switch. No FPS claim; owner same-route A/B decides whether the bundle stays.
+
 ## 0.1.36
 
 - **Suspect v3.3.0 comparison batch (guidance only, ideas credited)**: deep comparison in `docs/suspect-comparison.md`. S.B.T already had prepare-shaders, launcher keybinds, save import/backup/restore, DLSS model choices, FSR/XeSS frame generation for RTX 20, crash diagnostics, rollback updates, and per-author mods; the separable gaps are adopted here and the engine-level items (shader-crash single-retry isolation, 3-long-frame stop bypass, in-memory shader retention, MVFG, dual engine) are deferred with reasons. No Suspect/Darner code copied; GPL credits in CREDITS.md.

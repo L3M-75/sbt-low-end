@@ -69,6 +69,7 @@ export interface LaunchOptions {
   expCopySlabBins: boolean
   expStreamPriority: boolean
   expCopyHeadroom: boolean
+  expCompatLayer: boolean
   dsInput: 'auto' | 'native' | 'sdl'
   dsTriggers: boolean
   dsTriggerStrength: string

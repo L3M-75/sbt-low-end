@@ -119,6 +119,12 @@ const RUNTIME_ONLY: &[&str] = &[
     "LARP_AUDIO_CORES",
     "LARP_AUDIO_LOGICAL_CAP",
     "LARP_AUDIO_MMCSS",
+    // v0.1.37 compatibility bundle runtime knobs: recording/audio/heap
+    // scheduling only, never a pipeline description, so toggling the
+    // bundle keeps the warm manifest identity for a clean A/B.
+    "LARP_AUDIO_ASYNC",
+    "LARP_COALESCE_SENDS",
+    "LARP_HEAP_COALESCE",
     "LARP_AUDIO_TIMING",
     "LARP_MIXER_CADENCE",
     "LARP_THIN_PRIORITY",
