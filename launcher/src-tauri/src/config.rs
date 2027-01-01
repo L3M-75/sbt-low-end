@@ -213,7 +213,7 @@ impl Default for LaunchOptions {
             exp_async_close: false,
             exp_copy_slab_bins: false,
             exp_stream_priority: false,
-            exp_copy_headroom: true,
+            exp_copy_headroom: false,
             ds_input: PlayStationInput::Auto,
             ds_triggers: true,
             ds_trigger_strength: "strong".into(),
@@ -374,6 +374,17 @@ impl Config {
                 if workers != 0 && !(5..=8).contains(&workers) {
                     config.launch.subrender_workers = workers.clamp(5, 8);
                     dirty = true;
+                }
+                // v0.1.35 crash fix: v0.1.34 persisted expCopyHeadroom=true
+                // by default; reset it once so saved-on users get the safe
+                // state. Re-enabling afterwards is respected.
+                let reset_flag = base.join("sbt-copy-headroom-reset-0.1.35.done");
+                if !reset_flag.exists() {
+                    if config.launch.exp_copy_headroom {
+                        config.launch.exp_copy_headroom = false;
+                        dirty = true;
+                    }
+                    let _ = fs::write(&reset_flag, b"done\n");
                 }
                 if config.launch.rt != "hardware" {
                     config.launch.rt = "hardware".into();

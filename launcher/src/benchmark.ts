@@ -494,7 +494,7 @@ export function buildBenchmarkReport(snapshot: BenchmarkSnapshot): string {
     launch.expAsyncClose ? 'async command-list close' : null,
     launch.expCopySlabBins ? 'copy slab bins' : null,
     launch.expStreamPriority ? 'streaming translator priority' : null,
-    launch.expCopyHeadroom ? 'copy placement headroom (default on)' : null,
+    launch.expCopyHeadroom ? 'copy placement headroom (opt-in, 512 MiB reserve)' : null,
   ].filter(Boolean)
   lines.push(expOn.length
     ? `Experimental engine switches ON: ${expOn.join(', ')}.${expOn.length > 1 ? ' More than one is on, so this run cannot attribute any change; retest one at a time.' : ' Compare against the same route with it off.'}`
@@ -547,6 +547,11 @@ export function buildBenchmarkReport(snapshot: BenchmarkSnapshot): string {
   lines.push('Single-thread verdict: record busiest-thread % in the manual notes below; if it sits at ~100% while total CPU is lower, one translation thread is the ceiling and background apps compete with it directly — tails (1%/0.1% lows, longest frame) are the judge, not average FPS.')
   lines.push('Streaming completion verdict: judge this run at driving speed, not standing still — note in Manual notes whether roads, cars and textures completed before arrival or only caught up when slowing/stopping. Owner v0.1.33 evidence: preset quality cuts and each ENG-0004 switch alone left native FPS ~18-23 driving with delayed completion, so completion speed plus zero spill is the v0.1.34 target, not another quality cut. All three ENG-0004 switches together were WORSE on the owner card (more hitching, drawing delay, artifacts, unloaded road barriers); keep them off and never bundle them.')
   lines.push('A/B protocol: same route, warm cache, frame generation off for native ms/frame, then FSR 2x; change only one thing per run (preset, or one experimental switch) and copy this report each time.')
+  lines.push('', '[60 native plan — RTX 2060-class, measured, no claim]')
+  lines.push('Reality check: 60 native needs 16.67 ms/frame. Owner v0.1.33 driving evidence was ~18-23 native FPS (~43-55 ms/frame), so ~2.6-3.3x less work per frame is needed; no single toggle credibly does that. Frame generation 2x from a stable 30 native is the realistic 60-displayed path until native cost halves twice.')
+  lines.push('Safe ladder, one rung per same-route A/B run, keep only rungs that cut ms/native-frame without spill or worse tails: (1) zero spill first — peak VRAM within budget, ultrawide off, 1920x1080 real output, Auto budgets; spill alone can cap FPS. (2) Warm shader cache >=90% before judging. (3) Internal resolution/upscaler rung (Balanced -> Performance -> Ultra Performance) only if GPU queue share dominates. (4) Draw/density rung (50/30 -> 40/20) only if CPU layer share or busiest thread dominates. (5) Texture rung (half -> quarter) only if VRAM peak is the limit. (6) One experimental switch at a time, never bundled; copy headroom only with zero spill.')
+  lines.push('Owner v0.1.34 video evidence: 17-21 FPS standing/settings-open at 2560x1440 output / 1280x720 internal, ~48-60 ms/frame, 1% low ~9-11. Internal resolution is already low, so pixel shading alone does not explain it; do not claim GPU or CPU bound without GPU/CPU/busiest-thread usage in the report. First A/B: real 1920x1080 output (ultrawide off) vs 2560x1440 same scene, experimental switches all off, then read GPU queue vs CPU layer shares and zero-spill verdict to choose the next rung.')
+  lines.push('Stop rule: if a rung does not cut ms/native-frame on the same route, revert it — quality traded for no measured gain is not kept. Report each run with this section so the next rung is chosen from GPU/CPU/spill shares, not guesses.')
 
   lines.push(
     '',

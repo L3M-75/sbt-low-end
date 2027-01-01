@@ -124,6 +124,11 @@ pub(super) const MANAGED_LARP_ENV_KEYS: &[&str] = &[
     "LARP_MIP_BIAS",
     "LARP_KEPT_MIPS_MB",
     "LARP_DSTORAGE_CACHE_GB",
+    "LARP_CBV_SCRATCH_REUSE",
+    "LARP_ASYNC_CLOSE",
+    "LARP_COPY_SLAB_BINS",
+    "LARP_THIN_PRIORITY",
+    "LARP_COPY_ADMIT_RESERVE_MB",
 ];
 
 /// A `LARP_*` variable (its name in upper case) the launcher owns: cleared before each launch
@@ -488,10 +493,11 @@ fn build_for_adapter(
         child.env("LARP_THIN_PRIORITY", "above");
     }
     if launch.exp_copy_headroom {
-        // Smaller reserve beside copy placement than the 768 MiB upscaler
-        // default (cardmem.rs copy_placement_cap): streamed copies are
-        // admitted sooner; spill verdict in the report is the guard.
-        child.env("LARP_COPY_ADMIT_RESERVE_MB", "256");
+        // v0.1.35 crash fix: v0.1.34 shipped this default-on at 256 MiB,
+        // leaving too little VRAM beside copy placement on weak cards
+        // (spill/crash risk). Now opt-in and clamped to a safer 512 MiB
+        // reserve; existing saved-on configs get the safer value too.
+        child.env("LARP_COPY_ADMIT_RESERVE_MB", "512");
     }
     // Auto inherits both overrides, including a disabled HID reader. Native
     // wins over SDL in the runtime, so reset that preference when requesting

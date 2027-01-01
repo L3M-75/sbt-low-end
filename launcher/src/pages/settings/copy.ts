@@ -314,7 +314,7 @@ export const settingCopy: Record<string, SettingCopy> = {
   },
   expCopyHeadroom: {
     label: 'Copy placement headroom',
-    description: 'On by default for faster streamed-copy admission at driving speed; turn off only if the report shows shared-memory spill.',
+    description: 'Off by default (v0.1.35 crash fix) for stability; turn on only if the report shows zero shared-memory spill.',
   },
   cardBudget: { label: 'VRAM limit', description: 'How much VRAM the game may use.' },
   streamBudget: {

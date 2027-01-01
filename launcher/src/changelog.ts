@@ -8,6 +8,11 @@ export interface ReleaseEntry {
 
 export const releaseHistory: ReleaseEntry[] = [
   {
+    version: '0.1.35',
+    en: ['Crash fix: copy placement headroom is off by default and clamped to a safer VRAM reserve for saved-on configs, reducing spill/crash risk on weak cards. Mods install from inside the launcher as before. F9/F10 untouched.'],
+    ar: ['إصلاح كراشات: مساحة نسخ الستريمنق صارت مطفأة افتراضيًا ومحدودة باحتياطي VRAM آمن للإعدادات المحفوظة، لتقليل التسريب والكراش على الكروت الضعيفة. المودات تُثبّت من داخل المشغّل مثل قبل. F9/F10 مثل ما هي.'],
+  },
+  {
     version: '0.1.34',
     en: [
       'Streaming completion focus: owner A/B showed the experimental preset deep quality cuts gave the same native FPS with slower texture/road completion at driving speed, so Balanced upscaling, half textures, 50% draw and 30% density are restored (disclosed, undoable).',

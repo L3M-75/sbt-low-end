@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.35
+
+- **Crash fix**: copy placement headroom (default-on in v0.1.34 at a 256 MiB VRAM reserve) is now off by default, and saved-on configs are clamped to a safer 512 MiB reserve, reducing shared-memory spill/crash risk on weak cards. The toggle remains in Settings > Advanced > Performance for A/B testing only with zero spill.
+- **60-native measured plan (RTX 2060-class)**: benchmark report now states the honest math (60 native = 16.67 ms/frame; owner ~18-23 native FPS needs ~2.6-3.3x less work/frame, no single toggle does that; stable 30 native + 2x frame generation is the realistic 60-displayed path) and a safe one-rung-at-a-time ladder (zero spill, warm cache, then resolution/draw-density/texture rungs chosen by GPU/CPU/spill shares, one experimental switch at a time, revert rungs with no measured gain). No FPS claim.
+- **Owner video bottleneck note**: v0.1.34 video shows 17-21 FPS at 2560x1440 output / 1280x720 internal (~48-60 ms/frame, 1% low ~9-11) standing/settings-open; internal resolution already low, so the report now directs a 1920x1080-vs-2560x1440 same-scene A/B with experimental switches off and GPU/CPU/spill shares before claiming a bottleneck. Also fixed: mods pack download base pointed at v0.1.32, experimental env keys are now managed/cleared when off, diagnostics include experimental switch states, and saved-on copy headroom is reset once.
+- **Launcher hardening**: a malformed mod-change payload no longer throws in the launcher UI.
+- **Mods packs on v0.1.35**: the four mods packs move to the v0.1.35 release (same verified archives/hashes), installing from inside the launcher as before.
+- Settings, saves, mods, shader cache, and game files are preserved. F9/F10 untouched. No FPS claim.
+
 ## 0.1.34
 
 - **Streaming completion is the target (owner v0.1.33 A/B evidence)**: the experimental preset's deep quality cuts (Ultra Performance, quarter textures, 40% draw, 20% density) gave the same native FPS (~18-23 driving) with delayed blurry texture/road completion at speed, each ENG-0004 switch alone did not fix completion, and all three together were worse (more hitching, drawing delay, artifacts, unloaded road barriers) — they stay off by default and are never bundled. Revisiting a loaded area reached ~26-27 FPS but graphics stayed incomplete with degraded street/tree/car quality; the owner explicitly rejects trading quality for FPS, so success is faster completion at the same or better quality, not lower mips/draw. The experimental preset therefore restores Balanced upscaling, half textures, 50% draw and 30% density (disclosed, undoable) instead of trading image quality for no measured gain; 1920x1080 output, ultrawide off, Auto budgets and heavy-override reset stay.

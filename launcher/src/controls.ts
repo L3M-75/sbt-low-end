@@ -276,7 +276,7 @@ export const launchFields: LaunchFieldMeta[] = [
   {
     key: 'expCopyHeadroom',
     label: 'Copy placement headroom',
-    description: 'On by default: leaves less VRAM reserved beside copy placement so streamed copies are admitted sooner at driving speed. Turn off only if the benchmark report shows shared-memory spill.',
+    description: 'Off by default (v0.1.35 crash fix): leaves less VRAM reserved beside copy placement so streamed copies are admitted sooner at driving speed, but can spill/crash on weak cards. Turn on only if the benchmark report shows zero shared-memory spill.',
     control: 'toggle',
   },
   {

@@ -274,7 +274,8 @@ function wireEvents(): void {
     } else if (target.dataset.runnerField) {
       void editRunner(target.dataset.runnerField, target.value).catch(error => setNotice(error, true))
     } else if (target.dataset.mod && target instanceof HTMLInputElement) {
-      const action: ModChange = JSON.parse(decodeURIComponent(target.dataset.mod))
+      let action: ModChange
+      try { action = JSON.parse(decodeURIComponent(target.dataset.mod)) } catch { return }
       const checked = target.checked
       void changeMods(() => setMod(action, checked))
     } else if (target.dataset.autoscroll && target instanceof HTMLInputElement) {

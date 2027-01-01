@@ -251,10 +251,10 @@ test('v0.1.33: experimental native-60 preset, ENG-0004 A/B switches, warm-cache/
 test('v0.1.34: streaming completion switches, restored preset quality, verdict', () => {
   const env = read('../src-tauri/src/process/environment.rs')
   assert.match(env, /child\.env\("LARP_THIN_PRIORITY", "above"\)/)
-  assert.match(env, /child\.env\("LARP_COPY_ADMIT_RESERVE_MB", "256"\)/)
+  assert.match(env, /child\.env\("LARP_COPY_ADMIT_RESERVE_MB", "512"\)/)
   const config = read('../src-tauri/src/config.rs')
   assert.match(config, /exp_stream_priority: false/)
-  assert.match(config, /exp_copy_headroom: true/)
+  assert.match(config, /exp_copy_headroom: false/)
   assert.match(benchmark, /Streaming completion verdict/)
   const controls = read('../src/controls.ts')
   assert.match(controls, /Experimental: streaming translator priority/)
