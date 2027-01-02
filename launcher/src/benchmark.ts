@@ -21,6 +21,8 @@ export interface BenchmarkSnapshot {
   shaderStats?: ShaderStats
   sessionSeconds?: number | null
   frameSplit?: FrameSplitSample
+  /** Game-folder proxy mod names only (e.g. gta6-arabic.dll, Arabic/helper.dll). */
+  proxyMods?: string[]
 }
 
 const SETTING_KEYS = [
@@ -88,9 +90,19 @@ export function buildBenchmarkReport(snapshot: BenchmarkSnapshot): string {
     // mod. Warning only; the one-change-at-a-time test order decides.
     (() => {
       const badDriver = /\b621\.\d+\b/.test(String(hw?.driverVersion ?? ''))
+      const proxyMods = (snapshot.proxyMods ?? []).map(clean).filter(name => name !== 'unknown')
+      if (badDriver && launch.useMfgUnlocker && proxyMods.length) {
+        return `Startup crash risk: NVIDIA 621.x driver + Unlock frame generation + game-folder proxy mod(s) ${proxyMods.join(', ')} are all present (full owner v0.1.36 Play crash combination). Test one change at a time, in this order: (A) Unlock frame generation off, (B) proxy mod temporarily renamed, (C) driver 617.42/616.92, (D) ultrawide off.`
+      }
       return badDriver && launch.useMfgUnlocker
         ? 'Startup crash risk: NVIDIA 621.x driver + Unlock frame generation are both on (owner v0.1.36 Play crash combination). Test one change at a time: Unlock frame generation off first, then driver 617.42/616.92 if it still crashes.'
         : 'Startup crash risk: 621.x + Unlock frame generation combination not detected.'
+    })(),
+    (() => {
+      const proxyMods = (snapshot.proxyMods ?? []).map(clean).filter(name => name !== 'unknown')
+      return proxyMods.length
+        ? `Game-folder proxy mods detected: ${proxyMods.join(', ')}. Native-mods-off does not disable them; they load from the game folder, outside the mods folders.`
+        : 'Game-folder proxy mods detected: none reported.'
     })(),
     launch.disableNativeMods
       ? 'Native mods off note: this only disables .dll/.asi mods in the mods folders; game-folder proxy mods (for example an Arabic/localization proxy) still load and are not covered by this switch.'
@@ -606,7 +618,7 @@ export function buildBenchmarkReport(snapshot: BenchmarkSnapshot): string {
   return lines.join('\n')
 }
 
-export function currentBenchmarkReport(): string {
+export function currentBenchmarkReport(proxyMods?: string[]): string {
   const current = graphicsPresets().find(matchesPreset)
   const recommended = recommendedPreset()
   return buildBenchmarkReport({
@@ -623,5 +635,6 @@ export function currentBenchmarkReport(): string {
     shaderStats: state.shaderStats,
     sessionSeconds: state.telemetry.startedAt ? (Date.now() - state.telemetry.startedAt) / 1000 : null,
     frameSplit: state.telemetry.frameSplit,
+    proxyMods,
   })
 }

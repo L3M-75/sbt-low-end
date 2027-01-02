@@ -180,6 +180,63 @@ pub(crate) async fn build_diagnostics(
     .map_err(|_| "Could not build diagnostics.".to_owned())
 }
 
+// Game-folder proxy mods load beside the title executable, outside the mods
+// folders, so disableNativeMods does not cover them (owner v0.1.36 startup
+// crash stack ran through one). Detection only: bounded directory listing,
+// names only, nothing executed or followed.
+const MAX_PROXY_MODS: usize = 16;
+const MAX_PROXY_SCAN: usize = 4096;
+
+pub(crate) fn detect_proxy_mods_in(game_dir: &Path) -> Option<Vec<String>> {
+    if game_dir.as_os_str().is_empty() || !game_dir.is_dir() {
+        return None;
+    }
+    let mut found: Vec<String> = Vec::new();
+    let mut push = |name: String, found: &mut Vec<String>| {
+        let name = name.replace(['\r', '\n'], " ");
+        if !found.contains(&name) && found.len() < MAX_PROXY_MODS {
+            found.push(name);
+        }
+    };
+    if let Ok(entries) = std::fs::read_dir(game_dir) {
+        for entry in entries.take(MAX_PROXY_SCAN).flatten() {
+            let is_file = entry.file_type().map(|t| t.is_file()).unwrap_or(false);
+            let name = entry.file_name().to_string_lossy().into_owned();
+            if is_file && name.eq_ignore_ascii_case("gta6-arabic.dll") {
+                push(name, &mut found);
+            }
+        }
+    }
+    // Arabic/ subfolder: any .dll inside counts as a proxy-mod candidate.
+    if let Ok(entries) = std::fs::read_dir(game_dir.join("Arabic")) {
+        for entry in entries.take(MAX_PROXY_SCAN).flatten() {
+            let is_file = entry.file_type().map(|t| t.is_file()).unwrap_or(false);
+            let name = entry.file_name().to_string_lossy().into_owned();
+            if is_file && name.to_ascii_lowercase().ends_with(".dll") {
+                push(format!("Arabic/{name}"), &mut found);
+            }
+        }
+    }
+    found.sort();
+    Some(found)
+}
+
+#[tauri::command]
+pub(crate) fn detect_proxy_mods(config: Config) -> Vec<String> {
+    detect_proxy_mods_in(&config.paths.game_dir).unwrap_or_default()
+}
+
+fn proxy_mods_line(game_dir: &Path) -> String {
+    match detect_proxy_mods_in(game_dir) {
+        None => "Game-folder proxy mods: unknown (game folder not set or not found)".to_owned(),
+        Some(names) if names.is_empty() => "Game-folder proxy mods: none detected".to_owned(),
+        Some(names) => format!(
+            "Game-folder proxy mods: {} (native-mods-off does not disable these)",
+            names.join(", ")
+        ),
+    }
+}
+
 fn runtime_version<'a>(build: Option<&str>, launcher_build: &str, version: &'a str) -> &'a str {
     // Only a paired release stamp identifies the runtime's release version.
     if build == Some(launcher_build) && launcher_build != "dev" {
@@ -319,6 +376,7 @@ fn report(
         "Saved game overrides: {}",
         saved.as_deref().unwrap_or(UNKNOWN)
     );
+    let _ = writeln!(text, "{}", proxy_mods_line(&config.paths.game_dir));
     text.push_str("Runtime verification:\n");
     if let Some(root) = root {
         for status in runtimes::list(Some(&root)) {

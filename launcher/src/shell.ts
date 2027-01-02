@@ -10,6 +10,7 @@ import { icons, pathsReady } from './controls'
 import { flashCopied, renderNotice, setNotice, updateSyncPill } from './feedback'
 import { getLanguage, setLanguage, t } from './i18n'
 import { currentBenchmarkReport } from './benchmark'
+import { detectProxyMods } from './api/diagnostics'
 import { confirmAction } from './confirm'
 import { renderSupportRailButton, supportConfigured } from './support'
 import { updateCrashCard } from './pages/crash-card'
@@ -959,11 +960,13 @@ async function runAction(name: string, triggerBtn?: HTMLButtonElement): Promise<
       if (supportConfigured()) await invoke<void>('open_link', { name: 'support-sbt' })
       else setNotice(t('Coming soon — the S.B.T Ko-fi page is not configured in this build yet.'))
       break
-    case 'copy-benchmark':
-      await navigator.clipboard.writeText(currentBenchmarkReport())
+    case 'copy-benchmark': {
+      const proxyMods = await detectProxyMods(state.config).catch(() => undefined)
+      await navigator.clipboard.writeText(currentBenchmarkReport(proxyMods))
       if (triggerBtn) flashCopied(triggerBtn, 1600)
       setNotice(t('Benchmark report copied. It contains no personal paths and nothing was sent.'))
       break
+    }
     case 'safe-mode':
       await applySafeMode()
       break

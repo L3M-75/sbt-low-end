@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.38 (experimental prerelease)
+
+- **Startup-crash guard batch (warning/detection only)**: diagnostics and the benchmark report now detect game-folder proxy mods by name only (for example `gta6-arabic.dll` in the game root or an `Arabic/` folder containing `.dll` files; bounded listing, nothing executed, no personal paths) and state that native-mods-off does not disable them — they load from the game folder, outside the mods folders. This follows the owner v0.1.36 Play crash (0xC0000005, NVIDIA 621.47 + Unlock frame generation on, stack through a game-folder proxy mod).
+- **Full-combination crash-risk line**: when NVIDIA 621.x + Unlock frame generation + a detected proxy mod are all present, the benchmark report names the full combination and the one-change-at-a-time order: (A) Unlock frame generation off, (B) proxy mod temporarily renamed, (C) driver 617.42/616.92, (D) ultrawide off.
+- **Mods packs on v0.1.38**: the four mods packs move to the v0.1.38 prerelease (same verified archives/hashes), installing from inside the launcher as before.
+- No default, setting, preset, or quality change; the compatibility-layer/Engine B master switch stays off by default; F9/F10 untouched. Stable v0.1.36 remains Latest until the owner A/B verdict on the experimental track. No FPS claim.
+
 ## 0.1.37 (experimental prerelease)
 
 - **Complete compatibility layer, one master switch (experimental, off by default)**: Settings > Advanced > Performance gains «Experimental: complete compatibility layer». On applies a curated bundle of existing layer switches together for one same-route A/B: background E-core placement, async audio + MMCSS, barrier merge/coalescing, submit coalescing + submit-ahead, heap coalescing, copy-slab reuse, DirectStorage starvation guard + priority matching translators, forced driver shader-cache warm, compiler guard. Most were already default-on and are set explicitly so an inherited kill-switch cannot silently disable part of the layer; the new deltas are MMCSS, DirectStorage priority, forced cache warm, and submit-ahead. Off = stable behavior; inherited bundle values are cleared. Full organized map and test protocol in `docs/compat-layer.md`.

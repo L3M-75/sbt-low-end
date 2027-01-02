@@ -34,3 +34,8 @@ export async function copyDiagnostics(config: Config, linesPerSource = 40): Prom
 export function reportIssue(): Promise<void> {
   return invoke<void>('open_link', { name: 'report-issue' })
 }
+
+/** Game-folder proxy mod names only; empty when none/unknown. Detection only. */
+export function detectProxyMods(config: Config): Promise<string[]> {
+  return invoke<string[]>('detect_proxy_mods', { config })
+}

@@ -1098,6 +1098,7 @@ fn main() {
             start_process,
             stop_process,
             diagnostics::build_diagnostics,
+            diagnostics::detect_proxy_mods,
             runtime_status,
             runtimes::open_runtime_folder,
             first_run::resolve_game_path,

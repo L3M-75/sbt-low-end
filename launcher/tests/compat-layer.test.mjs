@@ -63,3 +63,33 @@ test('v0.1.37 report warns on 621.x + MFG unlocker startup-crash combination', (
     assert.match(read(lock), /name = "tracing-core"\nversion = "0\.1\.36"/)
   }
 })
+
+test('v0.1.38 guard detects game-folder proxy mods, warning only', () => {
+  const bench = read('../src/benchmark.ts')
+  assert.match(bench, /proxyMods\?: string\[\]/)
+  assert.match(bench, /Game-folder proxy mods detected:/)
+  assert.match(bench, /Native-mods-off does not disable them/)
+  assert.match(bench, /badDriver && launch\.useMfgUnlocker && proxyMods\.length/)
+  assert.match(bench, /full owner v0\.1\.36 Play crash combination/)
+  assert.match(bench, /\(A\) Unlock frame generation off, \(B\) proxy mod temporarily renamed, \(C\) driver 617\.42\/616\.92, \(D\) ultrawide off/)
+  assert.match(bench, /currentBenchmarkReport\(proxyMods\?: string\[\]\)/)
+  const diag = read('../src-tauri/src/diagnostics.rs')
+  assert.match(diag, /detect_proxy_mods_in/)
+  assert.match(diag, /gta6-arabic\.dll/)
+  assert.match(diag, /join\("Arabic"\)/)
+  assert.match(diag, /Game-folder proxy mods: unknown/)
+  assert.match(diag, /native-mods-off does not disable these/)
+  assert.match(read('../src-tauri/src/main.rs'), /diagnostics::detect_proxy_mods/)
+  assert.match(read('../src/api/diagnostics.ts'), /invoke<string\[\]>\('detect_proxy_mods'/)
+  assert.match(read('../src/shell.ts'), /detectProxyMods\(state\.config\)/)
+  // Own packages at 0.1.38; tracing-core stays 0.1.36 in both lockfiles.
+  assert.match(read('../../apps/larp/Cargo.toml'), /version = "0\.1\.38"/)
+  assert.match(read('../src-tauri/Cargo.toml'), /version = "0\.1\.38"/)
+  assert.match(read('../package.json'), /"version": "0\.1\.38"/)
+  assert.match(read('../src-tauri/src/mods.rs'), /releases\/download\/v0\.1\.38\//)
+  for (const lock of ['../../Cargo.lock', '../src-tauri/Cargo.lock']) {
+    assert.match(read(lock), /name = "tracing-core"\nversion = "0\.1\.36"/)
+  }
+  assert.match(read('../../Cargo.lock'), /name = "larp"\nversion = "0\.1\.38"/)
+  assert.match(read('../src-tauri/Cargo.lock'), /name = "larp-launcher"\nversion = "0\.1\.38"/)
+})

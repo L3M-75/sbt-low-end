@@ -354,3 +354,31 @@ fn source_tails_are_bounded_independent_and_chronological() {
             .contains("omitted")
     );
 }
+
+#[test]
+fn proxy_mod_detection_names_only_and_unknown_without_game_dir() {
+    let temp = tempfile::tempdir().unwrap();
+    // Unknown: empty / missing game dir.
+    assert_eq!(detect_proxy_mods_in(Path::new("")), None);
+    assert_eq!(detect_proxy_mods_in(&temp.path().join("missing")), None);
+    assert!(proxy_mods_line(Path::new("")).contains("unknown"));
+    // Clean game folder: none.
+    assert_eq!(detect_proxy_mods_in(temp.path()), Some(vec![]));
+    assert!(proxy_mods_line(temp.path()).contains("none detected"));
+    // Root proxy + Arabic/ dlls; non-dll files ignored.
+    fs::write(temp.path().join("gta6-arabic.dll"), b"x").unwrap();
+    fs::create_dir(temp.path().join("Arabic")).unwrap();
+    fs::write(temp.path().join("Arabic").join("gta6-arabic.dll"), b"x").unwrap();
+    fs::write(temp.path().join("Arabic").join("helper.dll"), b"x").unwrap();
+    fs::write(temp.path().join("Arabic").join("notes.txt"), b"x").unwrap();
+    let found = detect_proxy_mods_in(temp.path()).unwrap();
+    assert_eq!(
+        found,
+        ["Arabic/gta6-arabic.dll", "Arabic/helper.dll", "gta6-arabic.dll"]
+    );
+    let line = proxy_mods_line(temp.path());
+    assert!(line.contains("gta6-arabic.dll"));
+    assert!(line.contains("native-mods-off does not disable these"));
+    // Names only: no personal/temp path leaks into the line.
+    assert!(!line.contains(&temp.path().to_string_lossy().into_owned()));
+}
